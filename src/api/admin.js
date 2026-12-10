@@ -72,7 +72,7 @@ function clienteFormHtml(c = {}, connections = [], link = '') {
 function clientesSectionHtml(clientes, connections, links, origin) {
     const items = clientes.map(c => `<details class="cli-item"><summary>${escHtml(c.nombre)}${c.calendar_id && c.horario ? ' <span class="conn-sub">· agenda automática</span>' : ''}${c.onboarding ? ' <span class="conn-sub">· onboarding recibido</span>' : ''}</summary>${clienteFormHtml(c, connections, origin + '/onboarding/' + links[c.id])}</details>`).join('');
     return `<div class="section">
-        <div class="section-head"><h2>Clientes</h2></div>
+        <div class="section-head"><h2>Clientes</h2><a class="link-btn" href="/admin/estadisticas.csv">Descargar estadísticas por día (CSV)</a></div>
         <p class="empty" style="margin:0 0 12px;">Crea el cliente y mándale su link de onboarding: ahí responde sobre su negocio, comparte su calendario y conecta su Instagram o Facebook. Con sus respuestas completas la información del bot. Para la agenda automática, el cliente comparte su Google Calendar con <b id="google-account">…</b> con el permiso <b>Hacer cambios en los eventos</b>.</p>
         ${items || '<p class="empty">Todavía no hay clientes.</p>'}
         <details class="cli-item"${clientes.length ? '' : ' open'}><summary>+ Nuevo cliente</summary>${clienteFormHtml()}</details>

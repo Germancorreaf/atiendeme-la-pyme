@@ -7,6 +7,7 @@ import { onRequestGetConnect as whatsappConnectGet, onRequestPostExchange as wha
 import { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, onRequestPostAdminLogin, onRequestPostAdminLogout, onRequestPostClienteSave, onRequestPostClienteDraft } from './api/admin.js';
 import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
+import { onRequestGetStatsCsv } from './api/stats.js';
 import { processDueDrafts } from './lib/draftSender.js';
 import { onRequestGetApprove, onRequestPostApprove } from './api/approve.js';
 import { refreshInstagramTokens } from './lib/metaConnections.js';
@@ -1568,6 +1569,9 @@ export default {
             }
             if (pathname === '/webhook/meta' && request.method === 'GET') {
                 return await metaWebhookGet({ request, env });
+            }
+            if (pathname === '/admin/estadisticas.csv' && request.method === 'GET') {
+                return await onRequestGetStatsCsv({ request, env });
             }
             if (pathname === '/admin/clientes/borrador' && request.method === 'POST') {
                 return await onRequestPostClienteDraft({ request, env });

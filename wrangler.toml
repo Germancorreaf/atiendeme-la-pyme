@@ -44,6 +44,11 @@ name = "RL_LOGIN"
 namespace_id = "1003"
 simple = { limit = 5, period = 60 }
 
+# Workers AI: transcripción de notas de voz de WhatsApp (src/lib/voiceNotes.js).
+# El audio no sale de Cloudflare y no se guarda; solo queda el texto.
+[ai]
+binding = "AI"
+
 [[kv_namespaces]]
 binding = "RATE_LIMIT_KV"
 id = "71b78676d0a74b47bac411a8782e5184"

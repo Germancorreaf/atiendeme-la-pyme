@@ -13,12 +13,13 @@
  * Instagram/Messenger: ver lib/chatSessions.js.
  */
 
-import { limitRequest } from '../lib/rateLimit.js';
+import { limitRequest, checkRateLimit } from '../lib/rateLimit.js';
 import { getConnectionByPhoneNumberId } from '../lib/whatsappConnections.js';
 import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { alreadyProcessed } from '../lib/dedup.js';
 import { appendChatMessages, joinReply, replyToMessage } from '../lib/chatSessions.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
+import { transcribeWhatsappAudio, VOICE_PREFIX, MAX_VOICE_NOTES_PER_DAY } from '../lib/voiceNotes.js';
 import { handleStatus } from '../lib/whatsappStatus.js';
 
 import { GRAPH_API_VERSION } from '../lib/graphApi.js';
@@ -160,6 +161,9 @@ async function handleMessage(message, phoneNumberId, contactName, context) {
         || message.interactive?.list_reply?.id
       : null;
   if (!userText) {
+    // Nota de voz: se transcribe y sigue como un mensaje de texto. Si no se
+    // puede, cae en el aviso fijo de abajo.
+    if (message.type === 'audio' && await handleVoiceNote(message, phoneNumberId, contactName, context)) return;
     if (UNSUPPORTED_MEDIA_LABELS[message.type]) {
       await handleUnsupportedMedia(message, phoneNumberId, contactName, context);
     }
@@ -194,18 +198,58 @@ async function handleMessage(message, phoneNumberId, contactName, context) {
     return;
   }
 
-  // "Visto" y "escribiendo…" de inmediato, mientras se espera a que termine de escribir.
-  await sendTypingIndicator(message.id, phoneNumberId, accessToken);
+  await enqueueText(message.id, phoneNumberId, from, contactName, userText, accessToken, context);
+}
 
-  const job = { channel: 'whatsapp', phoneNumberId, from, contactName, messageId: message.id, text: userText };
+// "Visto" y "escribiendo…" de inmediato, mientras se espera a que termine de escribir,
+// y el texto va al buffer que junta los mensajes seguidos antes de responder.
+async function enqueueText(messageId, phoneNumberId, from, contactName, text, accessToken, context) {
+  const { env } = context;
+  await sendTypingIndicator(messageId, phoneNumberId, accessToken);
+
+  const job = { channel: 'whatsapp', phoneNumberId, from, contactName, messageId, text };
   if (env.MESSAGE_BUFFER) {
     // Junta los mensajes seguidos antes de responder (durable-objects/MessageBuffer.js),
     // igual que en Instagram/Messenger.
     const buffer = env.MESSAGE_BUFFER.get(env.MESSAGE_BUFFER.idFromName(`whatsapp_${phoneNumberId}_${from}`));
     await buffer.fetch('https://buffer/', { method: 'POST', body: JSON.stringify(job) });
   } else {
-    await respondToWhatsapp(env, job, userText, context);
+    await respondToWhatsapp(env, job, text, context);
   }
+}
+
+/**
+ * Nota de voz: la transcribe (Workers AI) y la trata como texto. Devuelve true si
+ * quedó atendida y false si hay que usar el aviso fijo (sin transcripción
+ * disponible, dueño atendiendo, audio muy largo o sin voz, tope diario).
+ * Con el dueño atendiendo no se gasta una transcripción: va al aviso, que solo
+ * deja la nota anotada.
+ */
+async function handleVoiceNote(message, phoneNumberId, contactName, context) {
+  const { env } = context;
+  const from = message.from;
+  if (!env.AI || !isSafeWhatsappId(from) || !phoneNumberId) return false;
+  if (await isOwnerActive(env.RATE_LIMIT_KV, phoneNumberId, from)) return false;
+
+  const connection = await getConnectionByPhoneNumberId(phoneNumberId, env);
+  const accessToken = connection?.access_token || env.WHATSAPP_ACCESS_TOKEN;
+  if (!accessToken) return false;
+
+  if (await alreadyProcessed(message.id, env.RATE_LIMIT_KV)) return true;
+  const rlCheck = await limitRequest(env, `whatsapp:${from}`, {
+    kv: { maxRequests: 30, windowSeconds: 60, maxBurstRequests: 5, burstWindowSeconds: 5 }
+  });
+  if (!rlCheck.allowed) return true;
+
+  const quota = await checkRateLimit(`voice:${from}`, env.RATE_LIMIT_KV, MAX_VOICE_NOTES_PER_DAY, 24 * 60 * 60);
+  const transcript = quota.allowed ? await transcribeWhatsappAudio(env, message.audio?.id, accessToken) : null;
+  if (!transcript) {
+    // Ya se contó como procesado y dentro del límite: solo falta el aviso.
+    await handleUnsupportedMedia(message, phoneNumberId, contactName, context, { gated: true });
+    return true;
+  }
+  await enqueueText(message.id, phoneNumberId, from, contactName, `${VOICE_PREFIX} ${transcript}`, accessToken, context);
+  return true;
 }
 
 /**
@@ -214,15 +258,18 @@ async function handleMessage(message, phoneNumberId, contactName, context) {
  * si el dueño no está atendiendo, se le pide que lo escriba. El aviso se
  * identifica como IA y no promete nada que el bot no haga.
  */
-async function handleUnsupportedMedia(message, phoneNumberId, contactName, context) {
+async function handleUnsupportedMedia(message, phoneNumberId, contactName, context, { gated = false } = {}) {
   const { env } = context;
   const from = message.from;
   if (!isSafeWhatsappId(from) || !phoneNumberId) return;
-  if (await alreadyProcessed(message.id, env.RATE_LIMIT_KV)) return;
-  const rlCheck = await limitRequest(env, `whatsapp:${from}`, {
-    kv: { maxRequests: 30, windowSeconds: 60, maxBurstRequests: 5, burstWindowSeconds: 5 }
-  });
-  if (!rlCheck.allowed) return;
+  // `gated`: quien llama ya pasó el control de duplicados y de frecuencia.
+  if (!gated) {
+    if (await alreadyProcessed(message.id, env.RATE_LIMIT_KV)) return;
+    const rlCheck = await limitRequest(env, `whatsapp:${from}`, {
+      kv: { maxRequests: 30, windowSeconds: 60, maxBurstRequests: 5, burstWindowSeconds: 5 }
+    });
+    if (!rlCheck.allowed) return;
+  }
 
   const label = UNSUPPORTED_MEDIA_LABELS[message.type](message);
   const sessionId = `whatsapp_${phoneNumberId}_${from}`;

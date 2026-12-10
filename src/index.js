@@ -496,7 +496,7 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
         <li><strong>Meta Platforms, Inc.</strong> (Instagram, Facebook Messenger)</li>
         <li><strong>Anthropic</strong> (modelo Claude para IA)</li>
         <li><strong>Supabase</strong> (almacenamiento de conversación)</li>
-        <li><strong>Cloudflare</strong> (infraestructura/hosting)</li>
+        <li><strong>Cloudflare</strong> (infraestructura/hosting y transcripción de notas de voz de WhatsApp con Workers AI)</li>
         <li><strong>Google</strong> (Google Analytics, analítica del sitio web)</li>
         <li><strong>Microsoft</strong> (Clarity, mapas de calor y grabaciones de sesión del sitio web)</li>
       </ul>
@@ -506,6 +506,7 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
     <div class="clause">
       <span class="num">05</span>
       <h2>Almacenamiento y seguridad</h2>
+      <p>Si nos envías una nota de voz por WhatsApp, la convertimos a texto para poder responderte. El audio se procesa en el momento y no se guarda: solo conservamos el texto transcrito, como parte de la conversación.</p>
       <p>Los datos de conversación se almacenan de forma segura en Supabase, con acceso restringido. Conservamos el historial mientras sea necesario para el propósito comercial, o hasta que el usuario solicite su eliminación.</p>
     </div>
 

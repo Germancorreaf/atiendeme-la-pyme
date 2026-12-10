@@ -61,6 +61,11 @@ async function requestClaude(messages, systemPrompt, context, options = {}, tool
         anthropicError: data.error
       });
     }
+    // Tokens reales de cada llamada (Cloudflare → Logs, buscar CLAUDE_USAGE): con
+    // esto se mide el costo en vez de estimarlo.
+    if (data.usage) {
+      console.log(`CLAUDE_USAGE model=${model} in=${data.usage.input_tokens ?? 0} out=${data.usage.output_tokens ?? 0} tools=${tools ? 1 : 0}`);
+    }
     return data;
   } catch (err) {
     if (err instanceof ApiError) {

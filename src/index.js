@@ -4,7 +4,7 @@ import { onRequestPost as whatsappPost, onRequestGet as whatsappGet } from './ap
 import { onRequestPost as metaWebhookPost, onRequestGet as metaWebhookGet } from './api/meta-webhook.js';
 import { onRequestGetConnect as metaConnectGet, onRequestGetCallback as metaCallbackGet, onRequestGetConnectFacebook as metaConnectFacebookGet, onRequestGetCallbackFacebook as metaCallbackFacebookGet, onRequestPostConnectFacebookConfirm as metaConnectFacebookConfirmPost, onRequestGetDeleteConnection as metaDeleteConnectionGet, onRequestGetInvite as metaInviteGet } from './api/meta-connect.js';
 import { onRequestGetConnect as whatsappConnectGet, onRequestPostExchange as whatsappConnectExchangePost, onRequestGetDeleteConnection as whatsappDeleteConnectionGet, onRequestPostAssignCliente as whatsappAssignClientePost } from './api/whatsapp-connect.js';
-import { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, onRequestPostAdminLogin, onRequestPostAdminLogout, onRequestPostClienteSave, onRequestPostClienteDraft } from './api/admin.js';
+import { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, onRequestPostAdminLogin, onRequestPostAdminLogout, onRequestPostClienteSave, onRequestPostClienteDraft, onRequestPostClienteProbar } from './api/admin.js';
 import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
@@ -1580,6 +1580,9 @@ export default {
             }
             if (pathname === '/admin/estadisticas.csv' && request.method === 'GET') {
                 return await onRequestGetStatsCsv({ request, env });
+            }
+            if (pathname === '/admin/clientes/probar' && request.method === 'POST') {
+                return await onRequestPostClienteProbar({ request, env });
             }
             if (pathname === '/admin/clientes/borrador' && request.method === 'POST') {
                 return await onRequestPostClienteDraft({ request, env });

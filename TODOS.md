@@ -40,6 +40,7 @@
 - **Alertas y estado** (`lib/alerts.js`): `reportIncident` anota el fallo (KV, 30 últimos, 14 días), manda un correo por tipo cada hora y se ve en Panel → Sistema → Estado. Cubre: IA caída, borrador no entregado, token de Instagram/WhatsApp sin renovar, resumen semanal no enviado. Los detalles se limpian de tokens.
 - **Falla de la IA:** la persona recibe `AI_FAILURE_REPLY` (honesto, sin "intenta de nuevo"), la conversación se marca derivada y llega el aviso de escalamiento. No pasa por aprobación manual.
 - **Resumen semanal** (`lib/weeklySummary.js`, SQL `supabase/2026-12-10-resumen-semanal.sql`, **Germán debe correrlo**): los lunes en el cron diario, por cliente con la casilla prendida y correo. Una vez por semana (KV).
+- **Simulador del bot** (Sistema → Clientes → "Probar el bot de este cliente", `POST /admin/clientes/probar`): conversa con el bot del cliente con su información guardada; no guarda, no envía y no usa la agenda. Límite 40 pruebas por hora.
 - **No hecho a propósito:** seguimiento automático a quien no cerró hora (sin ver conversaciones reales no se puede distinguir quién ya reservó; molestar clientes es peor) y exportar a Google Sheets (requiere volver a autorizar la cuenta de Google con permiso de Sheets; mientras tanto, CSV).
 
 ### Plan Experto — voicebot es entregable bajo pedido, no corre por defecto

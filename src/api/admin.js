@@ -15,6 +15,9 @@ import { inviteToken, panelToken } from '../lib/clientInvite.js';
 import { listIncidents, INCIDENT_LABELS } from '../lib/alerts.js';
 import { draftFromOnboarding } from '../lib/onboardingDraft.js';
 import { gatherSources } from '../lib/siteScan.js';
+import { botFor, withAiDisclosure } from '../lib/dominga-prompt.js';
+import { callClaude } from '../lib/anthropic.js';
+import { checkRateLimit } from '../lib/rateLimit.js';
 
 function escHtml(x) {
     return String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -68,6 +71,10 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '') {
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${panelLink ? `<label>Link del panel del cliente (solo lectura: sus conversaciones, estadísticas y respuestas por aprobar)<input readonly value="${escHtml(panelLink)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}
+          ${c.id && c.bot_prompt ? `<details class="cli-probar" data-probar="${escHtml(c.id)}"><summary class="cli-hint" style="cursor:pointer;">Probar el bot de este cliente (no guarda ni envía nada; no usa la agenda)</summary>
+            <div data-probar-log style="display:grid;gap:6px;margin:8px 0;"></div>
+            <div style="display:flex;gap:8px;"><input data-probar-input maxlength="500" placeholder="Escribe como si fueras un cliente…" style="flex:1;"><button class="btn" type="button" data-probar-send>Enviar</button></div>
+            <span class="cli-hint" data-probar-status></span></details>` : ''}
           ${c.onboarding?.text ? `<div><button class="btn" type="button" data-draft="${escHtml(c.id)}">Rellenar con las respuestas del onboarding</button> <span class="cli-hint" data-draft-status></span></div>` : ''}
           ${c.onboarding?.text ? `<details><summary class="cli-hint" style="cursor:pointer;">Respuestas del onboarding (enviadas el ${escHtml(new Date(c.onboarding.sent_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }))})</summary><pre class="cli-answers">${escHtml(c.onboarding.text)}</pre>${c.onboarding.fuentes?.length ? `<p class="cli-hint">También se leyó: ${escHtml(c.onboarding.fuentes.join(', '))}.</p>` : ''}</details>` : '<p class="cli-hint">Todavía no envía sus respuestas del onboarding.</p>'}` : ''}
           <button class="btn btn-primary" type="submit">${c.id ? 'Guardar cambios' : 'Crear cliente'}</button>
@@ -113,6 +120,39 @@ async function onRequestPostClienteDraft(context) {
     } catch (err) {
         console.error('Borrador del bot:', err.message);
         return json({ error: 'No se pudo generar el borrador. Intenta de nuevo.' }, 502);
+    }
+}
+
+// POST /admin/clientes/probar?id=: simulador. Conversa con el bot de un cliente
+// con la información que tiene guardada, para revisarlo antes de conectarle
+// sus cuentas. No guarda nada, no envía nada a nadie y no usa la agenda (no
+// consulta ni reserva horas en ningún calendario).
+async function onRequestPostClienteProbar(context) {
+    const { request, env } = context;
+    if (!(await checkSessionAuth(request, env))) return new Response('Unauthorized', { status: 401 });
+    if (isCrossSiteRequest(request)) return new Response('Forbidden', { status: 403 });
+    const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json', ...ADMIN_SECURITY_HEADERS } });
+    const quota = await checkRateLimit('simulador:admin', env.RATE_LIMIT_KV, 40, 3600);
+    if (!quota.allowed) return json({ error: 'Muchas pruebas seguidas. Intenta en un rato.' }, 429);
+    const cliente = await getCliente(env, new URL(request.url).searchParams.get('id'));
+    if (!cliente) return json({ error: 'Cliente no encontrado.' }, 404);
+    if (!cliente.bot_prompt?.trim()) return json({ error: 'Este cliente todavía no tiene información para el bot: sin eso respondería Dominga de Atiéndeme la Pyme.' }, 400);
+    let body;
+    try { body = JSON.parse(await request.text()); } catch { return json({ error: 'Formato inválido' }, 400); }
+    const turns = (Array.isArray(body.messages) ? body.messages : [])
+        .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+        .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }))
+        .slice(-10);
+    if (!turns.length || turns[turns.length - 1].role !== 'user') return json({ error: 'Falta el mensaje.' }, 400);
+    try {
+        const bot = botFor(null, cliente, { booking: false });
+        const raw = await callClaude(turns, bot.systemPrompt, { env });
+        // Mismo aviso de IA que ve la persona real: solo en el primer mensaje de la conversación.
+        const history = turns.slice(0, -1).map(t => ({ ...t, timestamp: new Date().toISOString() }));
+        return json({ reply: withAiDisclosure(raw, history, Date.now(), bot.disclosureLine), agenda: Boolean(cliente.calendar_id && cliente.horario) });
+    } catch (err) {
+        console.error('Simulador del bot:', err.message);
+        return json({ error: 'No se pudo probar el bot. Intenta de nuevo.' }, 502);
     }
 }
 
@@ -1078,6 +1118,32 @@ document.querySelectorAll('[data-draft]').forEach(btn=>{
   });
 });
 
+// ---------- sistema: probar el bot de un cliente (simulador) ----------
+document.querySelectorAll('[data-probar]').forEach(box=>{
+  const log=box.querySelector('[data-probar-log]');
+  const input=box.querySelector('[data-probar-input]');
+  const btn=box.querySelector('[data-probar-send]');
+  const status=box.querySelector('[data-probar-status]');
+  const turns=[];
+  const add=(who,text)=>{const d=document.createElement('div');d.style.cssText='padding:6px 10px;border-left:3px solid '+(who==='user'?'#888':'#6ec1a0')+';white-space:pre-wrap;';d.textContent=(who==='user'?'Cliente: ':'Bot: ')+text;log.appendChild(d);};
+  const send=async()=>{
+    const text=input.value.trim();
+    if(!text||btn.disabled)return;
+    input.value='';add('user',text);turns.push({role:'user',content:text});
+    btn.disabled=true;status.textContent='Pensando…';
+    try{
+      const res=await fetch('/admin/clientes/probar?id='+encodeURIComponent(box.dataset.probar),{method:'POST',body:JSON.stringify({messages:turns})});
+      const d=await res.json();
+      if(!res.ok)throw new Error(d.error||'error');
+      add('assistant',d.reply);turns.push({role:'assistant',content:d.reply});
+      status.textContent=d.agenda?'Ojo: aquí no se consulta ni reserva la agenda; en el chat real sí.':'';
+    }catch(e){status.textContent='No se pudo: '+e.message;turns.pop();}
+    finally{btn.disabled=false;input.focus();}
+  };
+  btn.addEventListener('click',send);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
+});
+
 // vista inicial según el hash
 show((location.hash||'#inicio').slice(1));
 `;
@@ -1463,4 +1529,4 @@ async function onRequestGetGoogleAccount(context) {
     }
 }
 
-export { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, onRequestPostAdminLogin, onRequestPostAdminLogout, onRequestPostClienteSave, onRequestPostClienteDraft };
+export { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, onRequestPostAdminLogin, onRequestPostAdminLogout, onRequestPostClienteSave, onRequestPostClienteDraft, onRequestPostClienteProbar };

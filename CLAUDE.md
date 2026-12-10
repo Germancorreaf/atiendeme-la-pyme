@@ -24,7 +24,12 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
 - `src/index.js` — landing (HTML en strings, incluye imágenes en base64) y enrutador. Es enorme: no lo
   reformatees ni lo muevas de sitio sin un motivo concreto.
 - `src/api/` — `chat.js` (web), `meta-webhook.js` (Messenger + Instagram), `whatsapp.js`, `meta-connect.js` y
-  `whatsapp-connect.js` (conexión de cuentas), `admin.js` (panel), `schedule.js` (agenda).
+  `whatsapp-connect.js` (conexión de cuentas), `admin.js` (panel, incluye el simulador `/admin/clientes/probar`),
+  `schedule.js` (agenda), `approve.js` (aprobación manual), `panel.js` (panel de solo lectura del cliente
+  `/panel/<token>` y su CSV), `stats.js` (CSV de estadísticas del admin), `onboarding.js`.
+- `src/lib/alerts.js` — `reportIncident`: anota fallos (KV) y avisa por correo, uno por tipo cada hora; se ve en Sistema → Estado.
+  `weeklySummary.js` — resumen semanal por correo (lunes, en el cron diario). `drafts.js`/`draftSender.js`/`holidays.js` —
+  aprobación manual y sus plazos.
 - `src/lib/` — `dominga-prompt.js` (prompt, saludos y divulgación de IA), `chatSessions.js` (flujo común de respuesta
   de WhatsApp/Instagram/Messenger), `metaConnections.js`, `anthropic.js`, etc.
 - `src/durable-objects/ChatRoom.js` — chat en vivo/escalamiento a humano. `MessageBuffer.js` — junta los mensajes

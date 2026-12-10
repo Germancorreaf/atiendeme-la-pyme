@@ -2,6 +2,7 @@
 // Envía los borradores de la aprobación manual: los aprobados por el dueño
 // (api/approve.js) y los que vencieron sin respuesta (cron cada 5 minutos).
 
+import { reportIncident } from './alerts.js';
 import { sendTextToWhatsapp } from '../api/whatsapp.js';
 import { sendTextToMeta } from '../api/meta-webhook.js';
 import { appendChatMessages, loadSession } from './chatSessions.js';
@@ -42,9 +43,12 @@ export async function processDueDrafts(env, now = new Date()) {
       }
       const claimed = await claimDraft(env, draft.id, 'auto_sent');
       if (!claimed) continue; // el dueño lo resolvió justo antes
-      if (!(await deliverDraft(env, claimed, claimed.reply))) await setDraftStatus(env, draft.id, 'failed');
+      if (!(await deliverDraft(env, claimed, claimed.reply))) {
+        await setDraftStatus(env, draft.id, 'failed');
+        await reportIncident(env, 'borrador', 'No se pudo entregar una respuesta pendiente al cliente final', { context: `${draft.channel} · cliente ${draft.cliente_id}` });
+      }
     } catch (err) {
-      console.error('[APROBACION] Error enviando borrador', draft.id, err.message);
+      await reportIncident(env, 'borrador', err.message, { context: `${draft.channel} · cliente ${draft.cliente_id}` });
       await setDraftStatus(env, draft.id, 'failed').catch(() => {});
     }
   }

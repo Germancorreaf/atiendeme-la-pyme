@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { env as workerEnv } from 'cloudflare:test';
-import { onRequestGetPanel } from '../../src/api/panel.js';
+import { onRequestGetPanel, onRequestGetPanelLeads, leadsCsv } from '../../src/api/panel.js';
 import { inviteToken, panelToken } from '../../src/lib/clientInvite.js';
 
 // Panel de solo lectura del cliente: solo ve sus cuentas, el link tiene su propio
@@ -80,4 +80,18 @@ describe('panel del cliente', () => {
     expect(html).not.toContain('Clínica <b>Sonrisa</b>');
     expect(html).toContain('&lt;script&gt;');
   });
+
+  it('el CSV de contactos neutraliza fórmulas y exige el token del panel', async () => {
+    const csv = leadsCsv([{ session_id: 'instagram_IG1_9', sender_name: '=HYPERLINK("http://malo")', lead_contact: '+56911112222', escalated: false, updated_at: '2026-12-10T15:00:00Z', messages: [{ role: 'user', content: 'hola "amigo"\nsegunda línea' }] }]);
+    expect(csv).toContain("\"'=HYPERLINK");
+    expect(csv).toContain("\"'+56911112222\"");
+    expect(csv).toContain('hola ""amigo"" segunda línea');
+    stub();
+    const bad = await onRequestGetPanelLeads({ request: new Request(`https://x.test/panel/${await inviteToken(env, A)}/leads.csv`), env });
+    expect(bad.status).toBe(404);
+    const ok = await onRequestGetPanelLeads({ request: new Request(`https://x.test/panel/${await panelToken(env, A)}/leads.csv`), env });
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get('Content-Type')).toContain('text/csv');
+  });
 });
+

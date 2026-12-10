@@ -3,6 +3,7 @@
 // tiene una vinculada) guardadas en Supabase tras el flujo OAuth de
 // meta-connect.js. Una fila por Página conectada; el webhook nativo
 // (meta-webhook.js) las usa para saber con qué Page Access Token responder.
+import { reportIncident } from './alerts.js';
 
 export async function getConnectionByPageId(pageId, env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
@@ -137,7 +138,7 @@ export async function refreshInstagramTokens(env) {
       refreshed++;
     } catch (err) {
       failed++;
-      console.error(`Renovar token de Instagram ${row.page_id}:`, err.message);
+      await reportIncident(env, 'token_instagram', err.message, { ttl: 86400, context: `cuenta ${row.page_id}` });
     }
   }
   return { refreshed, failed };

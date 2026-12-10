@@ -8,6 +8,7 @@
 // Requiere la tabla `whatsapp_connections` en Supabase (ver el SQL en el
 // comentario al final de este archivo para crearla).
 
+import { reportIncident } from './alerts.js';
 import { GRAPH_API_VERSION } from './graphApi.js';
 
 export async function getConnectionByPhoneNumberId(phoneNumberId, env) {
@@ -176,7 +177,7 @@ export async function refreshWhatsappTokens(env) {
       refreshed++;
     } catch (err) {
       failed++;
-      console.error(`Renovar token de WhatsApp ${row.phone_number_id}:`, err.message);
+      await reportIncident(env, 'token_whatsapp', err.message, { ttl: 86400, context: `número ${row.phone_number_id}` });
     }
   }
   return { refreshed, failed };

@@ -58,7 +58,7 @@ export async function sessionPrefixes(env, clienteId) {
   return [...prefixes];
 }
 
-async function loadSessions(env, prefixes) {
+export async function loadSessions(env, prefixes) {
   if (!prefixes.length) return [];
   // Solo caracteres alfanuméricos y "_": seguros dentro del filtro or=().
   const filter = prefixes.map((p) => `session_id.like.${p}*`).join(',');
@@ -79,7 +79,7 @@ function conversationHtml(s) {
   return `<details class="conv"><summary><span class="ch">${esc(channelOfSession(s.session_id))}</span> <b>${esc(who)}</b>${s.escalated ? ' <span class="tag">Derivada a humano</span>' : ''}<span class="when">${esc(fmtDate(s.updated_at))}</span><em>${esc(clip(last?.content || '', 90))}</em></summary>${s.escalated && s.escalation_reason ? `<p class="why">Motivo: ${esc(s.escalation_reason)}</p>` : ''}${bubbles || '<p class="empty">Sin mensajes guardados.</p>'}</details>`;
 }
 
-export function renderPanel({ cliente, sessions, drafts, now = new Date() }) {
+export function renderPanel({ cliente, sessions, drafts, panelToken = '', now = new Date() }) {
   const rows = dailyStats(sessions).slice(-STATS_DAYS).reverse();
   const total = (key) => rows.reduce((a, r) => a + r[key], 0);
   const statRows = rows.map((r) => `<tr><td>${esc(r.fecha)}</td><td>${r.conversaciones_nuevas}</td><td>${r.mensajes_de_personas}</td><td>${r.respuestas_del_bot}</td><td>${r.respuestas_del_dueno}</td><td>${r.conversaciones_nuevas_derivadas_a_humano}</td></tr>`).join('');
@@ -106,7 +106,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
 <div class="cards"><div class="card"><b>${total('conversaciones_nuevas')}</b>conversaciones nuevas</div><div class="card"><b>${total('mensajes_de_personas')}</b>mensajes de personas</div><div class="card"><b>${total('respuestas_del_bot')}</b>respuestas del bot</div><div class="card"><b>${total('conversaciones_nuevas_derivadas_a_humano')}</b>derivadas a humano</div></div>
 ${rows.length ? `<table style="margin-top:14px"><thead><tr><th>Día</th><th>Nuevas</th><th>Personas</th><th>Bot</th><th>Tú</th><th>Derivadas</th></tr></thead><tbody>${statRows}</tbody></table>` : '<p class="empty">Todavía no hay conversaciones guardadas.</p>'}
 <h2>Respuestas esperando aprobación</h2>${draftsHtml}
-<h2>Conversaciones recientes</h2>${sessions.length ? sessions.slice(0, 50).map(conversationHtml).join('') : '<p class="empty">Todavía no hay conversaciones con tus cuentas conectadas.</p>'}
+<h2>Conversaciones recientes</h2>${panelToken ? `<p><a href="/panel/${esc(encodeURIComponent(panelToken))}/leads.csv" style="color:#6ec1a0">Descargar contactos y conversaciones (CSV)</a></p>` : ''}${sessions.length ? sessions.slice(0, 50).map(conversationHtml).join('') : '<p class="empty">Todavía no hay conversaciones con tus cuentas conectadas.</p>'}
 </main></body></html>`;
 }
 
@@ -125,9 +125,47 @@ export async function onRequestGetPanel({ request, env }) {
       loadSessions(env, prefixes),
       getJson(env, `borradores?cliente_id=eq.${encodeURIComponent(cliente.id)}&status=eq.pending&select=channel,reply,send_after&order=send_after.asc&limit=20`).catch(() => [])
     ]);
-    return new Response(renderPanel({ cliente, sessions, drafts }), { headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE } });
+    return new Response(renderPanel({ cliente, sessions, drafts, panelToken: token }), { headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE } });
   } catch (err) {
     console.error('Panel cliente error:', err.message);
+    return new Response('No se pudo leer tu panel. Intenta de nuevo en un rato.', { status: 502, headers: NO_STORE });
+  }
+}
+
+const csvCell = (v) => {
+  let t = String(v ?? '').replace(/[\r\n]+/g, ' ').trim();
+  // Una celda que empieza con = + - @ se podría ejecutar como fórmula al abrir el CSV en una planilla.
+  if (/^[=+\-@\t]/.test(t)) t = `'${t}`;
+  return `"${t.replace(/"/g, '""')}"`;
+};
+
+export function leadsCsv(sessions) {
+  const cols = ['ultimo_mensaje_fecha', 'canal', 'nombre', 'contacto', 'derivada_a_humano', 'motivo_derivacion', 'ultimo_mensaje_de_la_persona'];
+  const rows = sessions.map((s) => {
+    const messages = Array.isArray(s.messages) ? s.messages : [];
+    const lastUser = [...messages].reverse().find((m) => m?.role === 'user' && typeof m.content === 'string' && m.content.trim());
+    return [fmtDate(s.updated_at), channelOfSession(s.session_id), s.sender_name || '', s.lead_contact || '', s.escalated ? 'sí' : 'no', s.escalation_reason || '', clip(lastUser?.content || '', 300)].map(csvCell).join(',');
+  });
+  return '\ufeff' + [cols.join(','), ...rows].join('\r\n') + '\r\n';
+}
+
+/** GET /panel/<token>/leads.csv */
+export async function onRequestGetPanelLeads({ request, env }) {
+  const token = decodeURIComponent(new URL(request.url).pathname.split('/')[2] || '');
+  const panel = await verifyPanel(env, token);
+  if (!panel) return notFound();
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return new Response('Supabase no configurado', { status: 503, headers: NO_STORE });
+  const quota = await checkRateLimit(`panel:${panel.cliente.id}`, env.RATE_LIMIT_KV, 60, 3600);
+  if (!quota.allowed) return new Response('Demasiadas visitas seguidas. Intenta en un rato.', { status: 429, headers: NO_STORE });
+  try {
+    const sessions = await loadSessions(env, await sessionPrefixes(env, panel.cliente.id));
+    return new Response(leadsCsv(sessions), { headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="contactos-y-conversaciones.csv"',
+      ...NO_STORE
+    } });
+  } catch (err) {
+    console.error('Panel leads error:', err.message);
     return new Response('No se pudo leer tu panel. Intenta de nuevo en un rato.', { status: 502, headers: NO_STORE });
   }
 }

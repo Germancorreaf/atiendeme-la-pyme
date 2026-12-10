@@ -8,7 +8,8 @@ import { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, on
 import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
-import { onRequestGetPanel } from './api/panel.js';
+import { onRequestGetPanel, onRequestGetPanelLeads } from './api/panel.js';
+import { sendWeeklySummaries } from './lib/weeklySummary.js';
 import { processDueDrafts } from './lib/draftSender.js';
 import { onRequestGetApprove, onRequestPostApprove } from './api/approve.js';
 import { refreshInstagramTokens } from './lib/metaConnections.js';
@@ -1571,6 +1572,9 @@ export default {
             if (pathname === '/webhook/meta' && request.method === 'GET') {
                 return await metaWebhookGet({ request, env });
             }
+            if (/^\/panel\/[^/]+\/leads\.csv$/.test(pathname) && request.method === 'GET') {
+                return await onRequestGetPanelLeads({ request, env });
+            }
             if (/^\/panel\/[^/]+$/.test(pathname) && request.method === 'GET') {
                 return await onRequestGetPanel({ request, env });
             }
@@ -1757,6 +1761,7 @@ export default {
             return;
         }
         ctx.waitUntil(processReminders(env));
+        ctx.waitUntil(sendWeeklySummaries(env));
         ctx.waitUntil(refreshInstagramTokens(env));
         ctx.waitUntil(refreshWhatsappTokens(env));
     },

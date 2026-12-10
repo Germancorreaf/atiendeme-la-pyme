@@ -12,6 +12,7 @@ import { listWhatsappConnections } from '../lib/whatsappConnections.js';
 import { googleAccountEmail } from '../lib/google-calendar.js';
 import { getCliente, listClientes, saveCliente, parseHorario, formatHorario, parseExcepciones, formatExcepciones, DAYS } from '../lib/clients.js';
 import { inviteToken, panelToken } from '../lib/clientInvite.js';
+import { listIncidents, INCIDENT_LABELS } from '../lib/alerts.js';
 import { draftFromOnboarding } from '../lib/onboardingDraft.js';
 import { gatherSources } from '../lib/siteScan.js';
 
@@ -61,6 +62,9 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '') {
           ${'aprobacion_manual' in c ? `<input type="hidden" name="aprobacion_form" value="1">
           <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="aprobacion_manual"${c.aprobacion_manual ? ' checked' : ''}> Aprobación manual: el bot deja la respuesta como borrador y la envía solo a los 25 min (1 h en fin de semana o festivo) si nadie la aprueba</label>
           <label>Correo para aprobar respuestas<input name="email_aprobacion" type="email" value="${escHtml(c.email_aprobacion || '')}" placeholder="Vacío = te llega a ti"></label>` : ''}
+          ${'resumen_semanal' in c ? `<input type="hidden" name="resumen_form" value="1">
+          <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="resumen_semanal"${c.resumen_semanal ? ' checked' : ''}> Resumen semanal por correo (los lunes, con las cifras de la semana anterior)</label>
+          <label>Correo para el resumen<input name="email_resumen" type="email" value="${escHtml(c.email_resumen || '')}" placeholder="correo del dueño del negocio"></label>` : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${panelLink ? `<label>Link del panel del cliente (solo lectura: sus conversaciones, estadísticas y respuestas por aprobar)<input readonly value="${escHtml(panelLink)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}
@@ -68,6 +72,14 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '') {
           ${c.onboarding?.text ? `<details><summary class="cli-hint" style="cursor:pointer;">Respuestas del onboarding (enviadas el ${escHtml(new Date(c.onboarding.sent_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }))})</summary><pre class="cli-answers">${escHtml(c.onboarding.text)}</pre>${c.onboarding.fuentes?.length ? `<p class="cli-hint">También se leyó: ${escHtml(c.onboarding.fuentes.join(', '))}.</p>` : ''}</details>` : '<p class="cli-hint">Todavía no envía sus respuestas del onboarding.</p>'}` : ''}
           <button class="btn btn-primary" type="submit">${c.id ? 'Guardar cambios' : 'Crear cliente'}</button>
         </form>`;
+}
+
+function estadoSectionHtml(incidents = []) {
+    const rows = incidents.slice(0, 15).map(i => `<li><b>${escHtml(INCIDENT_LABELS[i.kind] || i.kind)}</b>${i.context ? ' · ' + escHtml(i.context) : ''} <span class="conn-sub">${escHtml(new Date(i.t).toLocaleString('es-CL', { timeZone: 'America/Santiago' }))}</span><br><span class="cli-hint">${escHtml(i.detail)}</span></li>`).join('');
+    return `<div class="section">
+        <div class="section-head"><h2>Estado</h2><span class="section-note">Últimos fallos (14 días)</span></div>
+        ${rows ? `<ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px;">${rows}</ul>` : '<p class="empty">Sin fallos registrados. Si algo falla (la IA, un token, un envío), te llega un correo y queda anotado aquí.</p>'}
+      </div>`;
 }
 
 function clientesSectionHtml(clientes, connections, links, origin, panelLinks = {}) {
@@ -128,6 +140,7 @@ async function onRequestPostClienteSave(context) {
             slot_minutes: slot,
             horario: Object.keys(horario).length ? horario : null,
             // Solo se envían si el formulario los trae: sin la columna (SQL sin correr) no se rompe el guardado.
+            ...(form.has('resumen_form') ? { resumen_semanal: form.get('resumen_semanal') === 'on', email_resumen: text('email_resumen', 200) || null } : {}),
             ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {})
         });
         return new Response(null, { status: 303, headers: { Location: '/admin#sistema' } });
@@ -1158,12 +1171,13 @@ async function onRequestGetAdmin(context) {
         return loginPageResponse();
     }
 
-    const [sessionsResult, appointmentsResult, connections, whatsappConnections, clientes] = await Promise.all([
+    const [sessionsResult, appointmentsResult, connections, whatsappConnections, clientes, incidents] = await Promise.all([
         fetchChatSessions(env),
         fetchAppointments(env),
         listConnections(env),
         listWhatsappConnections(env),
-        listClientes(env)
+        listClientes(env),
+        listIncidents(env)
     ]);
     const inviteLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await inviteToken(env, c.id)])));
     const panelLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await panelToken(env, c.id)])));
@@ -1309,6 +1323,8 @@ async function onRequestGetAdmin(context) {
         <button class="btn btn-primary" id="psi-run">Analizar atiendemelapyme.cl</button>
         <div id="psi-results"><p class="empty" style="margin-top:12px;">Corre Lighthouse (Google PageSpeed) sobre el sitio en celular y computador. Tarda entre 15 y 30 segundos.</p></div>
       </div>
+
+      ${estadoSectionHtml(incidents)}
 
       ${clientesSectionHtml(clientes, connections, inviteLinks, new URL(request.url).origin, panelLinks)}
 

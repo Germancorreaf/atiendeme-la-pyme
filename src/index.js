@@ -455,7 +455,7 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
 <main class="wrap">
 
   <section class="legal-hero">
-    <span class="sign-badge"><span class="dot"></span>Última actualización: 7 de octubre de 2026</span>
+    <span class="sign-badge"><span class="dot"></span>Última actualización: 10 de diciembre de 2026</span>
     <h1>Política de privacidad</h1>
     <p class="sub">Qué datos recopilamos cuando interactúas con nuestros agentes de IA, para qué los usamos y cómo puedes ejercer tus derechos conforme a la normativa chilena.</p>
   </section>
@@ -479,7 +479,7 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
         <li>Marca de tiempo de la conversación</li>
       </ul>
       <p>Además, cuando navegas por nuestro sitio web usamos herramientas de analítica (Google Analytics y Microsoft Clarity) que registran datos de uso: páginas visitadas, clics, desplazamiento, tipo de dispositivo y ubicación aproximada. Microsoft Clarity genera mapas de calor y grabaciones de la sesión de navegación; el contenido del chat con nuestro asistente se enmascara y no queda en esas grabaciones. Estas herramientas solo se activan si las aceptas en el aviso de cookies, y puedes cambiar tu decisión cuando quieras con el enlace "Cookies" al pie de la página principal.</p>
-      <p>No recopilamos contraseñas, datos financieros ni información sensible de salud a través de estos canales.</p>
+      <p>Los asistentes no están diseñados para pedir contraseñas ni datos financieros. Si una persona escribe por su cuenta información de salud u otros datos sensibles en una conversación, esa información queda guardada junto con el resto del historial.</p>
     </div>
 
     <div class="clause">
@@ -498,20 +498,23 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
       <h2>Con quién compartimos los datos</h2>
       <p>Para operar el servicio, utilizamos los siguientes proveedores externos:</p>
       <ul>
-        <li><strong>Meta Platforms, Inc.</strong> (Instagram, Facebook Messenger)</li>
+        <li><strong>Meta Platforms, Inc.</strong> (Instagram, Facebook Messenger y WhatsApp)</li>
         <li><strong>Anthropic</strong> (modelo Claude para IA)</li>
         <li><strong>Supabase</strong> (almacenamiento de conversación)</li>
         <li><strong>Cloudflare</strong> (infraestructura/hosting y transcripción de notas de voz de WhatsApp con Workers AI)</li>
-        <li><strong>Google</strong> (Google Analytics, analítica del sitio web)</li>
+        <li><strong>Google</strong> (Google Analytics, analítica del sitio web; y Google Calendar, donde se registran las citas que se agendan, con el nombre y el dato de contacto de quien agenda)</li>
         <li><strong>Microsoft</strong> (Clarity, mapas de calor y grabaciones de sesión del sitio web)</li>
+        <li><strong>Resend</strong> (envío de correos de aviso, confirmación y resumen)</li>
       </ul>
       <p>No vendemos ni compartimos datos personales con terceros para marketing ajeno.</p>
+      <p>Cuando una persona escribe a un negocio que usa nuestro servicio, ese negocio puede ver la conversación en un panel de solo lectura, descargar los contactos y recibir por correo un resumen semanal de su actividad. Algunos negocios revisan las respuestas del asistente antes de que se envíen.</p>
     </div>
 
     <div class="clause">
       <span class="num">05</span>
       <h2>Almacenamiento y seguridad</h2>
       <p>Si nos envías una nota de voz por WhatsApp, la convertimos a texto para poder responderte. El audio se procesa en el momento y no se guarda: solo conservamos el texto transcrito, como parte de la conversación.</p>
+      <p>Los proveedores indicados en la sección anterior tienen sus servidores fuera de Chile, por lo que los datos se transfieren al extranjero para poder prestar el servicio.</p>
       <p>Los datos de conversación se almacenan de forma segura en Supabase, con acceso restringido. Conservamos el historial mientras sea necesario para el propósito comercial, o hasta que el usuario solicite su eliminación.</p>
     </div>
 
@@ -544,6 +547,7 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
       <span class="num">09</span>
       <h2>Cambios a esta política</h2>
       <p>Podemos actualizar esta política ocasionalmente. La fecha de "Última actualización" refleja la versión vigente.</p>
+      <p>La Ley N.° 21.719 sobre protección de datos personales entrará en vigencia el 15 de octubre de 2027. Revisaremos esta política para adecuarla a esa ley antes de esa fecha.</p>
     </div>
 
     <div class="clause">

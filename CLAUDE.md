@@ -34,7 +34,7 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   de WhatsApp/Instagram/Messenger), `metaConnections.js`, `anthropic.js`, etc.
 - `src/durable-objects/ChatRoom.js` — chat en vivo/escalamiento a humano. `MessageBuffer.js` — junta los mensajes
   seguidos de una persona en Instagram/Messenger (espera 5 s sin mensajes nuevos) y responde una vez a todo.
-- `test/` — espejo de `src/`. Sin test propio aún: `email-template`.
+- `test/` — espejo de `src/`.
 - `supabase/` — SQL que se corre a mano en el SQL Editor de Supabase (con fecha), para tener registro.
 - `PRODUCT.md` (propuesta de valor, reglas de honestidad) · `DESIGN.md` (sistema de diseño) · `TODOS.md`.
 

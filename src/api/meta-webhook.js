@@ -14,7 +14,8 @@ import { limitRequest } from '../lib/rateLimit.js';
 import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { getConnectionByPageId, getConnectionByIgId, usesInstagramToken } from '../lib/metaConnections.js';
 import { alreadyProcessed } from '../lib/dedup.js';
-import { replyToMessage } from '../lib/chatSessions.js';
+import { appendChatMessages, replyToMessage } from '../lib/chatSessions.js';
+import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
 
 import { GRAPH_API_VERSION } from '../lib/graphApi.js';
 
@@ -92,7 +93,13 @@ async function processEvents(rawBody, context) {
 
 async function handleEvent(event, entryId, isInstagram, context) {
   const { env } = context;
-  if (!event.message || event.message.is_echo || !event.message.text) return;
+  // Mensaje que salió desde la cuenta del negocio: o lo mandó el dueño a mano
+  // (Dominga se calla) o lo mandó el propio bot (se ignora).
+  if (event.message?.is_echo) {
+    await handleOwnerEcho(event, entryId, isInstagram, context);
+    return;
+  }
+  if (!event.message || !event.message.text) return;
   if (await alreadyProcessed(event.message.mid, env.RATE_LIMIT_KV)) return;
 
   const senderId = event.sender?.id;
@@ -107,6 +114,15 @@ async function handleEvent(event, entryId, isInstagram, context) {
   // Separado por negocio (Página / cuenta de Instagram), igual que WhatsApp:
   // una persona que le escribe a dos clientes no debe mezclar historiales.
   const sessionId = sessionIdFor(isInstagram, entryId, senderId);
+
+  // Si el dueño está respondiendo a mano, el bot no se mete; el mensaje igual
+  // queda guardado para que el dueño lo vea en el panel.
+  if (await isOwnerActive(env.RATE_LIMIT_KV, ownerScope(isInstagram, entryId), senderId)) {
+    await appendChatMessages(env, sessionId, [
+      { role: 'user', content: event.message.text, timestamp: new Date().toISOString() }
+    ], { lead_contact: senderId });
+    return;
+  }
 
   const rlCheck = await limitRequest(env, sessionId, {
     kv: { maxRequests: 30, windowSeconds: 60, maxBurstRequests: 5, burstWindowSeconds: 5 }
@@ -125,6 +141,25 @@ async function handleEvent(event, entryId, isInstagram, context) {
     await buffer.fetch('https://buffer/', { method: 'POST', body: JSON.stringify(job) });
   } else {
     await respondToMeta(env, job, job.text, connection);
+  }
+}
+
+// Clave de "dueño activo" por negocio (Página o cuenta de Instagram) y canal.
+const ownerScope = (isInstagram, entryId) => `${isInstagram ? 'instagram' : 'messenger'}_${entryId}`;
+
+async function handleOwnerEcho(event, entryId, isInstagram, { env }) {
+  const customer = event.recipient?.id;
+  const mid = event.message?.mid;
+  if (!isSafeMetaId(customer)) return;
+  // Un mensaje que salió por nuestra propia app (el bot) no es el dueño.
+  const ownAppIds = [env.META_APP_ID, env.INSTAGRAM_APP_ID].filter(Boolean).map(String);
+  if (event.message.app_id && ownAppIds.includes(String(event.message.app_id))) return;
+  if (await wasSentByBot(env.RATE_LIMIT_KV, mid)) return;
+  await markOwnerActive(env.RATE_LIMIT_KV, ownerScope(isInstagram, entryId), customer);
+  if (event.message.text) {
+    await appendChatMessages(env, sessionIdFor(isInstagram, entryId, customer), [
+      { role: 'assistant', content: event.message.text, timestamp: new Date().toISOString(), sent_by: 'owner' }
+    ], { lead_contact: customer });
   }
 }
 
@@ -150,6 +185,13 @@ function instagramHostFor(isInstagram, connection) {
 export async function respondToMeta(env, { isInstagram, entryId, senderId }, text, connection = null) {
   connection = connection || await connectionFor(isInstagram, entryId, env);
   if (!connection) return;
+  // El dueño pudo responder a mano mientras el buffer esperaba.
+  if (await isOwnerActive(env.RATE_LIMIT_KV, ownerScope(isInstagram, entryId), senderId)) {
+    await appendChatMessages(env, sessionIdFor(isInstagram, entryId, senderId), [
+      { role: 'user', content: text, timestamp: new Date().toISOString() }
+    ], { lead_contact: senderId });
+    return;
+  }
   const instagramHost = instagramHostFor(isInstagram, connection);
   await sendSenderAction(instagramHost, connection, senderId, 'typing_on');
 
@@ -165,7 +207,7 @@ export async function respondToMeta(env, { isInstagram, entryId, senderId }, tex
     send: async ({ bubbles, options }) => {
       for (const [i, bubble] of bubbles.entries()) {
         const last = i === bubbles.length - 1;
-        await sendMessage(instagramHost, connection.page_id, connection.page_access_token, senderId, bubble, last ? options : []);
+        await sendMessage(instagramHost, connection.page_id, connection.page_access_token, senderId, bubble, last ? options : [], env.RATE_LIMIT_KV);
         // Entre globos, un momento de "escribiendo…" para que se lea como una conversación.
         if (!last) {
           await sendSenderAction(instagramHost, connection, senderId, 'typing_on');
@@ -221,7 +263,7 @@ async function fetchProfile(isInstagram, senderId, accessToken, useInstagramHost
   }
 }
 
-async function sendMessage(isInstagram, recipientOrPageId, accessToken, recipientId, messageText, options = []) {
+async function sendMessage(isInstagram, recipientOrPageId, accessToken, recipientId, messageText, options = [], kv = null) {
   const url = messagesUrl(isInstagram, recipientOrPageId, accessToken);
   try {
     const response = await fetch(url, {
@@ -239,6 +281,11 @@ async function sendMessage(isInstagram, recipientOrPageId, accessToken, recipien
     if (!response.ok) {
       const err = await response.text();
       console.error('Meta Send API error:', err);
+    } else if (kv) {
+      // Meta puede devolver este mensaje como "echo": se recuerda para no
+      // confundirlo con una respuesta del dueño.
+      const data = await response.json().catch(() => null);
+      await rememberBotMessage(kv, data?.message_id);
     }
   } catch (error) {
     console.error('Error sending Meta message:', error.message);

@@ -10,7 +10,7 @@ import { checkSessionAuth, createSessionCookie, clearSessionCookie, isCrossSiteR
 import { listConnections } from '../lib/metaConnections.js';
 import { listWhatsappConnections } from '../lib/whatsappConnections.js';
 import { googleAccountEmail } from '../lib/google-calendar.js';
-import { getCliente, listClientes, saveCliente, parseHorario, formatHorario, DAYS } from '../lib/clients.js';
+import { getCliente, listClientes, saveCliente, parseHorario, formatHorario, parseExcepciones, formatExcepciones, DAYS } from '../lib/clients.js';
 import { inviteToken } from '../lib/clientInvite.js';
 import { draftFromOnboarding } from '../lib/onboardingDraft.js';
 import { gatherSources } from '../lib/siteScan.js';
@@ -56,6 +56,8 @@ function clienteFormHtml(c = {}, connections = [], link = '') {
           </div>
           <p class="cli-hint">Horario de atención por día, por ejemplo <b>09:00-13:00, 15:00-19:00</b>. Vacío = cerrado.</p>
           <div class="cli-days">${days}</div>
+          <label>Días especiales (feriados o días con otro horario)<textarea name="h_excepciones" rows="3" placeholder="2026-12-25 cerrado&#10;2026-12-24 09:00-14:00">${escHtml(formatExcepciones(c.horario))}</textarea></label>
+          <p class="cli-hint">Una línea por fecha (AAAA-MM-DD), con <b>cerrado</b> o el horario de ese día. Mandan sobre el horario de la semana.</p>
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${c.onboarding?.text ? `<div><button class="btn" type="button" data-draft="${escHtml(c.id)}">Rellenar con las respuestas del onboarding</button> <span class="cli-hint" data-draft-status></span></div>` : ''}
@@ -110,6 +112,8 @@ async function onRequestPostClienteSave(context) {
         const nombre = text('nombre', 80);
         if (!nombre) throw new Error('Falta el nombre del negocio.');
         const horario = parseHorario(Object.fromEntries(DAYS.map(([key]) => [key, form.get('h_' + key)])));
+        const excepciones = parseExcepciones(form.get('h_excepciones'));
+        if (Object.keys(horario).length && Object.keys(excepciones).length) horario.excepciones = excepciones;
         const slot = Number(form.get('slot_minutes')) || 60;
         if (slot < 10 || slot > 240) throw new Error('Los minutos por hora van de 10 a 240.');
         await saveCliente(env, {

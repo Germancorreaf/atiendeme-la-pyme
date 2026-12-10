@@ -7,6 +7,8 @@ import { onRequestGetConnect as whatsappConnectGet, onRequestPostExchange as wha
 import { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, onRequestPostAdminLogin, onRequestPostAdminLogout, onRequestPostClienteSave, onRequestPostClienteDraft } from './api/admin.js';
 import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
+import { processDueDrafts } from './lib/draftSender.js';
+import { onRequestGetApprove, onRequestPostApprove } from './api/approve.js';
 import { refreshInstagramTokens } from './lib/metaConnections.js';
 import { refreshWhatsappTokens } from './lib/whatsappConnections.js';
 import { onRequestGetOnboardingPersonal, onRequestGetOnboardingStatus, onRequestPostOnboardingSend } from './api/onboarding.js';
@@ -1573,6 +1575,12 @@ export default {
             if (pathname === '/admin/clientes/save' && request.method === 'POST') {
                 return await onRequestPostClienteSave({ request, env });
             }
+            if (pathname.startsWith('/aprobar/') && ['GET', 'POST'].includes(request.method)) {
+                const token = decodeURIComponent(pathname.slice('/aprobar/'.length));
+                return request.method === 'GET'
+                    ? await onRequestGetApprove({ env, token })
+                    : await onRequestPostApprove({ request, env, token });
+            }
             if (pathname.startsWith('/conectar/') && request.method === 'GET') {
                 return await metaInviteGet({ request, env });
             }
@@ -1735,6 +1743,11 @@ export default {
         }
     },
     async scheduled(event, env, ctx) {
+        // Cada 5 minutos: solo borradores de la aprobación manual.
+        if (event.cron === '*/5 * * * *') {
+            ctx.waitUntil(processDueDrafts(env));
+            return;
+        }
         ctx.waitUntil(processReminders(env));
         ctx.waitUntil(refreshInstagramTokens(env));
         ctx.waitUntil(refreshWhatsappTokens(env));

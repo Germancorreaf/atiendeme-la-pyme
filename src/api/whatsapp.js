@@ -345,8 +345,16 @@ export async function respondToWhatsapp(env, { phoneNumberId, from, contactName,
     send: (parts) => env.WHATSAPP_RICH_REPLIES === '1'
       ? sendRich(from, parts, phoneNumberId, accessToken, env.RATE_LIMIT_KV, messageId)
       : sendMessage(from, joinReply(parts), phoneNumberId, accessToken, env.RATE_LIMIT_KV),
+    draftTarget: { kind: 'whatsapp', accountId: phoneNumberId, recipient: from },
     context
   });
+}
+
+/** Envío de un borrador aprobado (o vencido): texto simple, con el token de la conexión. */
+export async function sendTextToWhatsapp(env, phoneNumberId, to, text) {
+  const connection = await getConnectionByPhoneNumberId(phoneNumberId, env);
+  const accessToken = connection?.access_token || env.WHATSAPP_ACCESS_TOKEN;
+  return postToWhatsapp({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text } }, phoneNumberId, accessToken, env.RATE_LIMIT_KV);
 }
 
 // Marca el mensaje como leído y muestra "escribiendo…" (se apaga solo al

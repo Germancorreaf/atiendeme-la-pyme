@@ -11,7 +11,7 @@ import { listConnections } from '../lib/metaConnections.js';
 import { listWhatsappConnections } from '../lib/whatsappConnections.js';
 import { googleAccountEmail } from '../lib/google-calendar.js';
 import { getCliente, listClientes, saveCliente, parseHorario, formatHorario, parseExcepciones, formatExcepciones, DAYS } from '../lib/clients.js';
-import { inviteToken } from '../lib/clientInvite.js';
+import { inviteToken, panelToken } from '../lib/clientInvite.js';
 import { draftFromOnboarding } from '../lib/onboardingDraft.js';
 import { gatherSources } from '../lib/siteScan.js';
 
@@ -42,7 +42,7 @@ function connectionsCardHtml(connections) {
 
 // Clientes (tabla clientes): su bot, su agenda y el link para que conecten
 // sus cuentas. Las conexiones que llegan por ese link quedan asignadas solas.
-function clienteFormHtml(c = {}, connections = [], link = '') {
+function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '') {
     const accounts = connections.filter(x => x.cliente_id && x.cliente_id === c.id)
         .map(x => x.ig_username ? '@' + escHtml(x.ig_username) : escHtml(x.page_name || x.page_id));
     const days = DAYS.map(([key, label]) => `<label>${label}<input name="h_${key}" value="${escHtml(formatHorario(c.horario, key))}" placeholder="Cerrado"></label>`).join('');
@@ -63,14 +63,15 @@ function clienteFormHtml(c = {}, connections = [], link = '') {
           <label>Correo para aprobar respuestas<input name="email_aprobacion" type="email" value="${escHtml(c.email_aprobacion || '')}" placeholder="Vacío = te llega a ti"></label>` : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
+          ${panelLink ? `<label>Link del panel del cliente (solo lectura: sus conversaciones, estadísticas y respuestas por aprobar)<input readonly value="${escHtml(panelLink)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}
           ${c.onboarding?.text ? `<div><button class="btn" type="button" data-draft="${escHtml(c.id)}">Rellenar con las respuestas del onboarding</button> <span class="cli-hint" data-draft-status></span></div>` : ''}
           ${c.onboarding?.text ? `<details><summary class="cli-hint" style="cursor:pointer;">Respuestas del onboarding (enviadas el ${escHtml(new Date(c.onboarding.sent_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }))})</summary><pre class="cli-answers">${escHtml(c.onboarding.text)}</pre>${c.onboarding.fuentes?.length ? `<p class="cli-hint">También se leyó: ${escHtml(c.onboarding.fuentes.join(', '))}.</p>` : ''}</details>` : '<p class="cli-hint">Todavía no envía sus respuestas del onboarding.</p>'}` : ''}
           <button class="btn btn-primary" type="submit">${c.id ? 'Guardar cambios' : 'Crear cliente'}</button>
         </form>`;
 }
 
-function clientesSectionHtml(clientes, connections, links, origin) {
-    const items = clientes.map(c => `<details class="cli-item"><summary>${escHtml(c.nombre)}${c.calendar_id && c.horario ? ' <span class="conn-sub">· agenda automática</span>' : ''}${c.onboarding ? ' <span class="conn-sub">· onboarding recibido</span>' : ''}</summary>${clienteFormHtml(c, connections, origin + '/onboarding/' + links[c.id])}</details>`).join('');
+function clientesSectionHtml(clientes, connections, links, origin, panelLinks = {}) {
+    const items = clientes.map(c => `<details class="cli-item"><summary>${escHtml(c.nombre)}${c.calendar_id && c.horario ? ' <span class="conn-sub">· agenda automática</span>' : ''}${c.onboarding ? ' <span class="conn-sub">· onboarding recibido</span>' : ''}</summary>${clienteFormHtml(c, connections, origin + '/onboarding/' + links[c.id], panelLinks[c.id] ? origin + '/panel/' + panelLinks[c.id] : '')}</details>`).join('');
     return `<div class="section">
         <div class="section-head"><h2>Clientes</h2><a class="link-btn" href="/admin/estadisticas.csv">Descargar estadísticas por día (CSV)</a></div>
         <p class="empty" style="margin:0 0 12px;">Crea el cliente y mándale su link de onboarding: ahí responde sobre su negocio, comparte su calendario y conecta su Instagram o Facebook. Con sus respuestas completas la información del bot. Para la agenda automática, el cliente comparte su Google Calendar con <b id="google-account">…</b> con el permiso <b>Hacer cambios en los eventos</b>.</p>
@@ -1165,6 +1166,7 @@ async function onRequestGetAdmin(context) {
         listClientes(env)
     ]);
     const inviteLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await inviteToken(env, c.id)])));
+    const panelLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await panelToken(env, c.id)])));
 
     const brand = `<div class="brand"><span class="brand-mark">a<i></i></span>Atiéndeme la Pyme</div>`;
 
@@ -1308,7 +1310,7 @@ async function onRequestGetAdmin(context) {
         <div id="psi-results"><p class="empty" style="margin-top:12px;">Corre Lighthouse (Google PageSpeed) sobre el sitio en celular y computador. Tarda entre 15 y 30 segundos.</p></div>
       </div>
 
-      ${clientesSectionHtml(clientes, connections, inviteLinks, new URL(request.url).origin)}
+      ${clientesSectionHtml(clientes, connections, inviteLinks, new URL(request.url).origin, panelLinks)}
 
       <div class="section">
         <div class="section-head"><h2>Accesos</h2></div>

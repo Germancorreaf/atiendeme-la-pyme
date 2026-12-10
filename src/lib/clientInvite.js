@@ -29,3 +29,24 @@ export async function verifyInvite(env, token) {
   const cliente = await getCliente(env, id);
   return cliente ? { token, cliente } : null;
 }
+
+// Link del panel de solo lectura del cliente (/panel/<token>). Es otro alcance
+// de firma ("panel:") a propósito: quien tiene el link de onboarding no ve las
+// conversaciones de los clientes del negocio, y viceversa.
+async function panelSignature(env, clienteId) {
+  return (await computeHmacSha256Hex(env.ADMIN_SESSION_SECRET, `panel:${clienteId}`)).slice(0, 32);
+}
+
+export async function panelToken(env, clienteId) {
+  return `${clienteId}.${await panelSignature(env, clienteId)}`;
+}
+
+/** @returns {Promise<{ token: string, cliente: object } | null>} */
+export async function verifyPanel(env, token) {
+  if (!env.ADMIN_SESSION_SECRET || typeof token !== 'string') return null;
+  const [id, sig] = token.split('.');
+  if (!UUID_RE.test(id || '') || !sig) return null;
+  if (!timingSafeEqual(sig, await panelSignature(env, id))) return null;
+  const cliente = await getCliente(env, id);
+  return cliente ? { token, cliente } : null;
+}

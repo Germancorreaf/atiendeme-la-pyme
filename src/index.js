@@ -8,6 +8,7 @@ import { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, on
 import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
+import { onRequestGetPanel } from './api/panel.js';
 import { processDueDrafts } from './lib/draftSender.js';
 import { onRequestGetApprove, onRequestPostApprove } from './api/approve.js';
 import { refreshInstagramTokens } from './lib/metaConnections.js';
@@ -1569,6 +1570,9 @@ export default {
             }
             if (pathname === '/webhook/meta' && request.method === 'GET') {
                 return await metaWebhookGet({ request, env });
+            }
+            if (/^\/panel\/[^/]+$/.test(pathname) && request.method === 'GET') {
+                return await onRequestGetPanel({ request, env });
             }
             if (pathname === '/admin/estadisticas.csv' && request.method === 'GET') {
                 return await onRequestGetStatsCsv({ request, env });

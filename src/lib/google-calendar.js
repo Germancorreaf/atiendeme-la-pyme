@@ -148,7 +148,10 @@ function toHHMM(minutes) {
 /** Rangos de atención de un día: ["09:00","18:00"] o [["09:00","13:00"],["15:00","19:00"]]. */
 function rangesFor(horario, date) {
   const key = WEEKDAY_KEYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
-  const value = horario?.[key];
+  // Un día especial (feriado, víspera con horario reducido) manda sobre el
+  // horario de la semana; [] = cerrado ese día.
+  const special = horario?.excepciones?.[date];
+  const value = Array.isArray(special) ? special : horario?.[key];
   if (!Array.isArray(value) || value.length === 0) return [];
   return (Array.isArray(value[0]) ? value : [value]).map(([a, b]) => [toMinutes(a), toMinutes(b)]);
 }
@@ -157,6 +160,7 @@ function rangesFor(horario, date) {
  * Horas libres de un día (función pura).
  * @param {object} opts
  * @param {object} opts.horario - { lun: ["09:00","18:00"], sab: [["10:00","14:00"]], ... } (dom..sab; falta = cerrado)
+ *   y opcional `excepciones`: { "2026-12-25": [], "2026-12-24": [["10:00","14:00"]] } (por fecha; [] = cerrado)
  * @param {number} opts.slotMinutes - duración de cada hora
  * @param {Array<[number, number]>} opts.busy - ocupado ese día, en minutos desde medianoche (hora de Chile)
  * @param {string} opts.date - YYYY-MM-DD

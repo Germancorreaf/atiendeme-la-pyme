@@ -37,3 +37,27 @@ describe('freeSlots (horas libres de un día)', () => {
     expect(freeSlots({ horario, slotMinutes: 60, date: '2026-10-26', busy: [[0, 1440]] })).toEqual([]);
   });
 });
+
+describe('freeSlots con días especiales', () => {
+  const base = { lun: [['09:00', '13:00']] };
+
+  it('un día especial "cerrado" no ofrece horas aunque la semana lo permita', () => {
+    const horario = { ...base, excepciones: { '2026-12-28': [] } }; // lunes
+    expect(freeSlots({ horario, slotMinutes: 60, date: '2026-12-28' })).toEqual([]);
+    expect(freeSlots({ horario, slotMinutes: 60, date: '2026-12-21' })).toEqual(['09:00', '10:00', '11:00', '12:00']); // otro lunes, normal
+  });
+
+  it('un día especial con horario reducido pisa el de la semana', () => {
+    const horario = { ...base, excepciones: { '2026-12-28': [['10:00', '12:00']] } };
+    expect(freeSlots({ horario, slotMinutes: 60, date: '2026-12-28' })).toEqual(['10:00', '11:00']);
+  });
+
+  it('un día especial abre un día que la semana tiene cerrado', () => {
+    const horario = { ...base, excepciones: { '2026-12-27': [['10:00', '12:00']] } }; // domingo
+    expect(freeSlots({ horario, slotMinutes: 60, date: '2026-12-27' })).toEqual(['10:00', '11:00']);
+  });
+
+  it('sin excepciones todo sigue igual', () => {
+    expect(freeSlots({ horario: base, slotMinutes: 60, date: '2026-12-28' })).toEqual(['09:00', '10:00', '11:00', '12:00']);
+  });
+});

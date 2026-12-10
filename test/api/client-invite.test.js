@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { onRequestGetInvite, onRequestGetConnect, onRequestGetCallback, onRequestPostConnectFacebookConfirm } from '../../src/api/meta-connect.js';
 import { onRequestPostClienteSave, onRequestPostClienteDraft } from '../../src/api/admin.js';
 import { inviteToken, verifyInvite } from '../../src/lib/clientInvite.js';
-import { parseHorario, formatHorario } from '../../src/lib/clients.js';
+import { parseHorario, formatHorario, parseExcepciones, formatExcepciones } from '../../src/lib/clients.js';
 import { createSessionCookie } from '../../src/lib/adminSession.js';
 
 // Alta de clientes: Germán crea el cliente en el panel y le manda un link
@@ -107,6 +107,16 @@ describe('clientes en el panel', () => {
     expect(() => parseHorario({ vie: 'todo el día' })).toThrow(/no es un horario válido/);
   });
 
+  it('los días especiales se escriben una línea por fecha y vuelven iguales al formulario', () => {
+    const e = parseExcepciones('2026-12-25 cerrado\n2026-12-24 9:00-14:00, 15:00-17:00\n\n');
+    expect(e).toEqual({ '2026-12-25': [], '2026-12-24': [['09:00', '14:00'], ['15:00', '17:00']] });
+    expect(formatExcepciones({ excepciones: e })).toBe('2026-12-24 09:00-14:00, 15:00-17:00\n2026-12-25 cerrado');
+    expect(parseExcepciones('')).toEqual({});
+    expect(() => parseExcepciones('25-12-2026 cerrado')).toThrow(/no es válido/);
+    expect(() => parseExcepciones('2026-02-30 cerrado')).toThrow(/no es válido/);
+    expect(() => parseExcepciones('2026-12-24 tarde')).toThrow(/no es un horario válido/);
+  });
+
   async function save(fields, { session = true } = {}) {
     const body = new FormData();
     for (const [k, v] of Object.entries(fields)) body.set(k, v);
@@ -120,6 +130,15 @@ describe('clientes en el panel', () => {
     expect(res.status).toBe(303);
     expect(writes[0].method).toBe('POST');
     expect(writes[0].body).toEqual({ nombre: 'Barbería Norte', bot_prompt: 'Corte: $10.000', calendar_id: 'barberia@gmail.com', slot_minutes: 30, horario: { lun: [['10:00', '19:00']] } });
+  });
+
+  it('guarda los días especiales dentro del horario, y rechaza una fecha mal escrita', async () => {
+    const writes = stubSupabase();
+    const res = await save({ nombre: 'Barbería Norte', calendar_id: 'b@gmail.com', h_lun: '10:00-19:00', h_excepciones: '2026-12-25 cerrado' });
+    expect(res.status).toBe(303);
+    expect(writes[0].body.horario).toEqual({ lun: [['10:00', '19:00']], excepciones: { '2026-12-25': [] } });
+    const bad = await save({ nombre: 'Barbería Norte', h_lun: '10:00-19:00', h_excepciones: 'navidad cerrado' });
+    expect(bad.status).toBe(400);
   });
 
   it('edita un cliente existente y avisa si el horario está mal', async () => {

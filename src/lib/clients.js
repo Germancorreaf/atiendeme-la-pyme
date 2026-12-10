@@ -65,16 +65,49 @@ export function parseHorario(byDay) {
   for (const [key, label] of DAYS) {
     const raw = String(byDay[key] || '').trim();
     if (!raw) continue;
-    horario[key] = raw.split(',').map((part) => {
-      const m = part.trim().match(/^(\d{1,2}):(\d{2})\s*(?:-|a)\s*(\d{1,2}):(\d{2})$/);
-      const ok = m && +m[1] < 24 && +m[2] < 60 && +m[3] <= 24 && +m[4] < 60;
-      const start = ok && `${m[1].padStart(2, '0')}:${m[2]}`;
-      const end = ok && `${m[3].padStart(2, '0')}:${m[4]}`;
-      if (!ok || start >= end) throw new Error(`${label}: "${part.trim()}" no es un horario válido. Usa por ejemplo 09:00-13:00, 15:00-19:00.`);
-      return [start, end];
-    });
+    horario[key] = parseRanges(raw, label);
   }
   return horario;
+}
+
+// "09:00-13:00, 15:00-19:00" -> [["09:00","13:00"],["15:00","19:00"]].
+function parseRanges(raw, label) {
+  return raw.split(',').map((part) => {
+    const m = part.trim().match(/^(\d{1,2}):(\d{2})\s*(?:-|a)\s*(\d{1,2}):(\d{2})$/);
+    const ok = m && +m[1] < 24 && +m[2] < 60 && +m[3] <= 24 && +m[4] < 60;
+    const start = ok && `${m[1].padStart(2, '0')}:${m[2]}`;
+    const end = ok && `${m[3].padStart(2, '0')}:${m[4]}`;
+    if (!ok || start >= end) throw new Error(`${label}: "${part.trim()}" no es un horario válido. Usa por ejemplo 09:00-13:00, 15:00-19:00.`);
+    return [start, end];
+  });
+}
+
+const MAX_EXCEPCIONES = 120;
+
+/**
+ * Días especiales, una línea por fecha: "2026-12-25 cerrado" o
+ * "2026-12-24 09:00-14:00" -> { "2026-12-25": [], "2026-12-24": [["09:00","14:00"]] }.
+ * Pisan el horario de la semana ese día. Lanza un error legible si algo no calza.
+ */
+export function parseExcepciones(text) {
+  const out = {};
+  const lines = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length > MAX_EXCEPCIONES) throw new Error(`Días especiales: máximo ${MAX_EXCEPCIONES} líneas.`);
+  for (const line of lines) {
+    const m = line.match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);
+    const valid = m && new Date(`${m[1]}T12:00:00Z`).toISOString().slice(0, 10) === m[1];
+    if (!valid) throw new Error(`Días especiales: "${line}" no es válido. Usa por ejemplo 2026-12-25 cerrado o 2026-12-24 09:00-14:00.`);
+    out[m[1]] = /^(cerrado|cierra|feriado)$/i.test(m[2].trim()) ? [] : parseRanges(m[2].trim(), `Día especial ${m[1]}`);
+  }
+  return out;
+}
+
+/** Inverso de parseExcepciones, para mostrarlas en el formulario (ordenadas por fecha). */
+export function formatExcepciones(horario) {
+  return Object.entries(horario?.excepciones || {})
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, value]) => `${date} ${Array.isArray(value) && value.length ? (Array.isArray(value[0]) ? value : [value]).map(([a, b]) => `${a}-${b}`).join(', ') : 'cerrado'}`)
+    .join('\n');
 }
 
 /** Inverso de parseHorario, para mostrar el horario en el formulario. */

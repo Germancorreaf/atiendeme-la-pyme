@@ -58,6 +58,9 @@ function clienteFormHtml(c = {}, connections = [], link = '') {
           <div class="cli-days">${days}</div>
           <label>Días especiales (feriados o días con otro horario)<textarea name="h_excepciones" rows="3" placeholder="2026-12-25 cerrado&#10;2026-12-24 09:00-14:00">${escHtml(formatExcepciones(c.horario))}</textarea></label>
           <p class="cli-hint">Una línea por fecha (AAAA-MM-DD), con <b>cerrado</b> o el horario de ese día. Mandan sobre el horario de la semana.</p>
+          ${'aprobacion_manual' in c ? `<input type="hidden" name="aprobacion_form" value="1">
+          <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="aprobacion_manual"${c.aprobacion_manual ? ' checked' : ''}> Aprobación manual: el bot deja la respuesta como borrador y la envía solo a los 25 min (1 h en fin de semana o festivo) si nadie la aprueba</label>
+          <label>Correo para aprobar respuestas<input name="email_aprobacion" type="email" value="${escHtml(c.email_aprobacion || '')}" placeholder="Vacío = te llega a ti"></label>` : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${c.onboarding?.text ? `<div><button class="btn" type="button" data-draft="${escHtml(c.id)}">Rellenar con las respuestas del onboarding</button> <span class="cli-hint" data-draft-status></span></div>` : ''}
@@ -122,7 +125,9 @@ async function onRequestPostClienteSave(context) {
             bot_prompt: text('bot_prompt', 20000) || null,
             calendar_id: text('calendar_id', 200) || null,
             slot_minutes: slot,
-            horario: Object.keys(horario).length ? horario : null
+            horario: Object.keys(horario).length ? horario : null,
+            // Solo se envían si el formulario los trae: sin la columna (SQL sin correr) no se rompe el guardado.
+            ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {})
         });
         return new Response(null, { status: 303, headers: { Location: '/admin#sistema' } });
     } catch (err) {

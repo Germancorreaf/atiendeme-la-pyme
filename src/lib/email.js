@@ -226,3 +226,30 @@ export async function sendReminderEmail(options, env) {
     '[REMINDER]'
   );
 }
+
+/**
+ * Aviso de aprobación manual: la respuesta que el bot propone, con el link
+ * firmado para enviarla, editarla o descartarla antes de `deadline`.
+ */
+export async function sendDraftApprovalEmail({ to, channel, businessName, userMessage, reply, deadline, link }, env) {
+  if (!env.RESEND_API_KEY || !to) return { success: false, error: 'RESEND_API_KEY o destinatario no configurado' };
+  const limite = new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(deadline));
+  const bodyHtml = `
+    <div class="greeting">
+      ✋ <strong>${escapeHtml(businessName)} · ${escapeHtml(channel)}: revisa esta respuesta</strong>
+    </div>
+    <p style="color:${COLORS.textMuted};margin:0 0 24px;">Si no haces nada, el asistente de IA la envía solo el <strong style="color:${COLORS.text};">${escapeHtml(limite)}</strong>.</p>
+
+    <div class="quote-title">Mensaje del cliente</div>
+    <div class="quote">${escapeHtml(userMessage || '(sin texto)')}</div>
+
+    <div class="highlight-title">✍️ Respuesta propuesta</div>
+    <div class="highlight">${escapeHtml(reply || '')}</div>
+
+    <div class="button-center">
+      <a href="${escapeHtml(link)}" class="button">Enviar, editar o descartar →</a>
+    </div>
+`;
+  const html = renderEmailShell({ tag: '[RESPUESTA POR APROBAR]', bodyHtml });
+  return sendViaResend({ to, subject: `[${businessName}] Respuesta por aprobar (${channel})`, html }, env, '[APROBACION]');
+}

@@ -14,7 +14,7 @@ import { limitRequest } from '../lib/rateLimit.js';
 import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { getConnectionByPageId, getConnectionByIgId, usesInstagramToken } from '../lib/metaConnections.js';
 import { alreadyProcessed } from '../lib/dedup.js';
-import { appendChatMessages, replyToMessage } from '../lib/chatSessions.js';
+import { appendChatMessages, replyToMessage, splitReply } from '../lib/chatSessions.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
 
 import { GRAPH_API_VERSION } from '../lib/graphApi.js';
@@ -215,8 +215,20 @@ export async function respondToMeta(env, { isInstagram, entryId, senderId }, tex
         }
       }
     },
+    draftTarget: { kind: isInstagram ? 'instagram' : 'messenger', accountId: entryId, recipient: senderId },
     context: { env }
   });
+}
+
+/** Envío de un borrador aprobado (o vencido): un mensaje por globo. */
+export async function sendTextToMeta(env, { isInstagram, entryId, recipient }, text) {
+  const connection = await connectionFor(isInstagram, entryId, env);
+  if (!connection) return false;
+  const host = instagramHostFor(isInstagram, connection);
+  for (const bubble of splitReply(text).bubbles) {
+    await sendMessage(host, connection.page_id, connection.page_access_token, recipient, bubble, [], env.RATE_LIMIT_KV);
+  }
+  return true;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

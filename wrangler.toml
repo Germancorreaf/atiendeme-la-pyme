@@ -80,7 +80,7 @@ name = "MESSAGE_BUFFER"
 class_name = "MessageBuffer"
 
 [triggers]
-crons = ["0 13 * * *"]
+crons = ["0 13 * * *", "*/5 * * * *"]
 
 [observability]
 enabled = true

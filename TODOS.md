@@ -219,3 +219,9 @@ Firma `X-Hub-Signature-256` en el webhook de WhatsApp, PIN con `crypto.getRandom
 **Effort:** S
 **Priority:** P0
 **Completed:** 2026-09-04
+
+- [x] Aprobación manual por cliente (2026-12-10): `clientes.aprobacion_manual` + `email_aprobacion`, tabla `borradores`
+  (SQL `supabase/2026-12-10-aprobacion-manual.sql`, se corre a mano). El bot deja la respuesta como borrador, avisa por
+  correo con link firmado `/aprobar/<token>` y, si nadie la aprueba, la envía el cron (`*/5 * * * *`) a los 25 min en
+  día hábil o 1 h en fin de semana/festivo (hora de Chile). Festivos en `src/lib/holidays.js`: **agregar los del año
+  siguiente cada diciembre** (hoy cubre hasta 2027).

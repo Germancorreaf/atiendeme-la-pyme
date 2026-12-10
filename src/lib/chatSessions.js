@@ -8,8 +8,9 @@
 import { callClaude, callClaudeWithTools } from './anthropic.js';
 import { botFor, withAiDisclosure } from './dominga-prompt.js';
 import { detectEscalation } from './escalation.js';
-import { sendEscalationNotification } from './email.js';
+import { sendEscalationNotification, sendDraftApprovalEmail } from './email.js';
 import { getCliente } from './clients.js';
+import { createDraft, draftToken, needsApproval } from './drafts.js';
 import { BOOKING_CHECK, BOOKING_TOOLS, bookingRunner, hasBooking } from './booking.js';
 
 // Mensajes de historial que se le pasan al modelo.
@@ -53,7 +54,7 @@ export async function appendChatMessages(env, sessionId, messages, fields = {}) 
   }
 }
 
-async function loadSession(sessionId, env) {
+export async function loadSession(sessionId, env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
   const response = await fetch(
     `${env.SUPABASE_URL}/rest/v1/chat_sessions?session_id=eq.${encodeURIComponent(sessionId)}`,
@@ -88,12 +89,12 @@ async function getClaudeReply(userMessage, history, context, systemPrompt, chann
   }
 }
 
-async function saveExchange(sessionId, { userMessage, reply, leadContact, senderName, senderAvatarUrl, escalation }, env) {
+async function saveExchange(sessionId, { userMessage, reply, leadContact, senderName, senderAvatarUrl, escalation, skipReply = false }, env) {
   const now = new Date().toISOString();
   try {
     await appendChatMessages(env, sessionId, [
       { role: 'user', content: userMessage, timestamp: now },
-      { role: 'assistant', content: reply, timestamp: now }
+      ...(skipReply ? [] : [{ role: 'assistant', content: reply, timestamp: now }])
     ], {
       lead_contact: leadContact,
       ...(senderName ? { sender_name: senderName } : {}),
@@ -155,7 +156,7 @@ export function joinReply({ bubbles, options }) {
  * @param {(parts: {bubbles: string[], options: string[]}) => Promise<void>} opts.send - ver splitReply.
  * @param {object} opts.context - { env, ... } del Worker.
  */
-export async function replyToMessage({ sessionId, userMessage, connection, channel, leadContact, notifyContact = null, senderName = null, loadProfile, send, context }) {
+export async function replyToMessage({ sessionId, userMessage, connection, channel, leadContact, notifyContact = null, senderName = null, loadProfile, send, draftTarget = null, context }) {
   const { env } = context;
   // Historial completo: decide la divulgación de IA. Al modelo solo van los
   // últimos mensajes.
@@ -186,12 +187,26 @@ ${note}` : bot.systemPrompt;
   const profile = history.length === 0 && loadProfile ? await loadProfile() : null;
 
   const escalation = detectEscalation(userMessage, reply, { messaging: true });
-  await saveExchange(sessionId, {
+  const exchange = {
     userMessage, reply, leadContact, escalation,
     senderName: senderName || profile?.name || null,
     senderAvatarUrl: profile?.avatarUrl || null
-  }, env);
-  await send(splitReply(reply));
+  };
+
+  // Aprobación manual (opción del cliente): la respuesta queda como borrador,
+  // se avisa al dueño y, si no la aprueba a tiempo, la envía el cron. Si no se
+  // puede guardar el borrador, se responde normal: nunca se deja a la persona
+  // sin respuesta.
+  let queued = false;
+  if (draftTarget && needsApproval(cliente)) {
+    queued = await queueDraft({ env, cliente, bot, channel, sessionId, userMessage, reply, draftTarget });
+  }
+  if (queued) {
+    await saveExchange(sessionId, { ...exchange, skipReply: true }, env);
+  } else {
+    await saveExchange(sessionId, exchange, env);
+    await send(splitReply(reply));
+  }
 
   if (escalation.escalate) {
     await sendEscalationNotification({
@@ -199,5 +214,34 @@ ${note}` : bot.systemPrompt;
       leadContact: notifyContact || senderName || profile?.name || null,
       channel: bot.businessName ? `${channel} · ${bot.businessName}` : channel
     }, env);
+  }
+}
+
+async function queueDraft({ env, cliente, bot, channel, sessionId, userMessage, reply, draftTarget }) {
+  try {
+    const draft = await createDraft(env, {
+      cliente_id: cliente.id,
+      session_id: sessionId,
+      channel: draftTarget.kind,
+      account_id: draftTarget.accountId,
+      recipient: draftTarget.recipient,
+      user_message: userMessage,
+      reply,
+      disclosure_line: bot.disclosureLine || null
+    });
+    const to = cliente.email_aprobacion || env.DRAFT_NOTIFICATION_EMAIL;
+    if (to && env.ADMIN_SESSION_SECRET) {
+      await sendDraftApprovalEmail({
+        to, channel, businessName: bot.businessName || cliente.nombre, userMessage, reply,
+        deadline: draft.send_after,
+        link: `https://atiendemelapyme.cl/aprobar/${await draftToken(env, draft.id)}`
+      }, env);
+    } else {
+      console.error('[APROBACION] Sin correo o ADMIN_SESSION_SECRET: el borrador se enviará solo al vencer el plazo');
+    }
+    return true;
+  } catch (err) {
+    console.error('[APROBACION] No se pudo guardar el borrador, se responde directo:', err.message);
+    return false;
   }
 }

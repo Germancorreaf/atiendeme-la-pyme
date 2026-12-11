@@ -29,7 +29,7 @@ function notFound() {
   });
 }
 
-async function getJson(env, path) {
+export async function getJson(env, path) {
   const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { headers: sbHeaders(env) });
   if (!res.ok) throw new Error(`${path.split('?')[0]} [${res.status}]`);
   const rows = await res.json();

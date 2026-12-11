@@ -11,7 +11,7 @@ import { listConnections } from '../lib/metaConnections.js';
 import { listWhatsappConnections } from '../lib/whatsappConnections.js';
 import { googleAccountEmail } from '../lib/google-calendar.js';
 import { getCliente, listClientes, saveCliente, parseHorario, formatHorario, parseExcepciones, formatExcepciones, DAYS } from '../lib/clients.js';
-import { inviteToken, panelToken } from '../lib/clientInvite.js';
+import { inviteToken, panelToken, dashboardToken } from '../lib/clientInvite.js';
 import { listIncidents, INCIDENT_LABELS } from '../lib/alerts.js';
 import { draftFromOnboarding } from '../lib/onboardingDraft.js';
 import { gatherSources } from '../lib/siteScan.js';
@@ -46,7 +46,7 @@ function connectionsCardHtml(connections) {
 
 // Clientes (tabla clientes): su bot, su agenda y el link para que conecten
 // sus cuentas. Las conexiones que llegan por ese link quedan asignadas solas.
-function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '') {
+function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '', dashboardSrc = '') {
     const accounts = connections.filter(x => x.cliente_id && x.cliente_id === c.id)
         .map(x => x.ig_username ? '@' + escHtml(x.ig_username) : escHtml(x.page_name || x.page_id));
     const days = DAYS.map(([key, label]) => `<label>${label}<input name="h_${key}" value="${escHtml(formatHorario(c.horario, key))}" placeholder="Cerrado"></label>`).join('');
@@ -70,6 +70,9 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '') {
           <label>Correo para el resumen<input name="email_resumen" type="email" value="${escHtml(c.email_resumen || '')}" placeholder="correo del dueño del negocio"></label>` : ''}
           ${'email_avisos' in c ? `<input type="hidden" name="avisos_form" value="1">
           <label>Correo del dueño para avisos (cuando alguien pide una persona o el bot no puede resolver)<input name="email_avisos" type="email" value="${escHtml(c.email_avisos || '')}" placeholder="Vacío = el aviso te llega solo a ti"></label>` : ''}
+          ${'panel_url' in c ? `<input type="hidden" name="panel_url_form" value="1">
+          <label>Página del panel en el sitio del cliente (https; el dueño entra con su correo de avisos)<input name="panel_url" type="url" value="${escHtml(c.panel_url || '')}" placeholder="https://sunegocio.cl/panel"></label>
+          ${dashboardSrc && c.panel_url ? `<label>Código para pegar en esa página<input readonly value="${escHtml(`<script src="${dashboardSrc}" defer></script>`)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}` : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${panelLink ? `<label>Link del panel del cliente (solo lectura: sus conversaciones, estadísticas y respuestas por aprobar)<input readonly value="${escHtml(panelLink)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}
@@ -91,8 +94,18 @@ function estadoSectionHtml(incidents = []) {
       </div>`;
 }
 
-function clientesSectionHtml(clientes, connections, links, origin, panelLinks = {}) {
-    const items = clientes.map(c => `<details class="cli-item"><summary>${escHtml(c.nombre)}${c.calendar_id && c.horario ? ' <span class="conn-sub">· agenda automática</span>' : ''}${c.onboarding ? ' <span class="conn-sub">· onboarding recibido</span>' : ''}</summary>${clienteFormHtml(c, connections, origin + '/onboarding/' + links[c.id], panelLinks[c.id] ? origin + '/panel/' + panelLinks[c.id] : '')}</details>`).join('');
+/** Página del panel en el sitio del cliente: https y sin fragmento, o vacío. */
+export function panelUrlField(value) {
+    if (!value) return null;
+    let u;
+    try { u = new URL(value); } catch { throw new Error('La página del panel debe ser una URL completa, por ejemplo https://sunegocio.cl/panel.'); }
+    if (u.protocol !== 'https:') throw new Error('La página del panel debe empezar con https://.');
+    u.hash = '';
+    return u.toString();
+}
+
+function clientesSectionHtml(clientes, connections, links, origin, panelLinks = {}, dashTokens = {}) {
+    const items = clientes.map(c => `<details class="cli-item"><summary>${escHtml(c.nombre)}${c.calendar_id && c.horario ? ' <span class="conn-sub">· agenda automática</span>' : ''}${c.onboarding ? ' <span class="conn-sub">· onboarding recibido</span>' : ''}</summary>${clienteFormHtml(c, connections, origin + '/onboarding/' + links[c.id], panelLinks[c.id] ? origin + '/panel/' + panelLinks[c.id] : '', dashTokens[c.id] ? origin + '/dashboard/' + dashTokens[c.id] + '.js' : '')}</details>`).join('');
     return `<div class="section">
         <div class="section-head"><h2>Clientes</h2><a class="link-btn" href="/admin/estadisticas.csv">Descargar estadísticas por día (CSV)</a></div>
         <p class="empty" style="margin:0 0 12px;">Crea el cliente y mándale su link de onboarding: ahí responde sobre su negocio, comparte su calendario y conecta su Instagram o Facebook. Con sus respuestas completas la información del bot. Para la agenda automática, el cliente comparte su Google Calendar con <b id="google-account">…</b> con el permiso <b>Hacer cambios en los eventos</b>.</p>
@@ -184,7 +197,8 @@ async function onRequestPostClienteSave(context) {
             // Solo se envían si el formulario los trae: sin la columna (SQL sin correr) no se rompe el guardado.
             ...(form.has('resumen_form') ? { resumen_semanal: form.get('resumen_semanal') === 'on', email_resumen: text('email_resumen', 200) || null } : {}),
             ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {}),
-            ...(form.has('avisos_form') ? { email_avisos: text('email_avisos', 200) || null } : {})
+            ...(form.has('avisos_form') ? { email_avisos: text('email_avisos', 200) || null } : {}),
+            ...(form.has('panel_url_form') ? { panel_url: panelUrlField(text('panel_url', 300)) } : {})
         });
         return new Response(null, { status: 303, headers: { Location: '/admin#sistema' } });
     } catch (err) {
@@ -1250,6 +1264,7 @@ async function onRequestGetAdmin(context) {
     ]);
     const inviteLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await inviteToken(env, c.id)])));
     const panelLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await panelToken(env, c.id)])));
+    const dashTokens = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await dashboardToken(env, c.id)])));
 
     const brand = `<div class="brand"><span class="brand-mark">a<i></i></span>Atiéndeme la Pyme</div>`;
 
@@ -1395,7 +1410,7 @@ async function onRequestGetAdmin(context) {
 
       ${estadoSectionHtml(incidents)}
 
-      ${clientesSectionHtml(clientes, connections, inviteLinks, new URL(request.url).origin, panelLinks)}
+      ${clientesSectionHtml(clientes, connections, inviteLinks, new URL(request.url).origin, panelLinks, dashTokens)}
 
       <div class="section">
         <div class="section-head"><h2>Accesos</h2></div>

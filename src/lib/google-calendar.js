@@ -206,6 +206,29 @@ export function chileNow(now = new Date()) {
  * (hora de Chile). Un evento de día completo ocupa todo el día.
  */
 export async function busyRanges(env, calendarId, date, { mineMarker = null } = {}) {
+  return (await dayEvents(env, calendarId, date))
+    .filter((e) => e.transparency !== 'transparent')
+    .map((e) => {
+      // Tercer valor: el evento lleva `mineMarker` en la descripción (lo agendó esta conversación).
+      const mine = Boolean(mineMarker && e.description?.includes(mineMarker));
+      if (e.start?.date) return [0, 24 * 60, mine];
+      const startDay = new Intl.DateTimeFormat('en-CA', { timeZone: CALENDAR_TIMEZONE }).format(new Date(e.start.dateTime));
+      const endDay = new Intl.DateTimeFormat('en-CA', { timeZone: CALENDAR_TIMEZONE }).format(new Date(e.end.dateTime));
+      const start = startDay < date ? 0 : chileMinutes(e.start.dateTime);
+      const end = endDay > date ? 24 * 60 : chileMinutes(e.end.dateTime);
+      return [start, end, mine];
+    });
+}
+
+/** Hora de inicio de un evento en Chile ("HH:MM"), o null si es de día completo. */
+export function chileStartTime(event) {
+  if (!event?.start?.dateTime) return null;
+  const m = chileMinutes(event.start.dateTime);
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** Eventos no cancelados de un día (hora de Chile) en un calendario. */
+export async function dayEvents(env, calendarId, date) {
   const accessToken = await getAccessToken(env);
   const offset = chileOffset(date);
   const params = new URLSearchParams({
@@ -220,18 +243,7 @@ export async function busyRanges(env, calendarId, date, { mineMarker = null } = 
   });
   const data = await res.json();
   if (!res.ok) throw new ApiError(`Google Calendar: ${data.error?.message || 'error al leer el calendario'}`, res.status);
-  return (data.items || [])
-    .filter((e) => e.status !== 'cancelled' && e.transparency !== 'transparent')
-    .map((e) => {
-      // Tercer valor: el evento lleva `mineMarker` en la descripción (lo agendó esta conversación).
-      const mine = Boolean(mineMarker && e.description?.includes(mineMarker));
-      if (e.start?.date) return [0, 24 * 60, mine];
-      const startDay = new Intl.DateTimeFormat('en-CA', { timeZone: CALENDAR_TIMEZONE }).format(new Date(e.start.dateTime));
-      const endDay = new Intl.DateTimeFormat('en-CA', { timeZone: CALENDAR_TIMEZONE }).format(new Date(e.end.dateTime));
-      const start = startDay < date ? 0 : chileMinutes(e.start.dateTime);
-      const end = endDay > date ? 24 * 60 : chileMinutes(e.end.dateTime);
-      return [start, end, mine];
-    });
+  return (data.items || []).filter((e) => e.status !== 'cancelled');
 }
 
 /**

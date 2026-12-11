@@ -63,6 +63,9 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   `agendar_hora` y reserva en el Google Calendar del cliente. El cliente comparte su calendario con la cuenta del
   sistema (la del `GOOGLE_REFRESH_TOKEN`; hoy gcorref@gmail.com, se ve en Panel → Sistema) con permiso "Hacer cambios
   en los eventos". Solo se reservan horas que el calendario confirma libres; tope 3 reservas por persona al día.
+  Si la persona deja su correo, `agendar_hora` lo anota en el evento (`Recordatorio por correo: …`) y
+  `lib/clientReminders.js` (cron diario) le envía el recordatorio el día antes leyendo el calendario (si el dueño
+  mueve o borra el evento, el recordatorio lo sigue); responde al `email_avisos` del cliente si existe.
 - Alta desde el panel (Sistema → Clientes, `clienteFormHtml` en `admin.js`). Cada cliente tiene su link de onboarding
   `/onboarding/<token>` (`api/onboarding.js`: el manual de `/onboarding` con envío a `clientes.onboarding`, estado de
   sus cuentas y de su calendario) y `/conectar/<token>` (`lib/clientInvite.js`, id firmado con `ADMIN_SESSION_SECRET`) para que conecte él mismo su

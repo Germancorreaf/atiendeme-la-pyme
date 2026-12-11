@@ -3,6 +3,7 @@
 // Usado por src/api/chat.js, src/api/whatsapp.js y src/api/meta-webhook.js
 // para evitar que cada canal mantenga su propia copia
 // (y se desincronicen, p. ej. los precios).
+import { fillPrices } from './pricing.js';
 
 const INITIAL_GREETINGS = [
   {
@@ -27,13 +28,12 @@ const INITIAL_GREETINGS = [
   }
 ];
 
-// Único lugar donde viven los 3 planes + el add-on. Si cambian los precios
-// en la landing (index.js), hay que actualizarlos acá también.
-const PRICING_SUMMARY = `- Plan Básico — $149.990 pago único + $49.990/mes (primer pago $199.980). Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones, leads y citas; capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana.
-- Plan Recomendado — $249.990 pago único + $99.990/mes (primer pago $349.980). Todo lo del Básico, en sitio web, WhatsApp e Instagram, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa). Listo en 2 semanas.
-- Plan Experto — $449.990 pago único + $179.990/mes (primer pago $629.980). Todo lo del Recomendado más llamadas: el voicebot se activa al contratarlo. Listo en 3 semanas.
-- Adicional: Landing Page profesional — $199.990 pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
-- El pago único se hace una vez al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`;
+// Los 3 planes + el add-on. Los montos salen de lib/pricing.js (mismos de la landing).
+const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago único + {{basico.mes}}/mes (primer pago {{basico.primer}}). Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones, leads y citas; capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana.
+- Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes (primer pago {{recomendado.primer}}). Todo lo del Básico, en sitio web, WhatsApp e Instagram, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa). Listo en 2 semanas.
+- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes (primer pago {{experto.primer}}). Todo lo del Recomendado más llamadas: el voicebot se activa al contratarlo. Listo en 3 semanas.
+- Adicional: Landing Page profesional — {{landing.unico}} pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
+- El pago único se hace una vez al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`);
 
 // ---------------------------------------------------------------------------
 // Divulgación de IA garantizada por código (Meta / Messenger Platform policy).

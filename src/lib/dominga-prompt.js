@@ -3,6 +3,7 @@
 // Usado por src/api/chat.js, src/api/whatsapp.js y src/api/meta-webhook.js
 // para evitar que cada canal mantenga su propia copia
 // (y se desincronicen, p. ej. los precios).
+import { fillPrices } from './pricing.js';
 
 const INITIAL_GREETINGS = [
   {
@@ -27,13 +28,13 @@ const INITIAL_GREETINGS = [
   }
 ];
 
-// Único lugar donde viven los 3 planes + el add-on. Si cambian los precios
-// en la landing (index.js), hay que actualizarlos acá también.
-const PRICING_SUMMARY = `- Plan Básico — $149.990 pago único + $49.990/mes (primer pago $199.980). Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones, leads y citas; capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana.
-- Plan Recomendado — $249.990 pago único + $99.990/mes (primer pago $349.980). Todo lo del Básico, en sitio web, WhatsApp e Instagram, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa). Listo en 2 semanas.
-- Plan Experto — $449.990 pago único + $179.990/mes (primer pago $629.980). Todo lo del Recomendado más llamadas: el voicebot se activa al contratarlo. Listo en 3 semanas.
-- Adicional: Landing Page profesional — $199.990 pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
-- El pago único se hace una vez al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`;
+// Los 3 planes + el add-on. Los montos salen de lib/pricing.js (mismos de la landing).
+const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago único + {{basico.mes}}/mes (primer pago {{basico.primer}}). Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones, leads y citas; capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana.
+- Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes (primer pago {{recomendado.primer}}). Todo lo del Básico, en sitio web, WhatsApp e Instagram, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa). Listo en 2 semanas.
+- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes (primer pago {{experto.primer}}). Todo lo del Recomendado más llamadas: el voicebot está incluido y se configura al contratarlo. Listo en 3 semanas.
+- Adicional: Landing Page profesional — {{landing.unico}} pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
+- Todos los precios son en pesos chilenos y + IVA (19%). Si preguntan el total con IVA: Básico {{basico.unico_iva}} + {{basico.mes_iva}}/mes; Recomendado {{recomendado.unico_iva}} + {{recomendado.mes_iva}}/mes; Experto {{experto.unico_iva}} + {{experto.mes_iva}}/mes; Landing {{landing.unico_iva}}.
+- El pago único se puede pagar en 2 cuotas. Se hace al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`);
 
 // ---------------------------------------------------------------------------
 // Divulgación de IA garantizada por código (Meta / Messenger Platform policy).
@@ -277,9 +278,8 @@ Eres una inteligencia artificial y lo dices con naturalidad en cada mensaje: por
 
 ## Lo que sabes del producto
 - Un asistente de IA entrenado con la información real del negocio (servicios, precios, horarios, tono) responde consultas, califica clientes potenciales y agenda citas en el sitio web, WhatsApp, Instagram y Facebook.
-- Panel de control: el negocio ve cada conversación en tiempo real, los contactos que dejaron sus datos y las citas. En el chat del sitio web pueden tomar la conversación en vivo; en las redes, el equipo recibe un aviso cuando alguien pide hablar con una persona.
-- Agenda con Google Calendar sin dobles reservas y con recordatorio automático el día antes.
-- Prepara borradores de respuesta a los correos que llegan; el negocio los revisa antes de enviarlos.
+- Panel del negocio: ve sus conversaciones y los contactos que dejaron sus datos. Cuando alguien pide hablar con una persona, el equipo de Atiéndeme la Pyme le avisa al negocio para que lo atienda.
+- Agenda en Google Calendar y solo ofrece horas que el calendario confirma libres. No envía recordatorios a los clientes del negocio.
 - No necesitan saber nada técnico: el equipo de Atiéndeme la Pyme configura todo; el negocio solo entrega su información. La implementación toma de 1 a 3 semanas según el plan.
 - Los datos de sus clientes se tratan según la política de privacidad: atiendemelapyme.cl/privacidad.
 

@@ -18,7 +18,7 @@ import { detectEscalation } from '../lib/escalation.js';
 import { sendEscalationNotification } from '../lib/email.js';
 import { appendChatMessages } from '../lib/chatSessions.js';
 
-function extractLeadContact(messages) {
+export function extractLeadContact(messages) {
   // Solo lo que escribió el visitante: las respuestas de Dominga citan
   // nuestro correo y nuestro WhatsApp.
   const fullText = messages
@@ -158,22 +158,23 @@ export async function onRequestPost(context) {
     const lastUserMessage = [...limitedMessages].reverse().find((m) => m.role === 'user');
     const escalation = detectEscalation(lastUserMessage?.content || '', reply);
 
-    // Solo se agregan al historial guardado el mensaje nuevo y la respuesta.
-    const saved = await saveChatSession(
-      validSessionId,
-      [
-        ...(lastUserMessage ? [lastUserMessage] : []),
-        { role: 'assistant', content: reply }
-      ],
-      escalation,
-      context
-    );
-    const leadContact = saved?.leadContact || extractLeadContact([...limitedMessages, { role: 'assistant', content: reply }]);
-
-    if (escalation.escalate) {
-      // No usa waitUntil: este handler no recibe un ExecutionContext (ver
-      // el fetch() en src/index.js), así que se espera aquí para no perder
-      // la notificación si el Worker termina de responder antes de tiempo.
+    // Guardar la conversación y avisar del escalamiento no cambia la respuesta:
+    // con ctx (el Worker), corren en segundo plano y el visitante no los espera.
+    // Sin ctx (tests, llamadas directas) se esperan aquí, como antes.
+    const localLead = extractLeadContact([...limitedMessages, { role: 'assistant', content: reply }]);
+    const afterReply = (async () => {
+      // Solo se agregan al historial guardado el mensaje nuevo y la respuesta.
+      const saved = await saveChatSession(
+        validSessionId,
+        [
+          ...(lastUserMessage ? [lastUserMessage] : []),
+          { role: 'assistant', content: reply }
+        ],
+        escalation,
+        context
+      );
+      if (!escalation.escalate) return;
+      const leadContact = saved?.leadContact || localLead;
       const notifyResult = await sendEscalationNotification(
         {
           sessionId: validSessionId,
@@ -187,11 +188,14 @@ export async function onRequestPost(context) {
       if (!notifyResult.success) {
         console.error('Escalation notification failed:', notifyResult.error);
       }
-    }
+    })().catch((err) => console.error('Chat post-reply error:', err.message));
+
+    if (context.ctx?.waitUntil) context.ctx.waitUntil(afterReply);
+    else await afterReply;
 
     return sendSuccess({
       reply,
-      leadDetected: !!leadContact,
+      leadDetected: !!localLead,
       liveHandoffAvailable: escalation.escalate
     });
   } catch (err) {

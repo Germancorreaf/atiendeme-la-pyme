@@ -98,6 +98,23 @@ describe('SEO y conversión de la landing', () => {
     expect(openChat).toBeLessThan(generic);
   });
 
+  it('el hero y los precios invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
+    const html = await home();
+    const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
+    expect(html).toContain(`href="${wa}" class="btn-outline" data-cta="hero_probar_whatsapp"`);
+    expect(html).toContain('>Pruébala en WhatsApp</a>');
+    expect(html).toContain(`href="${wa}" data-cta="precios_probar_whatsapp"`);
+    expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
+  });
+
+  it('cada botón de plan abre el chat con el plan escrito', async () => {
+    const html = await home();
+    const plans = [...html.matchAll(/class="plan-btn[^"]*" data-plan="([^"]+)"/g)].map((m) => m[1]);
+    expect(plans).toEqual(['Básico', 'Recomendado (IA + Agenda + RRSS)', 'Experto (con voicebot)', 'Landing page profesional']);
+    expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan]')");
+    expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
+  });
+
   it('las tarjetas de contacto son enlaces', async () => {
     const html = await home();
     expect(html).toContain('<a href="#contacto" id="cta-card-demo" class="cta-card">');
@@ -120,9 +137,42 @@ describe('SEO y conversión de la landing', () => {
       const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1]));
       return blocks.find((b) => b['@type'] === 'Service').offers.map((o) => [o.price, o.priceSpecification.map((s) => s.price)]);
     };
-    const expected = [['149990', ['149990', '49990']], ['249990', ['249990', '99990']], ['449990', ['449990', '179990']]];
+    const expected = [['138990', ['138990', '45990']], ['231990', ['231990', '92990']], ['417990', ['417990', '166990']]];
     expect(await offers('/')).toEqual(expected);
     expect(await offers('/chatbot-ia-para-veterinarias')).toEqual(expected);
+  });
+
+  // PRODUCT.md: no prometer lo que no está construido. Las horas que el bot
+  // agenda para un cliente no generan recordatorio (solo las demos propias),
+  // el panel del cliente es de solo lectura y el correo entrante es el buzón
+  // de Atiéndeme, no el del cliente.
+  it.each(['/', '/chatbot-ia-para-clinicas-dentales', '/chatbot-ia-para-peluquerias-y-barberias', '/chatbot-ia-para-kinesiologos'])(
+    '%s no promete funciones que los clientes aún no tienen', async (path) => {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      expect(html).not.toMatch(/recordatorio/i);
+      expect(html).not.toMatch(/tomas el control|tomarla en vivo|Supervisas todo en tiempo real/i);
+      expect(html).not.toMatch(/borradores de correo/i);
+      expect(html).not.toMatch(/Javiera se uni/);
+    }
+  );
+
+  it('las tarjetas de precios tienen las 6 filas que alinea el subgrid', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    expect(html).toContain('.plans-3>.plan-card{display:grid;grid-row:span 6;grid-template-rows:subgrid;');
+    const cards = html.split('<div class="plans plans-3">')[1].split('<div class="compare-wrap">')[0].split(/<div class="plan-card[^"]*">/).slice(1);
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      for (const row of ['plan-tag', 'plan-price', 'plan-price-sub', 'plan-first-total', 'plan-items', 'plan-btn']) {
+        expect(card.match(new RegExp(`class="${row}[" ]`, 'g'))).toHaveLength(1);
+      }
+    }
+  });
+
+  it('las respuestas de ejemplo del hero se identifican como IA, igual que el bot real', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    const firstReplies = [...html.matchAll(/<div class="hp-body[^"]*">\s*<div class="hp-msg in">[\s\S]*?<\/div>\s*<div class="hp-msg out">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+    expect(firstReplies.length).toBe(2);
+    for (const reply of firstReplies) expect(reply).toMatch(/asistente de IA/);
   });
 
   it.each([

@@ -73,3 +73,25 @@ export async function verifyDashboard(env, token) {
   const cliente = await getCliente(env, id);
   return cliente ? { token, cliente } : null;
 }
+
+// Chat web del cliente (<script src="/widget/<token>.js">). El token queda a la
+// vista en el HTML del sitio del cliente, así que tiene su propio alcance
+// ("widget:"): solo sirve para hablar con su bot, no abre su panel ni su
+// onboarding.
+async function widgetSignature(env, clienteId) {
+  return (await computeHmacSha256Hex(env.ADMIN_SESSION_SECRET, `widget:${clienteId}`)).slice(0, 32);
+}
+
+export async function widgetToken(env, clienteId) {
+  return `${clienteId}.${await widgetSignature(env, clienteId)}`;
+}
+
+/** @returns {Promise<{ token: string, cliente: object } | null>} */
+export async function verifyWidget(env, token) {
+  if (!env.ADMIN_SESSION_SECRET || typeof token !== 'string') return null;
+  const [id, sig] = token.split('.');
+  if (!UUID_RE.test(id || '') || !sig) return null;
+  if (!timingSafeEqual(sig, await widgetSignature(env, id))) return null;
+  const cliente = await getCliente(env, id);
+  return cliente ? { token, cliente } : null;
+}

@@ -98,6 +98,23 @@ describe('SEO y conversión de la landing', () => {
     expect(openChat).toBeLessThan(generic);
   });
 
+  it('el hero y los precios invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
+    const html = await home();
+    const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
+    expect(html).toContain(`href="${wa}" class="btn-outline" data-cta="hero_probar_whatsapp"`);
+    expect(html).toContain('>Pruébala en WhatsApp</a>');
+    expect(html).toContain(`href="${wa}" data-cta="precios_probar_whatsapp"`);
+    expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
+  });
+
+  it('cada botón de plan abre el chat con el plan escrito', async () => {
+    const html = await home();
+    const plans = [...html.matchAll(/class="plan-btn[^"]*" data-plan="([^"]+)"/g)].map((m) => m[1]);
+    expect(plans).toEqual(['Básico', 'Recomendado (IA + Agenda + RRSS)', 'Experto (con voicebot)', 'Landing page profesional']);
+    expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan]')");
+    expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
+  });
+
   it('las tarjetas de contacto son enlaces', async () => {
     const html = await home();
     expect(html).toContain('<a href="#contacto" id="cta-card-demo" class="cta-card">');

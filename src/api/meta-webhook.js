@@ -225,10 +225,18 @@ export async function sendTextToMeta(env, { isInstagram, entryId, recipient }, t
   const connection = await connectionFor(isInstagram, entryId, env);
   if (!connection) return false;
   const host = instagramHostFor(isInstagram, connection);
+  let ok = true;
   for (const bubble of splitReply(text).bubbles) {
-    await sendMessage(host, connection.page_id, connection.page_access_token, recipient, bubble, [], env.RATE_LIMIT_KV);
+    ok = (await sendMessage(host, connection.page_id, connection.page_access_token, recipient, bubble, [], env.RATE_LIMIT_KV)) && ok;
   }
-  return true;
+  return ok;
+}
+
+/** Mensaje del dueño escrito desde su panel: tal cual, en un solo mensaje. */
+export async function sendOwnerTextToMeta(env, { isInstagram, entryId, recipient }, text) {
+  const connection = await connectionFor(isInstagram, entryId, env);
+  if (!connection) return false;
+  return sendMessage(instagramHostFor(isInstagram, connection), connection.page_id, connection.page_access_token, recipient, text, [], env.RATE_LIMIT_KV);
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -293,13 +301,17 @@ async function sendMessage(isInstagram, recipientOrPageId, accessToken, recipien
     if (!response.ok) {
       const err = await response.text();
       console.error('Meta Send API error:', err);
-    } else if (kv) {
+      return false;
+    }
+    if (kv) {
       // Meta puede devolver este mensaje como "echo": se recuerda para no
       // confundirlo con una respuesta del dueño.
       const data = await response.json().catch(() => null);
       await rememberBotMessage(kv, data?.message_id);
     }
+    return true;
   } catch (error) {
     console.error('Error sending Meta message:', error.message);
+    return false;
   }
 }

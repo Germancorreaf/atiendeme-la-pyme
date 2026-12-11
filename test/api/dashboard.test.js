@@ -2,8 +2,11 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { env as workerEnv, SELF } from 'cloudflare:test';
 import {
   onRequestGetDashboardScript, onRequestOptionsDashboard, onRequestPostDashboardLink,
-  onRequestPostDashboardSession, onRequestPostDashboardLogout, onRequestGetDashboardData
+  onRequestPostDashboardSession, onRequestPostDashboardLogout, onRequestGetDashboardData,
+  onRequestPostDashboardReply, onRequestPostDashboardResume
 } from '../../src/api/dashboard.js';
+import { isOwnerActive } from '../../src/lib/ownerActive.js';
+import { parseSessionId, windowOpen } from '../../src/lib/ownerReply.js';
 import { dashboardToken, panelToken } from '../../src/lib/clientInvite.js';
 import { panelUrlField } from '../../src/api/admin.js';
 
@@ -18,8 +21,11 @@ const env = { ADMIN_SESSION_SECRET: 's3cret', SUPABASE_URL: 'https://supabase.te
 
 let clientes;
 let emails;
+let sent;
+let appended;
+let lastUserAt;
 function stub() {
-  emails = [];
+  emails = []; sent = []; appended = [];
   vi.stubGlobal('fetch', vi.fn(async (url, init) => {
     const u = decodeURIComponent(String(url));
     const json = (d) => new Response(JSON.stringify(d), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -28,9 +34,15 @@ function stub() {
       const id = /id=eq\.([0-9a-f-]+)/.exec(u)?.[1];
       return json(clientes[id] ? [clientes[id]] : []);
     }
-    if (u.includes('/rest/v1/whatsapp_connections')) return json([{ phone_number_id: 'PN1' }]);
+    if (u.includes('graph.facebook.com') && u.includes('/messages')) { sent.push({ url: u, body: JSON.parse(init.body) }); return json({ messages: [{ id: 'wamid.1' }] }); }
+    if (u.includes('/rest/v1/rpc/append_chat_messages')) { appended.push(JSON.parse(init.body)); return json(null); }
+    if (u.includes('/rest/v1/chat_sessions') && u.includes('session_id=eq.')) {
+      const id = /session_id=eq\.([A-Za-z0-9_]+)/.exec(u)[1];
+      return json(id === 'whatsapp_PN1_569' ? [{ session_id: id, messages: [{ role: 'user', content: 'Hola', timestamp: new Date(lastUserAt).toISOString() }] }] : []);
+    }
+    if (u.includes('/rest/v1/whatsapp_connections')) return json([{ phone_number_id: 'PN1', access_token: 'tok' }]);
     if (u.includes('/rest/v1/meta_connections')) return json([]);
-    if (u.includes('/rest/v1/chat_sessions')) return json([{ session_id: 'whatsapp_PN1_569', sender_name: '<b>Ana</b>', escalated: true, escalation_reason: 'Quiere hablar con alguien', updated_at: '2026-12-11T12:00:00Z', messages: [{ role: 'user', content: 'Hola', timestamp: '2026-12-11T12:00:00Z' }, { role: 'assistant', content: 'Hola, soy la asistente de IA', timestamp: '2026-12-11T12:00:05Z' }] }]);
+    if (u.includes('/rest/v1/chat_sessions')) return json([{ session_id: 'whatsapp_PN1_569', sender_name: '<b>Ana</b>', escalated: true, escalation_reason: 'Quiere hablar con alguien', updated_at: '2026-12-11T12:00:00Z', messages: [{ role: 'user', content: 'Hola', timestamp: new Date(lastUserAt).toISOString() }, { role: 'assistant', content: 'Hola, soy la asistente de IA', timestamp: new Date(lastUserAt + 5000).toISOString() }] }]);
     if (u.includes('/rest/v1/borradores')) return json([]);
     return new Response('{}', { status: 404 });
   }));
@@ -53,6 +65,7 @@ async function login(token, email = 'dueno@clinica.cl') {
 }
 
 function reset() {
+  lastUserAt = Date.now() - 60 * 60 * 1000;
   clientes = {
     [A]: { id: A, nombre: 'Clínica Sonrisa', email_avisos: 'Dueno@Clinica.cl', panel_url: `${SITE}/panel` },
     [B]: { id: B, nombre: 'Otro', email_avisos: 'otro@negocio.cl', panel_url: 'https://otro.cl/panel' }
@@ -157,5 +170,48 @@ describe('panel del dueño en su sitio', () => {
     const api = await SELF.fetch('https://example.com/api/dueno/no-existe/datos');
     expect(api.status).toBe(404);
     expect((await api.json()).error).toMatch(/no está disponible/);
+  });
+
+  it('el dueño responde por el canal, queda guardado y la asistente se pausa hasta que la devuelve', async () => {
+    reset();
+    const t = await dashboardToken(env, A);
+    const { session } = await login(t);
+    const res = await onRequestPostDashboardReply({ request: req('/x', { method: 'POST', session, body: { id: 'whatsapp_PN1_569', texto: 'Hola Ana, soy la dueña' } }), env, token: t });
+    expect(res.status).toBe(200);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].url).toContain('/PN1/messages');
+    expect(sent[0].body).toMatchObject({ to: '569', text: { body: 'Hola Ana, soy la dueña' } });
+    expect(appended[0].p_messages[0]).toMatchObject({ role: 'assistant', content: 'Hola Ana, soy la dueña', sent_by: 'owner' });
+    expect(await isOwnerActive(env.RATE_LIMIT_KV, 'PN1', '569')).toBe(true);
+    const data = await (await onRequestGetDashboardData({ request: req('/x', { session }), env, token: t })).json();
+    expect(data.conversaciones[0]).toMatchObject({ se_puede_responder: true, pausada: true });
+    const back = await onRequestPostDashboardResume({ request: req('/x', { method: 'POST', session, body: { id: 'whatsapp_PN1_569' } }), env, token: t });
+    expect(back.status).toBe(200);
+    expect(await isOwnerActive(env.RATE_LIMIT_KV, 'PN1', '569')).toBe(false);
+  });
+
+  it('no responde fuera de las 24 h, sin sesión ni conversaciones de otro negocio', async () => {
+    reset();
+    const t = await dashboardToken(env, A);
+    const { session } = await login(t);
+    const post = (body, s = session) => onRequestPostDashboardReply({ request: req('/x', { method: 'POST', session: s, body }), env, token: t });
+    expect((await post({ id: 'whatsapp_PN1_569', texto: 'hola' }, null)).status).toBe(401);
+    expect((await post({ id: 'whatsapp_OTRO_569', texto: 'hola' })).status).toBe(404);
+    expect((await post({ id: 'whatsapp_PN1_569', texto: '' })).status).toBe(400);
+    lastUserAt = Date.now() - 25 * 60 * 60 * 1000;
+    const late = await post({ id: 'whatsapp_PN1_569', texto: 'hola' });
+    expect(late.status).toBe(409);
+    expect((await late.json()).error).toMatch(/24 horas/);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('reconoce canal, cuenta y persona del id de conversación y la ventana de 24 h', () => {
+    expect(parseSessionId('instagram_IG1_999')).toEqual({ channel: 'instagram', accountId: 'IG1', recipient: '999' });
+    expect(parseSessionId('web_abc_def')).toBeNull();
+    expect(parseSessionId('whatsapp_PN1_56 9')).toBeNull();
+    const now = Date.parse('2026-12-11T12:00:00Z');
+    expect(windowOpen([{ role: 'user', timestamp: '2026-12-10T12:30:00Z' }], now)).toBe(true);
+    expect(windowOpen([{ role: 'user', timestamp: '2026-12-10T11:30:00Z' }, { role: 'assistant', timestamp: '2026-12-11T11:00:00Z' }], now)).toBe(false);
+    expect(windowOpen([], now)).toBe(false);
   });
 });

@@ -7,6 +7,8 @@
 //   POST /api/dueno/<token>/sesion  { code }   -> cambia el código del enlace por una sesión
 //   GET  /api/dueno/<token>/datos   (Bearer)   -> resumen, borradores y conversaciones
 //   POST /api/dueno/<token>/salir   (Bearer)   -> cierra la sesión
+//   POST /api/dueno/<token>/responder  (Bearer) { id, texto } -> responde por WhatsApp/Instagram/Messenger y pausa a la asistente
+//   POST /api/dueno/<token>/asistente  (Bearer) { id }        -> le devuelve la conversación a la asistente
 //
 // Seguridad: el token del script solo identifica al cliente (alcance
 // "dashboard:"). Los datos exigen una sesión (lib/ownerAuth.js) que solo se
@@ -22,6 +24,7 @@ import {
 } from '../lib/ownerAuth.js';
 import { sessionPrefixes, loadSessions, getJson } from './panel.js';
 import { dailyStats, channelOfSession } from '../lib/stats.js';
+import { parseSessionId, windowOpen, assistantPaused, sendOwnerReply, resumeAssistant } from '../lib/ownerReply.js';
 
 const STATS_DAYS = 14;
 const MAX_CONVERSATIONS = 50;
@@ -120,7 +123,7 @@ export async function onRequestPostDashboardLogout({ request, env, token }) {
 const lastText = (messages) => [...messages].reverse().find((m) => typeof m?.content === 'string' && m.content.trim());
 
 /** Lo que ve el dueño de una conversación (sin datos internos). */
-export function conversationView(s) {
+export function conversationView(s, { now = Date.now(), paused = false } = {}) {
   const messages = (Array.isArray(s.messages) ? s.messages : []).filter((m) => typeof m?.content === 'string' && m.content.trim());
   return {
     id: s.session_id,
@@ -131,6 +134,9 @@ export function conversationView(s) {
     motivo: s.escalated ? s.escalation_reason || '' : '',
     actualizada: s.updated_at || '',
     ultimo: (lastText(messages)?.content || '').slice(0, 140),
+    // Responder desde el panel: canales de Meta y dentro de las 24 h.
+    se_puede_responder: Boolean(parseSessionId(s.session_id)) && windowOpen(s.messages, now),
+    pausada: Boolean(paused),
     mensajes: messages.slice(-MAX_MESSAGES).map((m) => ({
       de: m.role === 'user' ? 'cliente' : m.sent_by === 'owner' ? 'tu' : 'asistente',
       texto: m.content.slice(0, 2000),
@@ -168,12 +174,53 @@ export async function onRequestGetDashboardData({ request, env, token }) {
       },
       dias,
       borradores: drafts.map((d) => ({ canal: d.channel, respuesta: String(d.reply || '').slice(0, 600), envio: d.send_after })),
-      conversaciones: sessions.slice(0, MAX_CONVERSATIONS).map(conversationView)
+      conversaciones: await Promise.all(sessions.slice(0, MAX_CONVERSATIONS).map(async (s) => {
+        // Solo se consulta la pausa donde importa (ventana abierta): ahorra lecturas de KV.
+        const parsed = parseSessionId(s.session_id);
+        const paused = parsed && windowOpen(s.messages) ? await assistantPaused(env, parsed) : false;
+        return conversationView(s, { paused });
+      }))
     }, 200, origin);
   } catch (err) {
     console.error('Panel dueño error:', err.message);
     return json({ error: 'No se pudo leer tu panel. Intenta de nuevo en un rato.' }, 502, origin);
   }
+}
+
+/** Sesión del dueño + conversación que pertenece a SU negocio. */
+async function ownerConversation(env, request, token) {
+  const r = await resolve(env, request, token);
+  if (r.error) return r;
+  const { cliente, origin } = r;
+  if (!(await verifyOwnerSession(env.RATE_LIMIT_KV, request, cliente))) return { error: json({ error: 'Tu sesión terminó. Vuelve a entrar.' }, 401, origin) };
+  const rl = await limitRequest(env, `dashact:${cliente.id}`, { native: [], kv: { maxRequests: 60, windowSeconds: 600, maxBurstRequests: 5, burstWindowSeconds: 5 } });
+  if (!rl.allowed) return { error: json({ error: 'Vas muy rápido. Espera unos segundos.' }, 429, origin) };
+  const body = await readJson(request);
+  const id = typeof body.id === 'string' ? body.id : '';
+  const prefixes = await sessionPrefixes(env, cliente.id);
+  if (!parseSessionId(id) || !prefixes.some((p) => id.startsWith(p))) return { error: json({ error: 'No encontré esa conversación.' }, 404, origin) };
+  const rows = await getJson(env, `chat_sessions?session_id=eq.${encodeURIComponent(id)}&select=session_id,messages&limit=1`);
+  if (!rows.length) return { error: json({ error: 'No encontré esa conversación.' }, 404, origin) };
+  return { cliente, origin, body, session: rows[0] };
+}
+
+/** POST /api/dueno/<token>/responder */
+export async function onRequestPostDashboardReply({ request, env, token }) {
+  const r = await ownerConversation(env, request, token).catch((err) => ({ fail: err }));
+  if (r.error) return r.error;
+  if (r.fail) { console.error('Panel dueño responder error:', r.fail.message); return json({ error: 'No se pudo enviar. Intenta de nuevo.' }, 502, null); }
+  const result = await sendOwnerReply(env, r.session, typeof r.body.texto === 'string' ? r.body.texto : '');
+  if (!result.ok) return json({ error: result.error }, result.status, r.origin);
+  return json({ ok: true, pausada: true }, 200, r.origin);
+}
+
+/** POST /api/dueno/<token>/asistente */
+export async function onRequestPostDashboardResume({ request, env, token }) {
+  const r = await ownerConversation(env, request, token).catch((err) => ({ fail: err }));
+  if (r.error) return r.error;
+  if (r.fail) { console.error('Panel dueño asistente error:', r.fail.message); return json({ error: 'No se pudo cambiar. Intenta de nuevo.' }, 502, null); }
+  await resumeAssistant(env, r.session.session_id);
+  return json({ ok: true, pausada: false }, 200, r.origin);
 }
 
 /** GET /dashboard/<token>.js */
@@ -225,6 +272,7 @@ export function dashboardScript(config) {
     '.tag{font-size:12px;color:#8a4b00;background:#fff1dc;border-radius:99px;padding:1px 8px}.when{margin-left:auto;color:#6b6b66;font-size:12px}' +
     '.last{color:#6b6b66;font-size:13px;margin-top:2px}.msgs{padding:0 10px 10px}.m{margin:8px 0;padding:8px 10px;border-radius:10px;background:#f3f3ef;white-space:pre-wrap}' +
     '.m.cliente{background:#fff;border:1px solid #e3e3de}.m.tu{background:#e8f4ec}.m small{display:block;color:#6b6b66;font-size:11px;margin-bottom:2px}' +
+    'textarea{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9c9c4;border-radius:8px;margin:6px 0}.paused{background:#fff1dc;color:#8a4b00;border-radius:8px;padding:8px 10px;font-size:14px}' +
     '.bar{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}';
   root.appendChild(style);
   var wrap = document.createElement('div'); wrap.className = 'w'; root.appendChild(wrap);
@@ -285,6 +333,7 @@ export function dashboardScript(config) {
         if (c.motivo) ms.appendChild(el('p', 'tag', 'Motivo: ' + c.motivo));
         if (c.contacto) ms.appendChild(el('p', 'sub', 'Contacto: ' + c.contacto));
         c.mensajes.forEach(function (m) { var b = el('div', 'm ' + m.de); b.appendChild(el('small', null, (m.de === 'cliente' ? 'Cliente' : m.de === 'tu' ? 'T\\u00fa' : 'Tu asistente de IA') + ' \\u00b7 ' + fmt(m.hora))); b.appendChild(document.createTextNode(m.texto)); ms.appendChild(b); });
+        ms.appendChild(replyBox(c));
         box.appendChild(ms);
       }
       head.addEventListener('click', function () { open[c.id] = !open[c.id]; render(lastData); });
@@ -292,10 +341,42 @@ export function dashboardScript(config) {
     });
   }
 
+  var drafts = {};
+  function replyBox(c) {
+    var box = el('div', 'reply');
+    if (c.pausada) {
+      var p = el('p', 'paused', 'Tu asistente est\\u00e1 en pausa en esta conversaci\\u00f3n porque respondiste t\\u00fa. ');
+      var back = el('button', 'l', 'Devolv\\u00e9rsela a la asistente');
+      back.addEventListener('click', function () { back.disabled = true; api('/asistente', { method: 'POST', body: { id: c.id } }).then(function () { load(); }); });
+      p.appendChild(back); box.appendChild(p);
+    }
+    if (!c.se_puede_responder) {
+      box.appendChild(el('p', 'sub', c.canal === 'WhatsApp' || c.canal === 'Instagram' || c.canal === 'Messenger'
+        ? 'Pasaron m\\u00e1s de 24 horas desde su \\u00faltimo mensaje: Meta no deja responder por aqu\\u00ed. Escr\\u00edbele desde tu app.'
+        : 'Esta conversaci\\u00f3n todav\\u00eda no se puede responder desde el panel.'));
+      return box;
+    }
+    var ta = el('textarea'); ta.rows = 3; ta.maxLength = 1000; ta.placeholder = 'Escribe tu respuesta. Tu asistente quedar\\u00e1 en pausa en esta conversaci\\u00f3n.'; ta.value = drafts[c.id] || '';
+    ta.addEventListener('input', function () { drafts[c.id] = ta.value; });
+    var send = el('button', null, 'Enviar por ' + c.canal); var out = el('p', 'sub', '');
+    send.addEventListener('click', function () {
+      if (!ta.value.trim()) return; send.disabled = true; out.className = 'sub'; out.textContent = 'Enviando...';
+      api('/responder', { method: 'POST', body: { id: c.id, texto: ta.value } }).then(function (r) {
+        if (r.status === 200) { drafts[c.id] = ''; ta.value = ''; ta.blur(); load(); }
+        else { out.className = 'err'; out.textContent = r.d.error || 'No se pudo enviar.'; send.disabled = false; }
+      }).catch(function () { out.className = 'err'; out.textContent = 'No pude conectarme. Intenta de nuevo.'; send.disabled = false; });
+    });
+    box.appendChild(ta); box.appendChild(send); box.appendChild(out);
+    return box;
+  }
+
   function load() {
     return api('/datos').then(function (r) {
       if (r.status === 401) { setSession(null); showLogin(r.d.error, 'err'); return; }
       if (r.status !== 200) return;
+      // No se redibuja mientras el dueño escribe: se perdería el foco.
+      var a = root.activeElement;
+      if (a && a.tagName === 'TEXTAREA') { lastData = r.d; return; }
       render(r.d);
     }).catch(function () {});
   }

@@ -21,6 +21,12 @@ export async function markOwnerActive(kv, phoneNumberId, customer) {
   }
 }
 
+/** El dueño devuelve la conversación a la asistente desde su panel. */
+export async function clearOwnerActive(kv, phoneNumberId, customer) {
+  if (!kv || !phoneNumberId || !customer) return;
+  await kv.delete(ownerKey(phoneNumberId, customer));
+}
+
 export async function isOwnerActive(kv, phoneNumberId, customer) {
   if (!kv || !phoneNumberId || !customer) return false;
   try {

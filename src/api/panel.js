@@ -9,6 +9,7 @@
 // conectadas (meta_connections y whatsapp_connections con su cliente_id).
 
 import { verifyPanel } from '../lib/clientInvite.js';
+import { widgetSessionPrefix } from './widget.js';
 import { checkRateLimit } from '../lib/rateLimit.js';
 import { dailyStats, channelOfSession } from '../lib/stats.js';
 
@@ -46,6 +47,8 @@ export async function sessionPrefixes(env, clienteId) {
   const prefixes = new Set();
   const safe = (v) => /^[A-Za-z0-9]+$/.test(String(v || ''));
   for (const r of wa) if (safe(r.phone_number_id)) prefixes.add(`whatsapp_${r.phone_number_id}_`);
+  // Chat web incrustado en el sitio del cliente (api/widget.js).
+  prefixes.add(widgetSessionPrefix(clienteId));
   for (const r of meta) {
     // Una misma cuenta puede escribir como Página (Messenger/Instagram) o como
     // cuenta de Instagram: se aceptan ambos ids con ambos canales.

@@ -43,19 +43,21 @@ describe('panel del cliente', () => {
     expect(q).toContain('session_id.like.whatsapp_PN1_*');
     expect(q).toContain('session_id.like.instagram_IG1_*');
     expect(q).toContain('session_id.like.messenger_PAGE1_*');
+    expect(q).toContain(`session_id.like.web_${A.replace(/-/g, '')}_*`);
     expect(calls.find((c) => c.includes('/rest/v1/borradores'))).toContain(`cliente_id=eq.${A}`);
   });
 
-  it('sin cuentas conectadas no consulta conversaciones', async () => {
+  it('sin cuentas conectadas consulta solo su chat web', async () => {
     const calls = [];
     vi.stubGlobal('fetch', vi.fn(async (url) => {
-      calls.push(String(url));
+      calls.push(decodeURIComponent(String(url)));
       const body = String(url).includes('/rest/v1/clientes') ? [{ id: A, nombre: 'X' }] : [];
       return new Response(JSON.stringify(body), { status: 200 });
     }));
     const res = await get(await panelToken(env, A));
     expect(res.status).toBe(200);
-    expect(calls.some((c) => c.includes('chat_sessions'))).toBe(false);
+    const q = calls.find((c) => c.includes('chat_sessions'));
+    expect(q).toContain(`or=(session_id.like.web_${A.replace(/-/g, '')}_*)`);
     expect(await res.text()).toContain('Todavía no hay conversaciones');
   });
 

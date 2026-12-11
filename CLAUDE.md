@@ -25,7 +25,8 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   reformatees ni lo muevas de sitio sin un motivo concreto.
 - `src/api/` — `chat.js` (web), `meta-webhook.js` (Messenger + Instagram), `whatsapp.js`, `meta-connect.js` y
   `whatsapp-connect.js` (conexión de cuentas), `admin.js` (panel, incluye el simulador `/admin/clientes/probar`),
-  `schedule.js` (agenda), `approve.js` (aprobación manual), `panel.js` (panel de solo lectura del cliente
+  `schedule.js` (agenda), `approve.js` (aprobación manual), `widget.js` (chat web incrustable de cada cliente:
+  `/widget/<token>.js` + `/api/widget/<token>/chat`, token con alcance `widget:`), `panel.js` (panel de solo lectura del cliente
   `/panel/<token>` y su CSV), `stats.js` (CSV de estadísticas del admin), `onboarding.js`.
 - `src/lib/alerts.js` — `reportIncident`: anota fallos (KV) y avisa por correo, uno por tipo cada hora; se ve en Sistema → Estado.
   `weeklySummary.js` — resumen semanal por correo (lunes, en el cron diario). `drafts.js`/`draftSender.js`/`holidays.js` —

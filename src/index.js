@@ -9,6 +9,7 @@ import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
 import { onRequestGetPanel, onRequestGetPanelLeads } from './api/panel.js';
+import { onRequestGetWidgetScript, onRequestPostWidgetChat, onRequestOptionsWidget } from './api/widget.js';
 import { sendWeeklySummaries } from './lib/weeklySummary.js';
 import { processDueDrafts } from './lib/draftSender.js';
 import { onRequestGetApprove, onRequestPostApprove } from './api/approve.js';
@@ -1558,6 +1559,18 @@ export default {
             }
             if (pathname === '/api/chat' && request.method === 'POST') {
                 return await chatPost({ request, env, ctx });
+            }
+            // Chat web incrustable de cada cliente (api/widget.js).
+            const widgetScriptMatch = pathname.match(/^\/widget\/([^/]+)\.js$/);
+            if (widgetScriptMatch && request.method === 'GET') {
+                return await onRequestGetWidgetScript({ request, env, token: decodeURIComponent(widgetScriptMatch[1]) });
+            }
+            const widgetChatMatch = pathname.match(/^\/api\/widget\/([^/]+)\/chat$/);
+            if (widgetChatMatch && request.method === 'OPTIONS') {
+                return onRequestOptionsWidget();
+            }
+            if (widgetChatMatch && request.method === 'POST') {
+                return await onRequestPostWidgetChat({ request, env, ctx, token: decodeURIComponent(widgetChatMatch[1]) });
             }
             if (pathname === '/api/chat' && request.method === 'GET') {
                 return await chatGet({ request, env });

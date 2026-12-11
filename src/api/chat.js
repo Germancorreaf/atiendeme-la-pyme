@@ -18,7 +18,7 @@ import { detectEscalation } from '../lib/escalation.js';
 import { sendEscalationNotification } from '../lib/email.js';
 import { appendChatMessages } from '../lib/chatSessions.js';
 
-function extractLeadContact(messages) {
+export function extractLeadContact(messages) {
   // Solo lo que escribió el visitante: las respuestas de Dominga citan
   // nuestro correo y nuestro WhatsApp.
   const fullText = messages

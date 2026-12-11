@@ -199,12 +199,12 @@ const plan = (key, what) => ({ name: PRICES[key].name, once: clp(PRICES[key].onc
 const PLANS = [
   plan('basico', 'Chatbot de IA en tu sitio web, con derivación a una persona y panel de control. Listo en 1 semana.'),
   plan('recomendado', 'Todo lo del Básico, más WhatsApp, Instagram y agenda automática con Google Calendar. Listo en 2 semanas.'),
-  plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot (se activa al contratarlo). Listo en 3 semanas.')
+  plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot incluido (se configura al contratarlo). Listo en 3 semanas.')
 ];
 
 // Preguntas frecuentes que aplican a todos los rubros (van después de las propias).
 const SHARED_FAQS = [
-  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Sin contratos largos: cancelas cuando quieras.` },
+  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en cuotas. Sin contratos largos: cancelas cuando quieras.` },
   { q: '¿Cuánto demora tenerlo funcionando?', a: 'Entre 1 y 3 semanas según el plan. Tú nos entregas la información de tu negocio y nosotros hacemos toda la configuración: no necesitas conocimientos técnicos.' },
   { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA. Tú ves cada conversación en tu panel.' }
 ];
@@ -553,10 +553,10 @@ function structuredData(v, faqs) {
         price: String(p.price),
         priceCurrency: 'CLP',
         priceSpecification: [
-          { '@type': 'UnitPriceSpecification', name: 'Pago único de implementación', price: String(p.price), priceCurrency: 'CLP' },
-          { '@type': 'UnitPriceSpecification', name: 'Mensualidad', price: String(p.priceMonthly), priceCurrency: 'CLP', unitCode: 'MON' }
+          { '@type': 'UnitPriceSpecification', name: 'Pago único de implementación', price: String(p.price), priceCurrency: 'CLP', valueAddedTaxIncluded: false },
+          { '@type': 'UnitPriceSpecification', name: 'Mensualidad', price: String(p.priceMonthly), priceCurrency: 'CLP', unitCode: 'MON', valueAddedTaxIncluded: false }
         ],
-        description: `${p.once} de pago único más ${p.monthly} al mes. ${p.what}`
+        description: `${p.once} de pago único más ${p.monthly} al mes, + IVA. ${p.what}`
       }))
     },
     {
@@ -582,7 +582,7 @@ function renderVerticalPage(v) {
     .map(([who, text]) => `<div class="msg ${who}"><span class="who">${who === 'bot' ? 'Asistente de IA' : 'Cliente'}</span>${text}</div>`)
     .join('');
   const solves = v.solves.map((item) => `<li><b>${item.t}:</b> ${item.d}</li>`).join('');
-  const plans = PLANS.map((p) => `<div class="plan"><h3>Plan ${p.name}</h3><p class="price">${p.once} pago único + ${p.monthly}/mes</p><p>${p.what}</p></div>`).join('');
+  const plans = PLANS.map((p) => `<div class="plan"><h3>Plan ${p.name}</h3><p class="price">${p.once} pago único + ${p.monthly}/mes (+ IVA)</p><p>${p.what}</p></div>`).join('');
   const faqHtml = faqs.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('');
   const related = VERTICAL_SLUGS.filter((slug) => slug !== v.slug)
     .map((slug) => `<li><a href="/${slug}">${shortName(VERTICALS[slug])}</a></li>`)

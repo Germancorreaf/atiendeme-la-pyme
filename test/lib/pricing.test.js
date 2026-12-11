@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SELF } from 'cloudflare:test';
-import { PLANS, LANDING_ADDON, clp, firstPayment, fillPrices } from '../../src/lib/pricing.js';
+import { PLANS, LANDING_ADDON, clp, firstPayment, fillPrices, withIva } from '../../src/lib/pricing.js';
 import { buildSystemPrompt } from '../../src/lib/dominga-prompt.js';
 
 // Los precios viven solo en lib/pricing.js: la landing, las páginas por rubro y
@@ -15,8 +15,10 @@ describe('lib/pricing', () => {
 
   it('llena marcadores y falla con uno desconocido', () => {
     expect(fillPrices('{{basico.unico}} + {{basico.mes}}/mes = {{basico.primer}} · {{basico.unico_n}}'))
-      .toBe('$149.990 + $49.990/mes = $199.980 · 149990');
-    expect(fillPrices('{{landing.unico}}')).toBe('$199.990');
+      .toBe('$138.990 + $45.990/mes = $184.980 · 138990');
+    expect(fillPrices('{{landing.unico}}')).toBe('$185.990');
+    expect(fillPrices('{{basico.unico_iva}} {{basico.primer_iva}}')).toBe('$165.398 $220.126');
+    expect(withIva(100)).toBe(119);
     expect(() => fillPrices('{{premium.unico}}')).toThrow(/desconocido/);
     expect(() => fillPrices('{{basico.anual}}')).toThrow(/desconocido/);
   });
@@ -27,10 +29,13 @@ describe('lib/pricing', () => {
     for (const p of Object.values(PLANS)) {
       expect(html).toContain(`<span class="num">${clp(p.once)}</span>`);
       expect(html).toContain(`+ ${clp(p.monthly)}/mes`);
-      expect(html).toContain(`primer pago: ${clp(firstPayment(p))}`);
+      expect(html).toContain(`primer pago: ${clp(firstPayment(p))} + IVA (${clp(withIva(firstPayment(p)))} con IVA)`);
       expect(html).toContain(`"price":"${p.once}"`);
     }
     expect(html).toContain(`<span class="num">${clp(LANDING_ADDON.once)}</span>`);
+    expect(html).toContain('pago único + IVA');
+    expect(html).toContain('"valueAddedTaxIncluded":false');
+    expect(html).toContain('puedes pagar en cuotas');
   });
 
   it('las páginas por rubro y Dominga usan los mismos precios', async () => {
@@ -42,5 +47,9 @@ describe('lib/pricing', () => {
       expect(prompt).toContain(`${clp(p.once)} pago único + ${clp(p.monthly)}/mes (primer pago ${clp(firstPayment(p))})`);
     }
     expect(prompt).toContain(`${clp(LANDING_ADDON.once)} pago único`);
+    expect(prompt).toMatch(/\+ IVA/);
+    expect(prompt).toContain(clp(withIva(PLANS.experto.monthly)));
+    expect(prompt).toMatch(/cuotas/);
+    expect(vertical).toContain('(+ IVA)');
   });
 });

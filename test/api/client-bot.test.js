@@ -22,7 +22,7 @@ function stubNetwork({ connection, modelReply = 'La limpieza cuesta $30.000 😊
     const json = (d) => new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } });
     if (u.includes('/rest/v1/whatsapp_connections') || u.includes('/rest/v1/meta_connections')) return json(connection ? [connection] : []);
     if (u.includes('/rest/v1/chat_sessions') && (!init.method || init.method === 'GET')) return json([]);
-    if (u.includes('api.anthropic.com')) { systemPrompts.push(JSON.parse(init.body).system); return json({ content: [{ type: 'text', text: modelReply }] }); }
+    if (u.includes('api.anthropic.com')) { systemPrompts.push(JSON.parse(init.body).system.map((b) => b.text).join("")); return json({ content: [{ type: 'text', text: modelReply }] }); }
     if (u.includes('api.resend.com')) { emails.push(JSON.parse(init.body)); return json({ id: 'e' }); }
     if (new URL(u).pathname.endsWith('/messages') && init.method === 'POST' && !init.body.includes('sender_action') && !init.body.includes('typing_indicator')) {
       const b = JSON.parse(init.body);
@@ -178,9 +178,9 @@ describe('cliente con agenda conectada (tabla clientes)', () => {
     expect(anthropicBodies[0].tools.map((t) => t.name)).toEqual(['consultar_disponibilidad', 'agendar_hora']);
     // Agendar pide más cuidado que una respuesta simple: esfuerzo medio.
     expect(anthropicBodies[0].output_config.effort).toBe('medium');
-    expect(anthropicBodies[0].system).toContain('Clínica Sonrisa');
-    expect(anthropicBodies[0].system).toContain('consultar_disponibilidad');
-    expect(anthropicBodies[0].system).not.toContain('Te lo confirmamos por correo');
+    expect(anthropicBodies[0].system[0].text).toContain('Clínica Sonrisa');
+    expect(anthropicBodies[0].system[0].text).toContain('consultar_disponibilidad');
+    expect(anthropicBodies[0].system[0].text).not.toContain('Te lo confirmamos por correo');
     expect(googleCalls[0]).toContain('/calendars/clinica%40example.com/events');
     expect(JSON.parse(anthropicBodies[1].messages.at(-1).content[0].content).horas_libres)
       .toEqual(['09:00', '10:00', '11:00', '12:00']);
@@ -218,6 +218,6 @@ describe('cliente con agenda conectada (tabla clientes)', () => {
     });
     await deliverWhatsapp('quiero una hora');
     expect(anthropicBodies[0]).not.toHaveProperty('tools');
-    expect(anthropicBodies[0].system).toContain('Te lo confirmamos por correo');
+    expect(anthropicBodies[0].system[0].text).toContain('Te lo confirmamos por correo');
   });
 });

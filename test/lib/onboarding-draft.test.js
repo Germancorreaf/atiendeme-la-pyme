@@ -22,7 +22,7 @@ describe('borrador del bot desde el onboarding', () => {
       horario: { lun: [['09:00', '13:00'], ['15:00', '19:00']], sab: [['10:00', '14:00']] }, // "cerrado" se descarta
       slot_minutes: 45,
     });
-    expect(bodies[0].system).toMatch(/No inventes precios/);
+    expect(bodies[0].system[0].text).toMatch(/No inventes precios/);
     expect(bodies[0].messages[0].content).toContain('lunes 9 a 13');
   });
 

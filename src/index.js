@@ -1557,7 +1557,7 @@ export default {
                 }
             }
             if (pathname === '/api/chat' && request.method === 'POST') {
-                return await chatPost({ request, env });
+                return await chatPost({ request, env, ctx });
             }
             if (pathname === '/api/chat' && request.method === 'GET') {
                 return await chatGet({ request, env });

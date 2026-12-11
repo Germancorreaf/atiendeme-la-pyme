@@ -196,6 +196,34 @@ describe('POST /api/chat escalation flow (integration)', () => {
     expect(notifiedTo).toBe('german@example.com');
   });
 
+  it('con ctx, responde sin esperar el guardado ni el aviso: los deja en waitUntil', async () => {
+    let savedBody = null;
+    let notifiedTo = null;
+    fakeExternalServices('El equipo te responde a la brevedad, te dejo anotado tu mensaje', {
+      onSupabaseInsert: (body) => { savedBody = body; },
+      onResendSend: (body) => { notifiedTo = body.to; },
+    });
+    const pending = [];
+    // IP propia: no gasta la ráfaga de 5 por IP que usan los demás tests.
+    const request = postRequest({
+      messages: [{ role: 'user', content: 'quiero hablar con una persona' }],
+      sessionId: '123e4567-e89b-12d3-a456-426614174000',
+    });
+    request.headers.set('CF-Connecting-IP', '203.0.113.7');
+    const res = await onRequestPost({
+      request,
+      env: baseEnv,
+      ctx: { waitUntil: (p) => pending.push(p) },
+    });
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).liveHandoffAvailable).toBe(true);
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+    expect(savedBody.escalated).toBe(true);
+    expect(notifiedTo).toBe('german@example.com');
+  });
+
   it('envía solo el intercambio nuevo: la base lo agrega sin pisar lo guardado (p. ej. tras recargar la página)', async () => {
     let savedBody = null;
     const stored = [

@@ -41,7 +41,7 @@ describe('simulador del bot de un cliente', () => {
     expect(res.status).toBe(200);
     expect(d.reply).toContain('Cuesta $30.000');
     expect(d.reply).toContain('Soy la asistente de IA de Clínica Sonrisa.');
-    expect(calls.claude[0].system).toContain('Limpieza dental $30.000');
+    expect(calls.claude[0].system[0].text).toContain('Limpieza dental $30.000');
     expect(calls.claude[0].tools).toBeUndefined();
     expect(calls.writes).toHaveLength(0);
   });

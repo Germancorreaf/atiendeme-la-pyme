@@ -522,6 +522,63 @@ const VERTICALS = {
 
 export const VERTICAL_SLUGS = Object.keys(VERTICALS);
 
+// Páginas por tema (no por rubro): misma plantilla, con textos propios donde
+// la de rubro dice "tu clínica" o "otros rubros". Van aparte de VERTICALS para
+// que la lista de rubros (enlaces, pruebas, pie de la landing) no cambie.
+const TOPIC_PAGES = {
+  'chatbot-whatsapp-para-pymes': {
+    rubro: 'pymes',
+    singular: 'tu pyme',
+    crumb: 'WhatsApp para pymes',
+    badge: 'asistente de IA para WhatsApp',
+    metaTitle: 'Chatbot de WhatsApp con IA para Pymes en Chile | Atiéndeme la Pyme',
+    metaDesc: 'Chatbot con IA que responde el WhatsApp de tu pyme, entiende notas de voz y agenda horas en tu calendario, también de noche y fines de semana. Hecho en Chile.',
+    h1: 'Chatbot de WhatsApp con IA para pymes',
+    sub: 'Responde el WhatsApp de tu negocio con tu información, entiende notas de voz y agenda horas, también de noche y el fin de semana.',
+    problemTitle: 'Los mensajes de WhatsApp que quedan sin respuesta',
+    intro: [
+      'Muchos clientes preguntan primero por WhatsApp: cuánto cuesta, si hay hora mañana, si hacen despacho, dónde quedan. Muchos de esos mensajes llegan mientras atiendes, de noche o el fin de semana. Si la respuesta llega horas después, esa persona probablemente ya le escribió a otro negocio.',
+      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde el WhatsApp de tu negocio en el momento con tu información real (servicios, precios, horarios y preguntas frecuentes), entiende las notas de voz y deja la hora agendada en tu calendario. Tú ves cada conversación en tu panel y puedes responder tú cuando quieras.'
+    ],
+    example: [
+      ['cli', '🎤 Nota de voz: “Hola, ¿tienen hora el sábado en la mañana? ¿Y cuánto sale?”'],
+      ['bot', 'Hola, soy la asistente de IA del negocio. La atención cuesta $25.000 y dura 45 minutos. El sábado hay hora a las 10:00 o a las 11:30, ¿cuál te acomoda?'],
+      ['cli', 'A las 11:30'],
+      ['bot', 'Listo, quedaste agendado el sábado a las 11:30.']
+    ],
+    solves: [
+      { t: 'Responde con tu información', d: 'servicios, precios, horarios, despacho y preguntas frecuentes, en el tono con que tú le hablas a tus clientes.' },
+      { t: 'Entiende notas de voz', d: 'transcribe el audio a texto para responder, sin guardar la grabación.' },
+      { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
+      { t: 'Te deja responder a ti', d: 'si escribes tú en una conversación, el asistente no se mete en ella, para que no se pisen los mensajes.' },
+      { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
+    ],
+    checklistLead: 'El asistente responde solo con lo que le entregas. Para conectarlo a tu WhatsApp, esto es lo que suele hacer falta:',
+    checklist: [
+      'El número que usarás, y si hoy está en la app WhatsApp Business o en WhatsApp personal',
+      'Tus servicios o productos, con precios, duración y horarios',
+      'Las preguntas que más te hacen por WhatsApp, con la respuesta que das tú',
+      'A qué horas hay alguien de tu equipo para responder y cómo te avisamos',
+      'Tu cuenta de empresa en Meta; si no la tienes, la vemos juntos en una llamada'
+    ],
+    faqTitle: 'Preguntas frecuentes sobre el chatbot de WhatsApp',
+    ctaTitle: 'Mira cómo funcionaría en el WhatsApp de tu pyme',
+    relatedTitle: 'Chatbot de WhatsApp por rubro',
+    faqs: [
+      { q: '¿Qué plan incluye WhatsApp?', a: 'El Recomendado y el Experto. El Básico es solo para el chat de tu sitio web. Los dos planes con WhatsApp también responden Instagram y Messenger, y agendan en tu calendario.' },
+      { q: '¿Meta cobra algo aparte?', a: 'Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número. Ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business, y te lo explicamos antes de contratar.' },
+      { q: '¿Puedo seguir usando WhatsApp en mi celular?', a: 'Depende de cómo esté hoy tu número. Si está en la app WhatsApp Business, en muchos casos se puede conectar sin dejar de usarla, y cuando respondes tú el asistente no se mete en esa conversación. Lo revisamos contigo antes de conectar.' },
+      { q: '¿Tengo que darles mi contraseña?', a: 'No. La conexión la autorizas tú desde tu propia cuenta de Meta, y puedes desconectarnos cuando quieras.' },
+      { q: '¿Entiende notas de voz?', a: 'Sí. Convierte la nota de voz a texto para responder. El audio se procesa en el momento y no se guarda: solo queda el texto, como parte de la conversación.' }
+    ]
+  }
+};
+
+export const TOPIC_SLUGS = Object.keys(TOPIC_PAGES);
+// Todas las páginas de contenido que sirve getVerticalPage (sitemap, redirecciones).
+export const CONTENT_PAGE_SLUGS = [...VERTICAL_SLUGS, ...TOPIC_SLUGS];
+
 const SITE = 'https://atiendemelapyme.cl';
 
 // Nombre corto para los enlaces entre rubros (“Veterinarias”).
@@ -587,7 +644,9 @@ function renderVerticalPage(v) {
   const related = VERTICAL_SLUGS.filter((slug) => slug !== v.slug)
     .map((slug) => `<li><a href="/${slug}">${shortName(VERTICALS[slug])}</a></li>`)
     .join('');
-  const checklist = VERTICAL_CHECKLISTS[v.slug].map((item) => `<li>${item}</li>`).join('');
+  const checklist = (v.checklist || VERTICAL_CHECKLISTS[v.slug]).map((item) => `<li>${item}</li>`).join('');
+  // Los rubros enlazan la página de WhatsApp donde nombran el canal.
+  const whatsappLink = v.slug === 'chatbot-whatsapp-para-pymes' ? 'WhatsApp' : '<a href="/chatbot-whatsapp-para-pymes">WhatsApp</a>';
   const url = `${SITE}/${v.slug}`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${v.metaTitle}</title><meta name="description" content="${v.metaDesc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${v.metaTitle}"><meta property="og:description" content="${v.metaDesc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(structuredData(v, faqs))}</script><style>${SHARED_HEAD_STYLE}</style></head><body>
 <div class="grid-bg"></div>
@@ -595,8 +654,8 @@ ${SHARED_HEADER_NAV}
 <main class="wrap">
   <section class="hero reveal">
     <span class="sec-num">01</span>
-    <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / ${shortName(v)}</nav>
-    <span class="sign-badge"><span class="dot"></span>asistente de IA para ${v.rubro}</span>
+    <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / ${v.crumb || shortName(v)}</nav>
+    <span class="sign-badge"><span class="dot"></span>${v.badge || `asistente de IA para ${v.rubro}`}</span>
     <h1>${v.h1}</h1>
     <p class="sub">${v.sub}</p>
     <div class="btn-row">
@@ -608,7 +667,7 @@ ${SHARED_HEADER_NAV}
     <span class="sec-num">02</span>
     <div class="sec-head">
       <span class="label"><b>./</b>el problema</span>
-      <h2>Las consultas que llegan fuera de horario</h2>
+      <h2>${v.problemTitle || 'Las consultas que llegan fuera de horario'}</h2>
     </div>
     <div class="content-body">${intro}</div>
   </section>
@@ -638,7 +697,7 @@ ${SHARED_HEADER_NAV}
       <h2>La información que cargamos para ${v.singular}</h2>
     </div>
     <div class="content-body">
-      <p>El asistente responde solo con lo que le entregas. Esto es lo que suele hacer falta en ${v.rubro}:</p>
+      <p>${v.checklistLead || `El asistente responde solo con lo que le entregas. Esto es lo que suele hacer falta en ${v.rubro}:`}</p>
       <ul>${checklist}</ul>
     </div>
   </section>
@@ -651,7 +710,7 @@ ${SHARED_HEADER_NAV}
     <div class="content-body">
       <ol class="steps">
         <li><p>Nos cuentas cómo funciona ${v.singular}: servicios, precios, horarios, preguntas frecuentes y el tono con que hablas a tus clientes.</p></li>
-        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, WhatsApp, Instagram y Messenger, según el plan.</p></li>
+        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, ${whatsappLink}, Instagram y Messenger, según el plan.</p></li>
         <li><p>El asistente responde y agenda. Tú ves cada conversación en tu panel, y te avisamos cuando alguien pide hablar con una persona.</p></li>
       </ol>
     </div>
@@ -671,12 +730,12 @@ ${SHARED_HEADER_NAV}
     <span class="sec-num">08</span>
     <div class="sec-head">
       <span class="label"><b>./</b>preguntas frecuentes</span>
-      <h2>Preguntas frecuentes de ${v.rubro}</h2>
+      <h2>${v.faqTitle || `Preguntas frecuentes de ${v.rubro}`}</h2>
     </div>
     <div class="content-body">${faqHtml}</div>
   </section>
   <section class="reveal cta-final">
-    <h2>Mira cómo funcionaría en ${v.singular}</h2>
+    <h2>${v.ctaTitle || `Mira cómo funcionaría en ${v.singular}`}</h2>
     <p>En una demo de 20 minutos por videollamada vemos tu caso en vivo, sin costo ni compromiso.</p>
     <div class="btn-row">
       <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
@@ -685,8 +744,8 @@ ${SHARED_HEADER_NAV}
   </section>
   <section class="reveal related">
     <div class="sec-head">
-      <span class="label"><b>./</b>otros rubros</span>
-      <h2>También trabajamos con</h2>
+      <span class="label"><b>./</b>${v.relatedTitle ? 'rubros' : 'otros rubros'}</span>
+      <h2>${v.relatedTitle || 'También trabajamos con'}</h2>
     </div>
     <div class="content-body"><ul>${related}</ul></div>
   </section>
@@ -700,7 +759,8 @@ ${CONSENT_SNIPPET}
 export function getVerticalPage(slug) {
   // hasOwn: sin esto "/constructor" o "/__proto__" encontraban propiedades
   // heredadas de Object y el Worker respondía 500 en vez de 404.
-  const v = Object.hasOwn(VERTICALS, slug) ? VERTICALS[slug] : null;
+  const v = Object.hasOwn(VERTICALS, slug) ? VERTICALS[slug]
+    : Object.hasOwn(TOPIC_PAGES, slug) ? TOPIC_PAGES[slug] : null;
   if (!v) return null;
   return renderVerticalPage({ ...v, slug });
 }

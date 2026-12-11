@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SELF } from 'cloudflare:test';
-import { VERTICAL_SLUGS } from '../src/lib/vertical-pages.js';
+import { VERTICAL_SLUGS, TOPIC_SLUGS } from '../src/lib/vertical-pages.js';
 import { buildSystemPrompt } from '../src/lib/dominga-prompt.js';
 
 const page = async (path) => (await SELF.fetch(`https://example.com${path}`)).text();
@@ -78,5 +78,49 @@ describe('páginas por rubro (SEO)', () => {
   it('cada página enlaza a los demás rubros', async () => {
     const html = await page(`/${VERTICAL_SLUGS[0]}`);
     for (const slug of VERTICAL_SLUGS.slice(1)) expect(html).toContain(`href="/${slug}"`);
+  });
+});
+
+describe('página de WhatsApp para pymes (SEO)', () => {
+  const slug = 'chatbot-whatsapp-para-pymes';
+
+  it('existe aparte de los 8 rubros', () => {
+    expect(TOPIC_SLUGS).toEqual([slug]);
+    expect(VERTICAL_SLUGS).not.toContain(slug);
+  });
+
+  it('título, descripción, contenido y datos estructurados', async () => {
+    const res = await SELF.fetch(`https://example.com/${slug}`);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('<h1>Chatbot de WhatsApp con IA para pymes</h1>');
+    expect(html).toContain(`<link rel="canonical" href="https://atiendemelapyme.cl/${slug}">`);
+    const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+    expect(desc.length).toBeLessThanOrEqual(160);
+    expect(visibleText(html).split(' ').length).toBeGreaterThan(700);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    expect(ld.map((x) => x['@type'])).toEqual(['Service', 'FAQPage', 'BreadcrumbList']);
+    for (const s of VERTICAL_SLUGS) expect(html).toContain(`href="/${s}"`);
+  });
+
+  it('honesta: ejemplo declarado, cobro de Meta y planes con WhatsApp', async () => {
+    const text = visibleText(await page(`/${slug}`));
+    expect(text).toMatch(/Ejemplo ilustrativo: no es un cliente real/);
+    expect(text).toMatch(/Meta cobra aparte/);
+    expect(text).toMatch(/El Recomendado y el Experto/);
+    expect(text).not.toMatch(/oficial|partner|al tiro|cachai|estimado|usted|clientes satisfechos|casos de éxito/i);
+  });
+
+  it('está en el sitemap, en el pie de la landing, en llms.txt y la enlazan los rubros', async () => {
+    expect(await page('/sitemap.xml')).toContain(`<loc>https://atiendemelapyme.cl/${slug}</loc>`);
+    expect(await page('/')).toContain(`href="/${slug}"`);
+    expect(await page('/llms.txt')).toContain(`https://atiendemelapyme.cl/${slug}`);
+    expect(await page(`/${VERTICAL_SLUGS[0]}`)).toContain(`href="/${slug}"`);
+  });
+
+  it('con barra final redirige a la URL sin barra', async () => {
+    const res = await SELF.fetch(`https://example.com/${slug}/`, { redirect: 'manual' });
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe(`https://example.com/${slug}`);
   });
 });

@@ -9,6 +9,7 @@ import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
 import { onRequestGetPanel, onRequestGetPanelLeads } from './api/panel.js';
+import { onRequestGetDashboardScript, onRequestOptionsDashboard, onRequestPostDashboardLink, onRequestPostDashboardSession, onRequestPostDashboardLogout, onRequestGetDashboardData } from './api/dashboard.js';
 import { onRequestGetWidgetScript, onRequestPostWidgetChat, onRequestOptionsWidget } from './api/widget.js';
 import { sendWeeklySummaries } from './lib/weeklySummary.js';
 import { processDueDrafts } from './lib/draftSender.js';
@@ -1592,6 +1593,21 @@ export default {
             }
             if (pathname === '/webhook/meta' && request.method === 'GET') {
                 return await metaWebhookGet({ request, env });
+            }
+            // Panel del dueño incrustado en su propio sitio (api/dashboard.js).
+            const dashScript = pathname.match(/^\/dashboard\/([^/]+)\.js$/);
+            if (dashScript && request.method === 'GET') {
+                return await onRequestGetDashboardScript({ request, env, token: decodeURIComponent(dashScript[1]) });
+            }
+            const dashApi = pathname.match(/^\/api\/dueno\/([^/]+)\/(enlace|sesion|salir|datos)$/);
+            if (dashApi) {
+                const args = { request, env, ctx, token: decodeURIComponent(dashApi[1]) };
+                const action = dashApi[2];
+                if (request.method === 'OPTIONS') return await onRequestOptionsDashboard(args);
+                if (action === 'enlace' && request.method === 'POST') return await onRequestPostDashboardLink(args);
+                if (action === 'sesion' && request.method === 'POST') return await onRequestPostDashboardSession(args);
+                if (action === 'salir' && request.method === 'POST') return await onRequestPostDashboardLogout(args);
+                if (action === 'datos' && request.method === 'GET') return await onRequestGetDashboardData(args);
             }
             if (/^\/panel\/[^/]+\/leads\.csv$/.test(pathname) && request.method === 'GET') {
                 return await onRequestGetPanelLeads({ request, env });

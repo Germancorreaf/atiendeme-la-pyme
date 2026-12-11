@@ -223,6 +223,19 @@ export async function sendOwnerEscalationEmail({ to, businessName, channel, reas
   return sendViaResend({ to, subject: `[${businessName}] ${reasonLabel} (${channel})`, html }, env, '[AVISO DUENO]');
 }
 
+/** Enlace de un solo uso para que el dueño entre a su panel (/cliente). */
+export async function sendOwnerLoginEmail({ to, businessName, link, minutes }, env) {
+  if (!env.RESEND_API_KEY || !to) return { success: false, error: 'RESEND_API_KEY o destinatario no configurado' };
+  const bodyHtml = `
+    <div class="greeting">🔑 <strong>Entra al panel de ${escapeHtml(businessName)}</strong></div>
+    <p style="color:${COLORS.textMuted};margin:0 0 24px;">Pediste entrar a tu panel de Atiéndeme la Pyme. El enlace sirve una sola vez y vence en ${minutes} minutos.</p>
+    <div class="button-center"><a href="${escapeHtml(link)}" class="button">Entrar a mi panel →</a></div>
+    <p style="color:${COLORS.textMuted};">Si no fuiste tú, ignora este correo: nadie puede entrar sin abrir este enlace.</p>
+`;
+  const html = renderEmailShell({ tag: '[TU PANEL]', bodyHtml });
+  return sendViaResend({ to, subject: `Tu enlace para entrar al panel de ${businessName}`, html }, env, '[LOGIN DUENO]');
+}
+
 export async function sendReminderEmail(options, env) {
   const { clientName, clientEmail, date, time, calendarLink } = options;
 

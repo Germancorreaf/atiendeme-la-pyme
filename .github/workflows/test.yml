@@ -3,8 +3,8 @@ name: Tests
 on:
   push:
     branches: [main]
+  # Todos los PR, también los apilados sobre otra rama (si no, solo corren los que van a main).
   pull_request:
-    branches: [main]
 
 jobs:
   test:
@@ -14,7 +14,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'  # la misma del deploy (deploy.yml)
           cache: 'npm'
 
       - run: npm ci

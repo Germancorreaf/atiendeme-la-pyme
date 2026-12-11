@@ -24,7 +24,7 @@ import {
 } from '../lib/ownerAuth.js';
 import { sessionPrefixes, loadSessions, getJson } from './panel.js';
 import { dailyStats, channelOfSession } from '../lib/stats.js';
-import { parseSessionId, windowOpen, assistantPaused, sendOwnerReply, resumeAssistant } from '../lib/ownerReply.js';
+import { parseSessionId, windowOpen, canReply, assistantPaused, sendOwnerReply, resumeAssistant } from '../lib/ownerReply.js';
 
 const STATS_DAYS = 14;
 const MAX_CONVERSATIONS = 50;
@@ -135,7 +135,7 @@ export function conversationView(s, { now = Date.now(), paused = false } = {}) {
     actualizada: s.updated_at || '',
     ultimo: (lastText(messages)?.content || '').slice(0, 140),
     // Responder desde el panel: canales de Meta y dentro de las 24 h.
-    se_puede_responder: Boolean(parseSessionId(s.session_id)) && windowOpen(s.messages, now),
+    se_puede_responder: canReply(s.session_id, s.messages, now),
     pausada: Boolean(paused),
     mensajes: messages.slice(-MAX_MESSAGES).map((m) => ({
       de: m.role === 'user' ? 'cliente' : m.sent_by === 'owner' ? 'tu' : 'asistente',
@@ -177,7 +177,7 @@ export async function onRequestGetDashboardData({ request, env, token }) {
       conversaciones: await Promise.all(sessions.slice(0, MAX_CONVERSATIONS).map(async (s) => {
         // Solo se consulta la pausa donde importa (ventana abierta): ahorra lecturas de KV.
         const parsed = parseSessionId(s.session_id);
-        const paused = parsed && windowOpen(s.messages) ? await assistantPaused(env, parsed) : false;
+        const paused = parsed && (parsed.channel === 'web' || windowOpen(s.messages)) ? await assistantPaused(env, parsed) : false;
         return conversationView(s, { paused });
       }))
     }, 200, origin);
@@ -351,14 +351,14 @@ export function dashboardScript(config) {
       p.appendChild(back); box.appendChild(p);
     }
     if (!c.se_puede_responder) {
-      box.appendChild(el('p', 'sub', c.canal === 'WhatsApp' || c.canal === 'Instagram' || c.canal === 'Messenger'
+      box.appendChild(el('p', 'sub', c.canal !== 'Web de cliente' && c.canal !== 'Chat web'
         ? 'Pasaron m\\u00e1s de 24 horas desde su \\u00faltimo mensaje: Meta no deja responder por aqu\\u00ed. Escr\\u00edbele desde tu app.'
         : 'Esta conversaci\\u00f3n todav\\u00eda no se puede responder desde el panel.'));
       return box;
     }
     var ta = el('textarea'); ta.rows = 3; ta.maxLength = 1000; ta.placeholder = 'Escribe tu respuesta. Tu asistente quedar\\u00e1 en pausa en esta conversaci\\u00f3n.'; ta.value = drafts[c.id] || '';
     ta.addEventListener('input', function () { drafts[c.id] = ta.value; });
-    var send = el('button', null, 'Enviar por ' + c.canal); var out = el('p', 'sub', '');
+    var send = el('button', null, c.canal === 'Chat web' ? 'Enviar al chat de tu sitio' : 'Enviar por ' + c.canal); var out = el('p', 'sub', '');
     send.addEventListener('click', function () {
       if (!ta.value.trim()) return; send.disabled = true; out.className = 'sub'; out.textContent = 'Enviando...';
       api('/responder', { method: 'POST', body: { id: c.id, texto: ta.value } }).then(function (r) {

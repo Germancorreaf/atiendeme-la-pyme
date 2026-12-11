@@ -35,6 +35,10 @@ describe('páginas por rubro (SEO)', () => {
     expect(text).toMatch(/Ejemplo ilustrativo: no es un cliente real/);
     // Tono chileno neutro, sin modismos ni fórmulas formales.
     expect(text).not.toMatch(/al tiro|altiro|al toque|cachai|estimado|usted/i);
+    // El asistente del negocio no es Dominga: se presenta como asistente del negocio.
+    expect(text).not.toContain('Dominga');
+    // "Fuera de horario" ya lo dice la página: no se repite como punto de la lista.
+    expect(text.match(/Responde fuera de horario/g)).toBeNull();
     // Nada de clientes ni resultados inventados.
     expect(text).not.toMatch(/clientes satisfechos|casos de éxito|\d+\s?% (más|menos)/i);
   });

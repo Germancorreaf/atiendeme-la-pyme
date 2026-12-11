@@ -3,15 +3,22 @@
 // {{plan.campo}} que se llenan al cargar el Worker), las páginas por rubro
 // (vertical-pages.js) y lo que Dominga sabe del producto (dominga-prompt.js).
 // Para cambiar un precio basta con cambiarlo acá.
+// Bajados ~7% el 11-dic-2026 (pedido de Germán), terminados en 990.
+// Todos los montos son NETOS: se publican "+ IVA" (dicho por Germán, 11-dic-2026).
 
 export const PLANS = {
-  basico: { name: 'Básico', once: 149990, monthly: 49990 },
-  recomendado: { name: 'Recomendado', once: 249990, monthly: 99990 },
-  experto: { name: 'Experto', once: 449990, monthly: 179990 }
+  basico: { name: 'Básico', once: 138990, monthly: 45990 },
+  recomendado: { name: 'Recomendado', once: 231990, monthly: 92990 },
+  experto: { name: 'Experto', once: 417990, monthly: 166990 }
 };
 
 // Landing page profesional: adicional para cualquier plan.
-export const LANDING_ADDON = { once: 199990 };
+export const LANDING_ADDON = { once: 185990 };
+
+export const IVA_RATE = 0.19;
+
+/** Monto con IVA, redondeado al peso. */
+export const withIva = (n) => Math.round(n * (1 + IVA_RATE));
 
 /** 149990 -> "$149.990" (formato chileno, sin depender de Intl). */
 export function clp(n) {
@@ -22,13 +29,18 @@ export function clp(n) {
 export const firstPayment = (plan) => plan.once + plan.monthly;
 
 function fieldsOf(key) {
-  if (key === 'landing') return { unico: clp(LANDING_ADDON.once), unico_n: String(LANDING_ADDON.once) };
+  if (key === 'landing') {
+    return { unico: clp(LANDING_ADDON.once), unico_iva: clp(withIva(LANDING_ADDON.once)), unico_n: String(LANDING_ADDON.once) };
+  }
   const plan = PLANS[key];
   if (!plan) return null;
   return {
     unico: clp(plan.once),
     mes: clp(plan.monthly),
     primer: clp(firstPayment(plan)),
+    unico_iva: clp(withIva(plan.once)),
+    mes_iva: clp(withIva(plan.monthly)),
+    primer_iva: clp(withIva(firstPayment(plan))),
     unico_n: String(plan.once),
     mes_n: String(plan.monthly)
   };

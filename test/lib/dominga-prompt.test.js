@@ -43,7 +43,7 @@ describe('prompt de Dominga', () => {
   });
 
   it('trae los precios reales de la landing y no inventa casos de éxito', () => {
-    for (const price of ['$149.990', '$49.990', '$249.990', '$99.990', '$449.990', '$179.990', '$199.990']) {
+    for (const price of ['$138.990', '$45.990', '$231.990', '$92.990', '$417.990', '$166.990', '$185.990']) {
       expect(web).toContain(price);
     }
     expect(web).toMatch(/no inventes/i);

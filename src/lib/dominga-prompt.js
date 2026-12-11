@@ -31,9 +31,10 @@ const INITIAL_GREETINGS = [
 // Los 3 planes + el add-on. Los montos salen de lib/pricing.js (mismos de la landing).
 const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago único + {{basico.mes}}/mes (primer pago {{basico.primer}}). Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones, leads y citas; capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana.
 - Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes (primer pago {{recomendado.primer}}). Todo lo del Básico, en sitio web, WhatsApp e Instagram, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa). Listo en 2 semanas.
-- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes (primer pago {{experto.primer}}). Todo lo del Recomendado más llamadas: el voicebot se activa al contratarlo. Listo en 3 semanas.
+- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes (primer pago {{experto.primer}}). Todo lo del Recomendado más llamadas: el voicebot está incluido y se configura al contratarlo. Listo en 3 semanas.
 - Adicional: Landing Page profesional — {{landing.unico}} pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
-- El pago único se hace una vez al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`);
+- Todos los precios son en pesos chilenos y + IVA (19%). Si preguntan el total con IVA: Básico {{basico.unico_iva}} + {{basico.mes_iva}}/mes; Recomendado {{recomendado.unico_iva}} + {{recomendado.mes_iva}}/mes; Experto {{experto.unico_iva}} + {{experto.mes_iva}}/mes; Landing {{landing.unico_iva}}.
+- El pago único se puede pagar en 2 cuotas. Se hace al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`);
 
 // ---------------------------------------------------------------------------
 // Divulgación de IA garantizada por código (Meta / Messenger Platform policy).

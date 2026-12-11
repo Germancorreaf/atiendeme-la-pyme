@@ -75,7 +75,7 @@ describe.each([
     expect(systemPrompts[0]).toContain('Limpieza dental: $30.000');
     expect(systemPrompts[0]).toContain('Clínica Sonrisa');
     expect(systemPrompts[0]).not.toContain('Atiéndeme la Pyme');
-    expect(systemPrompts[0]).not.toContain('$149.990');
+    expect(systemPrompts[0]).not.toContain('$138.990');
     expect(systemPrompts[0]).toMatch(/texto plano/i);
   });
 

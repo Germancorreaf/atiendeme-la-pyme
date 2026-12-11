@@ -4,6 +4,7 @@
 // Auth con una sola contrasena compartida.
 // Requiere los secrets ADMIN_DASHBOARD_PASSWORD y ADMIN_SESSION_SECRET.
 
+import { widgetLookField, DEFAULT_COLOR as DEFAULT_WIDGET_COLOR } from '../lib/widgetLook.js';
 import { limitRequest } from '../lib/rateLimit.js';
 import { timingSafeEqual } from '../lib/timingSafe.js';
 import { checkSessionAuth, createSessionCookie, clearSessionCookie, isCrossSiteRequest } from '../lib/adminSession.js';
@@ -73,6 +74,7 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '', da
           ${'panel_url' in c ? `<input type="hidden" name="panel_url_form" value="1">
           <label>Página del panel en el sitio del cliente (https; el dueño entra con su correo de avisos)<input name="panel_url" type="url" value="${escHtml(c.panel_url || '')}" placeholder="https://sunegocio.cl/panel"></label>
           ${dashboardSrc && c.panel_url ? `<label>Código para pegar en esa página<input readonly value="${escHtml(`<script src="${dashboardSrc}" defer></script>`)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}` : ''}
+          ${'widget_apariencia' in c ? widgetLookFieldsHtml(c) : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${panelLink ? `<label>Link del panel del cliente (solo lectura: sus conversaciones, estadísticas y respuestas por aprobar)<input readonly value="${escHtml(panelLink)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}
@@ -92,6 +94,20 @@ function estadoSectionHtml(incidents = []) {
         <div class="section-head"><h2>Estado</h2><span class="section-note">Últimos fallos (14 días)</span></div>
         ${rows ? `<ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px;">${rows}</ul>` : '<p class="empty">Sin fallos registrados. Si algo falla (la IA, un token, un envío), te llega un correo y queda anotado aquí.</p>'}
       </div>`;
+}
+
+/** Campos de apariencia del chat web del cliente (lib/widgetLook.js). */
+function widgetLookFieldsHtml(c) {
+    const a = c.widget_apariencia || {};
+    return `<input type="hidden" name="widget_form" value="1">
+          <fieldset style="border:1px solid #2a2a2a;border-radius:8px;padding:10px 12px;display:grid;gap:8px;">
+            <legend class="cli-hint">Chat de su sitio web: apariencia (a gusto del cliente)</legend>
+            <label style="display:flex;gap:8px;align-items:center;">Color <input name="w_color" type="color" value="${escHtml(a.color || DEFAULT_WIDGET_COLOR)}"></label>
+            <label>Nombre que muestra el chat<input name="w_titulo" maxlength="60" value="${escHtml(a.titulo || '')}" placeholder="${escHtml(c.nombre || '')}"></label>
+            <label>Saludo<input name="w_saludo" maxlength="300" value="${escHtml(a.saludo || '')}" placeholder="Vacío = Hola, soy la asistente de IA de… ¿En qué te puedo ayudar?"></label>
+            <label>Lado de la pantalla <select name="w_lado"><option value="derecha">Derecha</option><option value="izquierda"${a.lado === 'izquierda' ? ' selected' : ''}>Izquierda</option></select></label>
+            <p class="cli-hint">Si el saludo no dice que es IA, el chat se presenta primero como asistente de IA. Los cambios se ven en el sitio en unos 5 minutos.</p>
+          </fieldset>`;
 }
 
 /** Página del panel en el sitio del cliente: https y sin fragmento, o vacío. */
@@ -208,7 +224,8 @@ async function onRequestPostClienteSave(context) {
             ...(form.has('resumen_form') ? { resumen_semanal: form.get('resumen_semanal') === 'on', email_resumen: text('email_resumen', 200) || null } : {}),
             ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {}),
             ...(form.has('avisos_form') ? { email_avisos: text('email_avisos', 200) || null } : {}),
-            ...(form.has('panel_url_form') ? { panel_url: panelUrlField(text('panel_url', 300)) } : {})
+            ...(form.has('panel_url_form') ? { panel_url: panelUrlField(text('panel_url', 300)) } : {}),
+            ...(form.has('widget_form') ? { widget_apariencia: widgetLookField({ color: text('w_color', 7), titulo: text('w_titulo', 60), saludo: text('w_saludo', 300), lado: text('w_lado', 10) }) } : {})
         });
         return new Response(null, { status: 303, headers: { Location: '/admin#sistema' } });
     } catch (err) {

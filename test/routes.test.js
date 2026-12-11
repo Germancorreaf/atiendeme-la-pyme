@@ -73,6 +73,30 @@ describe('static/public routes', () => {
     expect(xml).toContain('<?xml');
   });
 
+  it('sirve el favicon como archivo (Google no rastrea un data: URI)', async () => {
+    const ico = await SELF.fetch('https://example.com/favicon.ico');
+    expect(ico.status).toBe(200);
+    expect(ico.headers.get('Content-Type')).toBe('image/x-icon');
+    const icoBytes = new Uint8Array(await ico.arrayBuffer());
+    expect([...icoBytes.slice(0, 4)]).toEqual([0, 0, 1, 0]);
+    const png = await SELF.fetch('https://example.com/icon-192.png');
+    expect(png.headers.get('Content-Type')).toBe('image/png');
+    expect([...new Uint8Array(await png.arrayBuffer()).slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
+    for (const path of ['/', '/privacidad', '/terminos', '/chatbot-ia-para-veterinarias']) {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="48x48">');
+      expect(html).toContain('href="/icon-192.png"');
+      expect(html).not.toMatch(/rel="icon"[^>]*data:image/);
+    }
+  });
+
+  it('la portada declara el nombre del sitio (WebSite) para los resultados de Google', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const site = blocks.find((b) => b['@type'] === 'WebSite');
+    expect(site).toMatchObject({ name: 'Atiéndeme la Pyme', url: 'https://atiendemelapyme.cl/' });
+  });
+
   it('returns the 404 page for an unknown route', async () => {
     const res = await SELF.fetch('https://example.com/esto-no-existe');
     expect(res.status).toBe(404);

@@ -66,6 +66,15 @@ describe('páginas por rubro (SEO)', () => {
     }
   });
 
+  it('las descripciones ajustadas por Search Console caben en el resultado de Google (≤ 160)', async () => {
+    for (const path of ['/', '/chatbot-ia-para-centros-medicos', '/chatbot-ia-para-kinesiologos']) {
+      const html = await page(path);
+      const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+      expect(desc.length).toBeLessThanOrEqual(160);
+      expect(desc).not.toContain('{{');
+    }
+  });
+
   it('cada página enlaza a los demás rubros', async () => {
     const html = await page(`/${VERTICAL_SLUGS[0]}`);
     for (const slug of VERTICAL_SLUGS.slice(1)) expect(html).toContain(`href="/${slug}"`);

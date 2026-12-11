@@ -189,6 +189,40 @@ export async function sendEscalationNotification(options, env) {
   return sendViaResend({ to: notifyTo, subject: `[${channel}] ${reasonLabel}`, html }, env, '[ESCALATION]');
 }
 
+// Lo mismo, dicho para el dueño del negocio (no menciona a Dominga ni al panel de Atiéndeme).
+const OWNER_REASON_LABELS = {
+  user_requested_human: 'Pidió hablar con una persona',
+  bot_could_not_resolve: 'El asistente no pudo resolver su consulta',
+  wants_to_schedule: 'Quiere agendar y espera que alguien le confirme'
+};
+
+/**
+ * Aviso al dueño del negocio cuando una conversación de SU bot necesita una
+ * persona (clientes.email_avisos). Lleva el contacto para que responda él y el
+ * link a su panel de solo lectura.
+ */
+export async function sendOwnerEscalationEmail({ to, businessName, channel, reason, userMessage, botReply, contact, panelUrl }, env) {
+  if (!env.RESEND_API_KEY || !to) return { success: false, error: 'RESEND_API_KEY o destinatario no configurado' };
+  const reasonLabel = OWNER_REASON_LABELS[reason] || reason || 'La conversación necesita una persona';
+  const bodyHtml = `
+    <div class="greeting">
+      🙋 <strong>${escapeHtml(businessName)} · ${escapeHtml(channel)}: un cliente necesita que le respondas tú</strong>
+    </div>
+    <p style="color:${COLORS.textMuted};margin:0 0 24px;">${escapeHtml(reasonLabel)}.${contact ? ` Contacto: <strong style="color:${COLORS.text};">${escapeHtml(contact)}</strong>` : ''}</p>
+
+    <div class="quote-title">Último mensaje del cliente</div>
+    <div class="quote">${escapeHtml(userMessage || '(sin texto)')}</div>
+
+    <div class="highlight-title">Lo que respondió tu asistente de IA</div>
+    <div class="highlight">${escapeHtml(botReply || '(sin respuesta)')}</div>
+
+    <p style="color:${COLORS.textMuted};">Escríbele por ${escapeHtml(channel)} desde tu cuenta de siempre.</p>
+    ${panelUrl ? `<div class="button-center"><a href="${escapeHtml(panelUrl)}" class="button">Ver la conversación en tu panel →</a></div>` : ''}
+`;
+  const html = renderEmailShell({ tag: '[UN CLIENTE TE NECESITA]', bodyHtml });
+  return sendViaResend({ to, subject: `[${businessName}] ${reasonLabel} (${channel})`, html }, env, '[AVISO DUENO]');
+}
+
 export async function sendReminderEmail(options, env) {
   const { clientName, clientEmail, date, time, calendarLink } = options;
 

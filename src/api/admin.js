@@ -68,6 +68,8 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '') {
           ${'resumen_semanal' in c ? `<input type="hidden" name="resumen_form" value="1">
           <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="resumen_semanal"${c.resumen_semanal ? ' checked' : ''}> Resumen semanal por correo (los lunes, con las cifras de la semana anterior)</label>
           <label>Correo para el resumen<input name="email_resumen" type="email" value="${escHtml(c.email_resumen || '')}" placeholder="correo del dueño del negocio"></label>` : ''}
+          ${'email_avisos' in c ? `<input type="hidden" name="avisos_form" value="1">
+          <label>Correo del dueño para avisos (cuando alguien pide una persona o el bot no puede resolver)<input name="email_avisos" type="email" value="${escHtml(c.email_avisos || '')}" placeholder="Vacío = el aviso te llega solo a ti"></label>` : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${panelLink ? `<label>Link del panel del cliente (solo lectura: sus conversaciones, estadísticas y respuestas por aprobar)<input readonly value="${escHtml(panelLink)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}
@@ -181,7 +183,8 @@ async function onRequestPostClienteSave(context) {
             horario: Object.keys(horario).length ? horario : null,
             // Solo se envían si el formulario los trae: sin la columna (SQL sin correr) no se rompe el guardado.
             ...(form.has('resumen_form') ? { resumen_semanal: form.get('resumen_semanal') === 'on', email_resumen: text('email_resumen', 200) || null } : {}),
-            ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {})
+            ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {}),
+            ...(form.has('avisos_form') ? { email_avisos: text('email_avisos', 200) || null } : {})
         });
         return new Response(null, { status: 303, headers: { Location: '/admin#sistema' } });
     } catch (err) {

@@ -19,7 +19,8 @@ export const INCIDENT_LABELS = {
   borrador: 'Borrador no enviado',
   token_instagram: 'No se renovó un token de Instagram',
   token_whatsapp: 'No se renovó un token de WhatsApp',
-  resumen: 'No se pudo enviar un resumen semanal'
+  resumen: 'No se pudo enviar un resumen semanal',
+  aviso_dueno: 'No se pudo avisar al dueño de un negocio'
 };
 
 export function scrub(text) {

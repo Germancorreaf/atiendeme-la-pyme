@@ -9,7 +9,8 @@ import { callClaude, callClaudeWithTools } from './anthropic.js';
 import { botFor, withAiDisclosure } from './dominga-prompt.js';
 import { detectEscalation } from './escalation.js';
 import { reportIncident } from './alerts.js';
-import { sendEscalationNotification, sendDraftApprovalEmail } from './email.js';
+import { sendEscalationNotification, sendDraftApprovalEmail, sendOwnerEscalationEmail } from './email.js';
+import { panelToken } from './clientInvite.js';
 import { getCliente } from './clients.js';
 import { createDraft, draftToken, needsApproval } from './drafts.js';
 import { BOOKING_CHECK, BOOKING_TOOLS, bookingRunner, hasBooking } from './booking.js';
@@ -232,6 +233,26 @@ ${notes.join('\n\n')}` : bot.systemPrompt;
       leadContact: notifyContact || senderName || profile?.name || null,
       channel: bot.businessName ? `${channel} · ${bot.businessName}` : channel
     }, env);
+    await notifyOwner({ env, cliente, bot, channel, escalation, userMessage, reply, contact: notifyContact || senderName || profile?.name || null });
+  }
+}
+
+/**
+ * Aviso directo al dueño del negocio (clientes.email_avisos), además del de
+ * Germán. Si falla, la respuesta a la persona ya salió: solo se anota.
+ */
+async function notifyOwner({ env, cliente, bot, channel, escalation, userMessage, reply, contact }) {
+  if (!cliente?.email_avisos) return;
+  try {
+    const panelUrl = env.ADMIN_SESSION_SECRET ? `https://atiendemelapyme.cl/panel/${await panelToken(env, cliente.id)}` : null;
+    const result = await sendOwnerEscalationEmail({
+      to: cliente.email_avisos,
+      businessName: bot.businessName || cliente.nombre,
+      channel, reason: escalation.reason, userMessage, botReply: reply, contact, panelUrl
+    }, env);
+    if (!result?.success) await reportIncident(env, 'aviso_dueno', JSON.stringify(result?.error || 'sin respuesta'), { context: cliente.nombre });
+  } catch (err) {
+    await reportIncident(env, 'aviso_dueno', err.message, { context: cliente.nombre });
   }
 }
 

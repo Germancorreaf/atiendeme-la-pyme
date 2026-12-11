@@ -35,7 +35,7 @@ describe('lib/pricing', () => {
     expect(html).toContain(`<span class="num">${clp(LANDING_ADDON.once)}</span>`);
     expect(html).toContain('pago único + IVA');
     expect(html).toContain('"valueAddedTaxIncluded":false');
-    expect(html).toContain('puedes pagar en cuotas');
+    expect(html).toContain('puedes pagar en 2 cuotas');
   });
 
   it('las páginas por rubro y Dominga usan los mismos precios', async () => {
@@ -49,7 +49,8 @@ describe('lib/pricing', () => {
     expect(prompt).toContain(`${clp(LANDING_ADDON.once)} pago único`);
     expect(prompt).toMatch(/\+ IVA/);
     expect(prompt).toContain(clp(withIva(PLANS.experto.monthly)));
-    expect(prompt).toMatch(/cuotas/);
+    expect(prompt).toContain('en 2 cuotas');
+    expect(vertical).toContain('en 2 cuotas');
     expect(vertical).toContain('(+ IVA)');
   });
 });

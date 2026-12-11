@@ -300,3 +300,40 @@ export async function sendDraftApprovalEmail({ to, channel, businessName, userMe
   const html = renderEmailShell({ tag: '[RESPUESTA POR APROBAR]', bodyHtml });
   return sendViaResend({ to, subject: `[${businessName}] Respuesta por aprobar (${channel})`, html }, env, '[APROBACION]');
 }
+
+/**
+ * Recordatorio del día antes a quien reservó hora con el asistente de un
+ * cliente y dejó su correo (ver lib/clientReminders.js). Si el negocio tiene
+ * correo de avisos, la respuesta le llega a él.
+ */
+export async function sendClientReminderEmail({ to, personName, businessName, date, time, motivo, replyTo }, env) {
+  if (!env.RESEND_API_KEY || !to) return { success: false, error: 'RESEND_API_KEY o destinatario no configurado' };
+  const cambio = replyTo
+    ? 'Si necesitas cambiar o anular la hora, responde este correo.'
+    : 'Si necesitas cambiar o anular la hora, escríbenos por el mismo chat donde la reservaste.';
+  const bodyHtml = `
+    <div class="greeting">⏰ Hola, <strong>${escapeHtml(personName || '')}</strong>:</div>
+    <p style="color:${COLORS.textMuted};">Te recordamos tu hora en <strong style="color:${COLORS.text};">${escapeHtml(businessName)}</strong>, que es <strong style="color:${COLORS.text};">mañana</strong>.</p>
+
+    <div class="details">
+      <div class="detail-header">📆 CUÁNDO</div>
+      <div class="detail-row">
+        <div class="detail-label">Fecha y hora</div>
+        <div class="detail-value">${formatDateSpanish(date)} a las ${escapeHtml(time)}</div>
+      </div>
+      ${motivo ? `<div class="detail-row">
+        <div class="detail-label">Motivo</div>
+        <div class="detail-value">${escapeHtml(motivo)}</div>
+      </div>` : ''}
+    </div>
+
+    <p style="color:${COLORS.textMuted};">${cambio}</p>
+    <p style="color:${COLORS.textMuted};font-size:13px;">Te escribe el asistente de IA de ${escapeHtml(businessName)} porque dejaste este correo al reservar.</p>
+`;
+  const html = renderEmailShell({ tag: '[RECORDATORIO DE TU HORA]', bodyHtml });
+  return sendViaResend(
+    { to, subject: `Recordatorio: tu hora en ${businessName} es mañana a las ${time}`, html, ...(replyTo && { replyTo }) },
+    env,
+    '[RECORDATORIO CLIENTE]'
+  );
+}

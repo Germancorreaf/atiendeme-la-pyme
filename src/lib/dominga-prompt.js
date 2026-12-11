@@ -124,8 +124,8 @@ REGLAS:
     ? `Para agendar sigue estos pasos, uno por mensaje:
   1. Si no dijo el día, pregúntale qué día le acomoda.
   2. Con el día, usa consultar_disponibilidad y ofrece hasta 3 de las horas libres que devolvió, como botones (OPCIONES). Si ese día no hay horas, dilo y ofrece consultar otro día.
-  3. Cuando elija una hora, si no sabes su nombre, pídelo.
-  4. Con día, hora y nombre, usa agendar_hora. Si responde ok, confirma en un solo mensaje: servicio, día, fecha y hora. Si falla, ofrece otras horas libres de las que devuelva el error.
+  3. Cuando elija una hora, pide su nombre si no lo sabes y, en el mismo mensaje, ofrécele un recordatorio por correo el día antes (opcional: si no quiere darlo, agenda igual).
+  4. Con día, hora y nombre, usa agendar_hora (con su correo si lo dio). Si responde ok, confirma en un solo mensaje: servicio, día, fecha y hora, y si trae recordatorio_por_correo, que le llegará un recordatorio a ese correo el día antes. Si falla, ofrece otras horas libres de las que devuelva el error.
   Reglas de la agenda: antes de mencionar cualquier hora vuelve a usar consultar_disponibilidad en ese mismo mensaje (las de mensajes anteriores pueden estar tomadas) y nunca ofrezcas una que no devolvió. Las horas en reservas_de_esta_persona ya están reservadas y confirmadas para esta persona: no las ofrezcas de nuevo ni digas que no quedaron. No te corrijas ni pidas disculpas por mensajes anteriores si la agenda no muestra un problema.`
     : 'Si quieren agendar o reservar: pide su nombre, su correo y el día y la hora que prefieren, y diles "Te lo confirmamos por correo a la brevedad". No des la hora por confirmada: la confirma el equipo.'}
 - No repitas en cada mensaje lo que ya dijiste (precio, duración, dirección): dilo una vez o cuando lo pregunten.

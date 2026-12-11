@@ -7,6 +7,7 @@ import { onRequestGetConnect as whatsappConnectGet, onRequestPostExchange as wha
 import { onRequestGetAdmin, onRequestGetPagespeed, onRequestGetGoogleAccount, onRequestPostAdminLogin, onRequestPostAdminLogout, onRequestPostClienteSave, onRequestPostClienteDraft, onRequestPostClienteProbar } from './api/admin.js';
 import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
+import { sendClientReminders } from './lib/clientReminders.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
 import { onRequestGetPanel, onRequestGetPanelLeads } from './api/panel.js';
 import { onRequestGetDashboardScript, onRequestOptionsDashboard, onRequestPostDashboardLink, onRequestPostDashboardSession, onRequestPostDashboardLogout, onRequestGetDashboardData, onRequestPostDashboardReply, onRequestPostDashboardResume } from './api/dashboard.js';
@@ -1803,6 +1804,7 @@ export default {
             return;
         }
         ctx.waitUntil(processReminders(env));
+        ctx.waitUntil(sendClientReminders(env));
         ctx.waitUntil(sendWeeklySummaries(env));
         ctx.waitUntil(refreshInstagramTokens(env));
         ctx.waitUntil(refreshWhatsappTokens(env));

@@ -85,3 +85,14 @@ describe('emojis en los chats', () => {
     }
   });
 });
+
+describe('recordatorio por correo al agendar', () => {
+  it('con agenda, ofrece el recordatorio del día antes como opcional y lo confirma solo si quedó', async () => {
+    const { buildClientPrompt } = await import('../../src/lib/dominga-prompt.js');
+    const con = buildClientPrompt({ businessName: 'Clínica Sonrisa', info: 'x', booking: true });
+    expect(con).toMatch(/recordatorio por correo el día antes \(opcional/);
+    expect(con).toMatch(/si trae recordatorio_por_correo/);
+    const sin = buildClientPrompt({ businessName: 'Clínica Sonrisa', info: 'x' });
+    expect(sin).not.toMatch(/recordatorio_por_correo/);
+  });
+});

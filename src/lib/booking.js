@@ -35,7 +35,8 @@ export const BOOKING_TOOLS = [
         fecha: { type: 'string', description: 'Día, en formato AAAA-MM-DD.' },
         hora: { type: 'string', description: 'Hora de inicio en formato HH:MM, una de las horas libres.' },
         nombre: { type: 'string', description: 'Nombre de la persona.' },
-        motivo: { type: 'string', description: 'Servicio o motivo, si lo dijo.' }
+        motivo: { type: 'string', description: 'Servicio o motivo, si lo dijo.' },
+        correo: { type: 'string', description: 'Correo de la persona, solo si lo dio para recibir el recordatorio el día antes.' }
       },
       required: ['fecha', 'hora', 'nombre'],
       additionalProperties: false
@@ -51,6 +52,17 @@ export const BOOKING_CHECK = {
 };
 
 const SLOT_LOCK_MS = 2 * 60 * 1000;
+
+// Línea en la descripción del evento que pide el recordatorio por correo del
+// día antes (lo envía lib/clientReminders.js leyendo el calendario: si el
+// dueño mueve o borra el evento, el recordatorio sigue al calendario).
+export const REMINDER_PREFIX = 'Recordatorio por correo: ';
+export const NAME_PREFIX = 'Nombre: ';
+const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
+export const validReminderEmail = (v) => {
+  const email = String(v || '').trim().toLowerCase();
+  return email.length <= 120 && EMAIL_RE.test(email) ? email : null;
+};
 
 /**
  * Aparta una hora para una conversación mientras se crea el evento. Hay un
@@ -118,6 +130,8 @@ export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
       const nombre = String(input.nombre || '').trim().slice(0, 80);
       if (!/^\d{2}:\d{2}$/.test(String(hora || ''))) throw new Error('Hora inválida: usa el formato HH:MM.');
       if (!nombre) throw new Error('Falta el nombre de la persona.');
+      const correo = input.correo ? validReminderEmail(input.correo) : null;
+      if (input.correo && !correo) throw new Error('El correo no parece válido: pídeselo de nuevo, o agenda sin correo si no quiere recordatorio.');
 
       const { libres, mias } = await slotsFor(fecha);
       if (mias.includes(hora)) return { ok: true, fecha, dia: dia(fecha), hora, nombre, ya_estaba_reservada: true };
@@ -146,7 +160,13 @@ export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
           durationMinutes: slotMinutes,
           withMeet: false,
           calendarId: cliente.calendar_id,
-          description: `Agendado por la asistente de IA por ${channel}.\nContacto: ${contact || 'no informado'}\n${marker}`
+          description: [
+            `Agendado por la asistente de IA por ${channel}.`,
+            `${NAME_PREFIX}${nombre.replace(/\s+/g, ' ')}`,
+            `Contacto: ${contact || 'no informado'}`,
+            ...(correo ? [`${REMINDER_PREFIX}${correo}`] : []),
+            marker
+          ].join('\n')
         }, { env });
       } catch (err) {
         // Si no se creó el evento, la hora vuelve a quedar disponible.
@@ -155,7 +175,7 @@ export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
       }
       // Con el evento creado, el calendario ya muestra la hora ocupada.
       await lock.release();
-      return { ok: true, fecha, dia: dia(fecha), hora, nombre };
+      return { ok: true, fecha, dia: dia(fecha), hora, nombre, ...(correo && { recordatorio_por_correo: correo }) };
     }
 
     throw new Error(`Herramienta desconocida: ${name}`);

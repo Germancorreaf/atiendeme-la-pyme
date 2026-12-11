@@ -50,6 +50,26 @@ export const BOOKING_CHECK = {
   reminder: '(Mensaje del sistema, no de la persona) Antes de responder, revisa la agenda con consultar_disponibilidad: no ofrezcas ni confirmes ninguna hora que la herramienta no haya devuelto en este turno (una hora que ya quedó reservada en esta conversación sí puedes nombrarla). Luego responde de nuevo a la persona.'
 };
 
+const SLOT_LOCK_MS = 2 * 60 * 1000;
+
+/**
+ * Aparta una hora para una conversación mientras se crea el evento. Hay un
+ * Durable Object por hora y calendario (BookingLock): atiende una petición a
+ * la vez, así que de dos pedidos simultáneos solo uno gana. Sin el binding
+ * (entornos de prueba antiguos) no se bloquea.
+ */
+export async function claimSlot(env, calendarId, fecha, hora, sessionId) {
+  const ns = env.BOOKING_LOCK;
+  if (!ns) return { ok: true, release: async () => {} };
+  const stub = ns.get(ns.idFromName(`${calendarId}|${fecha}|${hora}`));
+  const call = (op) => stub.fetch('https://booking-lock/', {
+    method: 'POST',
+    body: JSON.stringify({ op, holder: sessionId, ttlMs: SLOT_LOCK_MS })
+  }).then((r) => r.json());
+  const { ok } = await call('claim');
+  return { ok, release: () => call('release').catch(() => {}) };
+}
+
 /** ¿El cliente tiene configurada la agenda automática? */
 export function hasBooking(cliente) {
   return Boolean(cliente?.calendar_id && cliente?.horario && typeof cliente.horario === 'object');
@@ -104,19 +124,37 @@ export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
       if (!libres.includes(hora)) {
         throw new Error(`La hora ${hora} del ${fecha} no está disponible. Horas libres ese día: ${libres.join(', ') || 'ninguna'}.`);
       }
+      // Dos personas pueden ver la misma hora libre y pedirla casi a la vez: el
+      // calendario no lo impide. Se aparta la hora (BookingLock) antes de crear
+      // el evento; la segunda conversación recibe "acaba de tomarse".
+      const lock = await claimSlot(env, cliente.calendar_id, fecha, hora, sessionId);
+      if (!lock.ok) {
+        throw new Error(`Otra persona acaba de tomar la hora ${hora} del ${fecha}. Horas libres ese día: ${libres.filter((h) => h !== hora).join(', ') || 'ninguna'}.`);
+      }
       const quota = await checkRateLimit(`booking:${sessionId}`, env.RATE_LIMIT_KV, MAX_BOOKINGS_PER_DAY, 24 * 60 * 60);
-      if (!quota.allowed) throw new Error('Esta persona ya agendó varias horas hoy. Ofrécele que el equipo la contacte.');
+      if (!quota.allowed) {
+        await lock.release();
+        throw new Error('Esta persona ya agendó varias horas hoy. Ofrécele que el equipo la contacte.');
+      }
 
       const titulo = `${motivo ? `${String(motivo).slice(0, 60)} — ` : ''}${nombre}`;
-      await createCalendarEvent({
-        title: titulo,
-        date: fecha,
-        time: hora,
-        durationMinutes: slotMinutes,
-        withMeet: false,
-        calendarId: cliente.calendar_id,
-        description: `Agendado por la asistente de IA por ${channel}.\nContacto: ${contact || 'no informado'}\n${marker}`
-      }, { env });
+      try {
+        await createCalendarEvent({
+          title: titulo,
+          date: fecha,
+          time: hora,
+          durationMinutes: slotMinutes,
+          withMeet: false,
+          calendarId: cliente.calendar_id,
+          description: `Agendado por la asistente de IA por ${channel}.\nContacto: ${contact || 'no informado'}\n${marker}`
+        }, { env });
+      } catch (err) {
+        // Si no se creó el evento, la hora vuelve a quedar disponible.
+        await lock.release();
+        throw err;
+      }
+      // Con el evento creado, el calendario ya muestra la hora ocupada.
+      await lock.release();
       return { ok: true, fecha, dia: dia(fecha), hora, nombre };
     }
 

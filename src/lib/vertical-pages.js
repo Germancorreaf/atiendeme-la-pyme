@@ -11,6 +11,7 @@
 // puede quedar desalineado — no hay una única fuente compartida todavía.
 
 import { CONSENT_SNIPPET } from './consent.js';
+import { PLANS as PRICES, clp } from './pricing.js';
 
 const SHARED_HEAD_STYLE = `@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
@@ -193,13 +194,12 @@ const io = new IntersectionObserver((entries)=>{
 },{threshold:0.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));`;
 
-// Precios: los mismos de la landing (index.js) y del prompt de Dominga
-// (PRICING_SUMMARY en dominga-prompt.js). test/vertical-pages.test.js revisa
-// que coincidan.
+// Precios: salen de lib/pricing.js, igual que la landing y el prompt de Dominga.
+const plan = (key, what) => ({ name: PRICES[key].name, once: clp(PRICES[key].once), monthly: clp(PRICES[key].monthly), price: PRICES[key].once, priceMonthly: PRICES[key].monthly, what });
 const PLANS = [
-  { name: 'Básico', once: '$149.990', monthly: '$49.990', price: 149990, priceMonthly: 49990, what: 'Chatbot de IA en tu sitio web, con derivación a una persona y panel de control. Listo en 1 semana.' },
-  { name: 'Recomendado', once: '$249.990', monthly: '$99.990', price: 249990, priceMonthly: 99990, what: 'Todo lo del Básico, más WhatsApp, Instagram y agenda automática con Google Calendar. Listo en 2 semanas.' },
-  { name: 'Experto', once: '$449.990', monthly: '$179.990', price: 449990, priceMonthly: 179990, what: 'Todo lo del Recomendado, más llamadas con voicebot (se activa al contratarlo). Listo en 3 semanas.' }
+  plan('basico', 'Chatbot de IA en tu sitio web, con derivación a una persona y panel de control. Listo en 1 semana.'),
+  plan('recomendado', 'Todo lo del Básico, más WhatsApp, Instagram y agenda automática con Google Calendar. Listo en 2 semanas.'),
+  plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot (se activa al contratarlo). Listo en 3 semanas.')
 ];
 
 // Preguntas frecuentes que aplican a todos los rubros (van después de las propias).

@@ -11,6 +11,7 @@
 // A diferencia de /api/chat, el historial no lo manda el navegador: se lee
 // de Supabase. Así un visitante no puede inventarle respuestas al bot.
 
+import { widgetLook } from '../lib/widgetLook.js';
 import { verifyWidget } from '../lib/clientInvite.js';
 import { replyToMessage, appendChatMessages, loadSession } from '../lib/chatSessions.js';
 import { isOwnerActive } from '../lib/ownerActive.js';
@@ -166,12 +167,12 @@ export async function onRequestGetWidgetScript({ request, env, token }) {
     endpoint: `${origin}/api/widget/${encodeURIComponent(token)}/chat`,
     messagesEndpoint: `${origin}/api/widget/${encodeURIComponent(token)}/mensajes`,
     storageKey: `atp_w_${verified.cliente.id.slice(0, 8)}`,
-    name: verified.cliente.nombre || 'nuestro equipo'
+    ...widgetLook(verified.cliente)
   };
   return new Response(widgetScript(config), {
     headers: {
       'Content-Type': 'application/javascript; charset=utf-8',
-      // Cambios de nombre o desactivación se ven en minutos.
+      // Cambios de nombre, apariencia o desactivación se ven en minutos.
       'Cache-Control': 'public, max-age=300',
       ...CORS
     }
@@ -199,29 +200,31 @@ export function widgetScript(config) {
   var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
   root.innerHTML = '<style>'
     + ':host{all:initial}'
-    + '.btn{position:fixed;right:20px;bottom:20px;z-index:2147483646;width:58px;height:58px;border-radius:50%;border:0;background:#111;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center}'
+    + '.btn,.panel{--c:' + CFG.color + ';--t:' + CFG.textColor + '}'
+    + '.btn{position:fixed;right:20px;bottom:20px;z-index:2147483646;width:58px;height:58px;border-radius:50%;border:0;background:var(--c);color:var(--t);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center}'
     + '.btn:focus-visible,.send:focus-visible,.opt:focus-visible,.close:focus-visible{outline:3px solid #E8A33D;outline-offset:2px}'
     + '.panel{position:fixed;right:20px;bottom:90px;z-index:2147483647;width:360px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);background:#fff;color:#111;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}'
     + '.panel.open{display:flex}'
-    + '.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#111;color:#fff}'
+    + '.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:var(--c);color:var(--t)}'
     + '.head b{font-size:15px}.head small{display:block;font-size:12px;opacity:.8}'
-    + '.close{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}'
+    + '.close{background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}'
     + '.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f5f5f4}'
     + '.m{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}'
     + '.bot{align-self:flex-start;background:#fff;border:1px solid #e5e5e3}'
-    + '.me{align-self:flex-end;background:#111;color:#fff}'
+    + '.me{align-self:flex-end;background:var(--c);color:var(--t)}'
     + '.owner{align-self:flex-start;background:#e8f4ec;border:1px solid #cfe6d7}.owner small{display:block;font-size:11px;color:#3d6b4f;margin-bottom:2px}'
     + '.note{align-self:center;font-size:12px;color:#6b6b6b;text-align:center}'
     + '.dot{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#E8A33D;border:2px solid #fff;display:none}.btn.unread .dot{display:block}'
     + '.typing{opacity:.6;font-style:italic}'
     + '.opts{display:flex;flex-wrap:wrap;gap:6px}'
-    + '.opt{border:1px solid #111;background:#fff;color:#111;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}'
+    + '.opt{border:1px solid var(--c);background:#fff;color:#111;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}'
     + '.row{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e5e3;background:#fff}'
     + '.in{flex:1;min-width:0;border:1px solid #d4d4d2;border-radius:10px;padding:10px;font:inherit;color:#111;background:#fff}'
-    + '.send{border:0;border-radius:10px;background:#111;color:#fff;padding:0 14px;font:inherit;font-weight:600;cursor:pointer}'
+    + '.send{border:0;border-radius:10px;background:var(--c);color:var(--t);padding:0 14px;font:inherit;font-weight:600;cursor:pointer}'
     + '.send:disabled{opacity:.5;cursor:default}'
     + '.foot{font-size:11px;text-align:center;color:#6b6b6b;padding:0 10px 8px;background:#fff}'
     + '@media (max-width:480px){.panel{right:12px;left:12px;width:auto;bottom:84px}.btn{right:14px;bottom:14px}}'
+    + (CFG.side === 'left' ? '.btn{right:auto;left:20px}.panel{right:auto;left:20px}@media (max-width:480px){.btn{left:14px}.panel{left:12px;right:12px}}' : '')
     + '</style>'
     + '<button class="btn" type="button" aria-label="Abrir chat" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="dot"></span></button>'
     + '<div class="panel" role="dialog" aria-label="Chat">'
@@ -328,7 +331,7 @@ export function widgetScript(config) {
     btn.setAttribute('aria-expanded', 'true');
     if (!greeted) {
       greeted = true;
-      bubble('Hola, soy la asistente de IA de ' + CFG.name + '. ¿En qué te puedo ayudar?', 'bot');
+      CFG.greetings.forEach(function (g) { bubble(g, 'bot'); });
     }
     btn.classList.remove('unread');
     poll();

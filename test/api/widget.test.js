@@ -69,7 +69,7 @@ describe('script del chat web del cliente', () => {
     expect(js).toContain('Cl\\u00ednica \\u003c/script> Sonrisa');
     // Solo ASCII: se ve bien aunque el sitio del cliente no esté en UTF-8.
     expect(/^[\x00-\x7f]*$/.test(js)).toBe(true);
-    expect(js).toContain("'Hola, soy la asistente de IA de ' + CFG.name");
+    expect(js).toContain('"greetings":["Hola, soy la asistente de IA de Cl\\u00ednica \\u003c/script> Sonrisa. \\u00bfEn qu\\u00e9 te puedo ayudar?"]');
     expect(js).toContain('d.textContent = text');
     // El único innerHTML es la plantilla fija del widget.
     expect(js.match(/innerHTML/g)).toHaveLength(1);

@@ -125,6 +125,27 @@ describe('SEO y conversión de la landing', () => {
     expect(await offers('/chatbot-ia-para-veterinarias')).toEqual(expected);
   });
 
+  // PRODUCT.md: no prometer lo que no está construido. Las horas que el bot
+  // agenda para un cliente no generan recordatorio (solo las demos propias),
+  // el panel del cliente es de solo lectura y el correo entrante es el buzón
+  // de Atiéndeme, no el del cliente.
+  it.each(['/', '/chatbot-ia-para-clinicas-dentales', '/chatbot-ia-para-peluquerias-y-barberias', '/chatbot-ia-para-kinesiologos'])(
+    '%s no promete funciones que los clientes aún no tienen', async (path) => {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      expect(html).not.toMatch(/recordatorio/i);
+      expect(html).not.toMatch(/tomas el control|tomarla en vivo|Supervisas todo en tiempo real/i);
+      expect(html).not.toMatch(/borradores de correo/i);
+      expect(html).not.toMatch(/Javiera se uni/);
+    }
+  );
+
+  it('las respuestas de ejemplo del hero se identifican como IA, igual que el bot real', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    const firstReplies = [...html.matchAll(/<div class="hp-body[^"]*">\s*<div class="hp-msg in">[\s\S]*?<\/div>\s*<div class="hp-msg out">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+    expect(firstReplies.length).toBe(2);
+    for (const reply of firstReplies) expect(reply).toMatch(/asistente de IA/);
+  });
+
   it.each([
     ['/chatbot-ia-para-veterinarias/?a=1', 'https://example.com/chatbot-ia-para-veterinarias?a=1'],
     ['/privacidad/', 'https://example.com/privacidad'],

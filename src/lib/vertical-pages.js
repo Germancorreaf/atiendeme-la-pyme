@@ -206,7 +206,7 @@ const PLANS = [
 const SHARED_FAQS = [
   { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Sin contratos largos: cancelas cuando quieras.` },
   { q: '¿Cuánto demora tenerlo funcionando?', a: 'Entre 1 y 3 semanas según el plan. Tú nos entregas la información de tu negocio y nosotros hacemos toda la configuración: no necesitas conocimientos técnicos.' },
-  { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA. Tú ves cada conversación en el panel, y en el chat de tu sitio web puedes tomarla en vivo cuando quieras.' }
+  { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA. Tú ves cada conversación en tu panel.' }
 ];
 
 // Lo que se pide a cada rubro al configurar el asistente: es propio de cada página.
@@ -285,12 +285,12 @@ const VERTICALS = {
       ['cli', 'Hola! Vi en Instagram la limpieza facial profunda, ¿cuánto sale y tienen hora este sábado?'],
       ['bot', 'Hola, soy la asistente de IA del centro. La limpieza facial profunda cuesta $35.000 y dura 60 minutos. El sábado hay hora a las 10:00 o a las 12:30, ¿cuál te acomoda?'],
       ['cli', 'La de las 10, porfa'],
-      ['bot', 'Listo, quedaste agendada el sábado a las 10:00. Te llegará un recordatorio el día antes.']
+      ['bot', 'Listo, quedaste agendada el sábado a las 10:00.']
     ],
     solves: [
       { t: 'Responde consultas sobre tratamientos', d: 'precios, duración, número de sesiones y cuidados previos, con la información que tú le entregas.' },
       { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Envía recordatorios automáticos', d: 'el día antes de la hora, para que tus clientas no se olviden.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Ordena a quién responder primero', d: 'sabes qué tratamiento le interesa a cada persona y cómo contactarla.' },
       { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
     ],
@@ -305,22 +305,22 @@ const VERTICALS = {
     rubro: 'clínicas dentales',
     singular: 'tu clínica dental',
     metaTitle: 'Chatbot con IA para Clínicas Dentales en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que agenda horas, responde dudas de pacientes y envía recordatorios por WhatsApp, Instagram y tu web, también fuera de horario. Para clínicas dentales.',
+    metaDesc: 'Asistente de IA que agenda horas y responde dudas de pacientes por WhatsApp, Instagram y tu web, también fuera de horario. Para clínicas dentales.',
     h1: 'Chatbot con IA para clínicas dentales',
-    sub: 'Agenda horas, responde dudas de pacientes y envía recordatorios, también fuera del horario de atención.',
+    sub: 'Agenda horas y responde dudas de pacientes, también fuera del horario de atención.',
     intro: [
       'Un paciente con dolor de muela, alguien que quiere cotizar una ortodoncia o una mamá que busca hora para su hijo: muchas de esas consultas llegan de noche o el fin de semana, cuando la recepción está cerrada. Si nadie responde, el paciente sigue buscando.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con la información real de tu clínica (tratamientos, valores, convenios y horarios), agenda la hora en tu calendario y envía un recordatorio antes de la cita.'
+      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con la información real de tu clínica (tratamientos, valores, convenios y horarios), y agenda la hora directo en tu calendario.'
     ],
     example: [
       ['cli', 'Hola, ¿tienen hora para limpieza esta semana? ¿Cuánto cuesta?'],
       ['bot', 'Hola, soy la asistente de IA de la clínica. La limpieza dental cuesta $30.000. Hay hora el jueves a las 11:00 o el viernes a las 16:30, ¿cuál prefieres?'],
       ['cli', 'El viernes a las 16:30'],
-      ['bot', 'Listo, tu hora quedó agendada para el viernes a las 16:30. Te llegará un recordatorio el día antes.']
+      ['bot', 'Listo, tu hora quedó agendada para el viernes a las 16:30.']
     ],
     solves: [
       { t: 'Agenda horas en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Envía recordatorios automáticos', d: 'un día antes de la cita, sin que nadie tenga que llamar a confirmar.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Responde preguntas frecuentes', d: 'tratamientos, valores, convenios y horarios, con la información real de tu clínica.' },
       { t: 'Orienta en caso de urgencia', d: 'entrega las indicaciones que tú definas, como el teléfono o el horario de urgencias.' },
       { t: 'Te deja el caso ordenado', d: 'nombre, contacto, motivo de consulta y si es primera vez o control.' }
@@ -347,13 +347,13 @@ const VERTICALS = {
       ['cli', 'Hola, ¿cuándo tienen hora para vacunar a mi gata? Tiene 3 meses'],
       ['bot', 'Hola, soy la asistente de IA de la veterinaria. Para la vacuna de una gatita de 3 meses hay hora mañana a las 10:00 o el sábado a las 11:30, ¿cuál te acomoda? ¿Cómo se llama?'],
       ['cli', 'Mañana a las 10, se llama Luna'],
-      ['bot', 'Listo, Luna quedó agendada para mañana a las 10:00. Te llegará un recordatorio el día antes.']
+      ['bot', 'Listo, Luna quedó agendada para mañana a las 10:00.']
     ],
     solves: [
       { t: 'Agenda controles, vacunas y peluquería', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'valores, servicios, horarios y medios de pago, con la información real de tu veterinaria.' },
       { t: 'Orienta en caso de urgencia', d: 'entrega las indicaciones que tú definas, como la dirección o el teléfono de urgencias.' },
-      { t: 'Envía recordatorios automáticos', d: 'el día antes de la hora agendada.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja el caso ordenado', d: 'especie, motivo de consulta y datos de contacto del tutor.' }
     ],
     faqs: [
@@ -378,12 +378,12 @@ const VERTICALS = {
       ['cli', 'Hola, ¿tienen hora con traumatólogo esta semana? Sería particular'],
       ['bot', 'Hola, soy la asistente de IA del centro. La consulta particular con traumatología cuesta $40.000. Hay hora el jueves a las 11:00 con el Dr. Rojas o el viernes a las 16:30 con la Dra. Muñoz, ¿cuál prefieres?'],
       ['cli', 'El jueves con el Dr. Rojas'],
-      ['bot', 'Listo, tu hora quedó agendada para el jueves a las 11:00 con el Dr. Rojas. Te llegará un recordatorio el día antes.']
+      ['bot', 'Listo, tu hora quedó agendada para el jueves a las 11:00 con el Dr. Rojas.']
     ],
     solves: [
       { t: 'Agenda por especialidad o profesional', d: 'según cómo organizas hoy la agenda de tu centro, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'especialidades, valores, convenios, bonos e indicaciones de preparación para exámenes que tú definas.' },
-      { t: 'Envía recordatorios automáticos', d: 'el día antes de la hora, para reducir las horas perdidas.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Orienta en caso de urgencia', d: 'indica acudir a un servicio de urgencia o llamar al 131 (SAMU), según lo que definas.' },
       { t: 'Alivia a tu recepción', d: 'resuelve lo repetitivo y deja anotado lo que necesita a una persona.' }
     ],
@@ -409,13 +409,13 @@ const VERTICALS = {
       ['cli', 'Hola, ¿tienes hora mañana para corte y barba?'],
       ['bot', 'Hola, soy la asistente de IA de la barbería. El corte con barba cuesta $15.000. Mañana hay hora a las 12:00 o a las 18:30, ¿cuál te acomoda?'],
       ['cli', 'A las 18:30'],
-      ['bot', 'Listo, quedaste agendado para mañana a las 18:30. Te llegará un recordatorio el día antes.']
+      ['bot', 'Listo, quedaste agendado para mañana a las 18:30.']
     ],
     solves: [
       { t: 'Agenda horas por WhatsApp e Instagram', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde precios y servicios', d: 'cortes, color, barba, tratamientos y duración, con tu información.' },
       { t: 'Agenda con el profesional que elijan', d: 'si le entregas la disponibilidad de cada uno.' },
-      { t: 'Envía recordatorios automáticos', d: 'el día antes, para que no se te pierdan horas.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja todo ordenado', d: 'ves en el panel quién escribió, qué pidió y qué hora tomó.' }
     ],
     faqs: [
@@ -440,12 +440,12 @@ const VERTICALS = {
       ['cli', 'Hola, me operaron la rodilla y necesito kinesiología, ¿atienden con bono Fonasa?'],
       ['bot', 'Hola, soy la asistente de IA de la consulta. Sí, atendemos con bono Fonasa; para comenzar necesitas la orden médica. Hay hora el lunes a las 9:00 o el miércoles a las 18:00, ¿cuál te acomoda?'],
       ['cli', 'El miércoles a las 18:00'],
-      ['bot', 'Listo, tu primera sesión quedó agendada para el miércoles a las 18:00. Recuerda traer la orden médica. Te llegará un recordatorio el día antes.']
+      ['bot', 'Listo, tu primera sesión quedó agendada para el miércoles a las 18:00. Recuerda traer la orden médica.']
     ],
     solves: [
       { t: 'Agenda sesiones en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'valores, bonos, reembolsos, documentos necesarios y atención a domicilio.' },
-      { t: 'Envía recordatorios automáticos', d: 'el día antes de cada sesión, para reducir las inasistencias.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja el caso ordenado', d: 'motivo de consulta, si tiene orden médica y datos de contacto.' },
       { t: 'Te avisa cuando hace falta tu criterio', d: 'deja anotadas las consultas que requieren tu evaluación.' }
     ],
@@ -476,7 +476,7 @@ const VERTICALS = {
     solves: [
       { t: 'Responde lo administrativo', d: 'valores, modalidad online o presencial, duración, reembolsos y boletas.' },
       { t: 'Agenda la primera sesión y las siguientes', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Envía recordatorios automáticos', d: 'el día antes de cada sesión.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Cuida la privacidad', d: 'pide solo lo necesario para agendar y no pregunta por el motivo de consulta.' },
       { t: 'Deriva lo que necesita tu criterio', d: 'deja anotadas las consultas que debes responder tú.' }
     ],
@@ -502,13 +502,13 @@ const VERTICALS = {
       ['cli', 'Hola, ¿tienen masaje descontracturante para el sábado? ¿Y venden gift cards?'],
       ['bot', 'Hola, soy la asistente de IA del spa. El masaje descontracturante dura 60 minutos y cuesta $32.000; el sábado hay hora a las 11:00 o a las 16:00. Las gift cards se pagan por transferencia y te las enviamos por correo. ¿Te agendo una de esas horas?'],
       ['cli', 'Sí, a las 16:00'],
-      ['bot', 'Listo, quedaste agendada el sábado a las 16:00. Te llegará un recordatorio el día antes.']
+      ['bot', 'Listo, quedaste agendada el sábado a las 16:00.']
     ],
     solves: [
       { t: 'Responde sobre masajes y tratamientos', d: 'duración, precios, beneficios y recomendaciones previas que tú definas.' },
       { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Informa sobre gift cards y packs', d: 'cómo comprarlas y qué incluyen, con tu información.' },
-      { t: 'Envía recordatorios automáticos', d: 'el día antes de la hora agendada.' },
+      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
     ],
     faqs: [
@@ -651,8 +651,8 @@ ${SHARED_HEADER_NAV}
     <div class="content-body">
       <ol class="steps">
         <li><p>Nos cuentas cómo funciona ${v.singular}: servicios, precios, horarios, preguntas frecuentes y el tono con que hablas a tus clientes.</p></li>
-        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, WhatsApp, Instagram y Facebook, según el plan.</p></li>
-        <li><p>El asistente responde y agenda. Tú ves cada conversación en el panel y recibes un aviso cuando alguien necesita a una persona.</p></li>
+        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, WhatsApp, Instagram y Messenger, según el plan.</p></li>
+        <li><p>El asistente responde y agenda. Tú ves cada conversación en tu panel, y te avisamos cuando alguien pide hablar con una persona.</p></li>
       </ol>
     </div>
   </section>

@@ -11,7 +11,7 @@ import { listConnections } from '../lib/metaConnections.js';
 import { listWhatsappConnections } from '../lib/whatsappConnections.js';
 import { googleAccountEmail } from '../lib/google-calendar.js';
 import { getCliente, listClientes, saveCliente, parseHorario, formatHorario, parseExcepciones, formatExcepciones, DAYS } from '../lib/clients.js';
-import { inviteToken, panelToken, dashboardToken } from '../lib/clientInvite.js';
+import { inviteToken, panelToken, dashboardToken, widgetToken } from '../lib/clientInvite.js';
 import { listIncidents, INCIDENT_LABELS } from '../lib/alerts.js';
 import { draftFromOnboarding } from '../lib/onboardingDraft.js';
 import { gatherSources } from '../lib/siteScan.js';
@@ -104,8 +104,18 @@ export function panelUrlField(value) {
     return u.toString();
 }
 
-function clientesSectionHtml(clientes, connections, links, origin, panelLinks = {}, dashTokens = {}) {
-    const items = clientes.map(c => `<details class="cli-item"><summary>${escHtml(c.nombre)}${c.calendar_id && c.horario ? ' <span class="conn-sub">· agenda automática</span>' : ''}${c.onboarding ? ' <span class="conn-sub">· onboarding recibido</span>' : ''}</summary>${clienteFormHtml(c, connections, origin + '/onboarding/' + links[c.id], panelLinks[c.id] ? origin + '/panel/' + panelLinks[c.id] : '', dashTokens[c.id] ? origin + '/dashboard/' + dashTokens[c.id] + '.js' : '')}</details>`).join('');
+/** Línea que el cliente pega en su sitio para tener el chat con su bot (api/widget.js). */
+export function widgetSnippetHtml(cliente, origin, token) {
+    if (!token) return '';
+    if (!(typeof cliente.bot_prompt === 'string' && cliente.bot_prompt.trim())) {
+        return '<p class="empty" style="margin:10px 0 0;">Chat para su sitio web: se activa cuando el cliente tenga la información del bot.</p>';
+    }
+    const tag = `<script src="${origin}/widget/${token}.js" defer></script>`;
+    return `<p class="empty" style="margin:10px 0 4px;">Chat para su sitio web: pega esta línea antes de <code>&lt;/body&gt;</code> en todas las páginas.</p><textarea class="widget-snippet" readonly rows="2" style="width:100%;font:12px monospace;" onclick="this.select()">${escHtml(tag)}</textarea>`;
+}
+
+function clientesSectionHtml(clientes, connections, links, origin, panelLinks = {}, dashTokens = {}, widgetLinks = {}) {
+    const items = clientes.map(c => `<details class="cli-item"><summary>${escHtml(c.nombre)}${c.calendar_id && c.horario ? ' <span class="conn-sub">· agenda automática</span>' : ''}${c.onboarding ? ' <span class="conn-sub">· onboarding recibido</span>' : ''}</summary>${clienteFormHtml(c, connections, origin + '/onboarding/' + links[c.id], panelLinks[c.id] ? origin + '/panel/' + panelLinks[c.id] : '', dashTokens[c.id] ? origin + '/dashboard/' + dashTokens[c.id] + '.js' : '')}${widgetSnippetHtml(c, origin, widgetLinks[c.id])}</details>`).join('');
     return `<div class="section">
         <div class="section-head"><h2>Clientes</h2><a class="link-btn" href="/admin/estadisticas.csv">Descargar estadísticas por día (CSV)</a></div>
         <p class="empty" style="margin:0 0 12px;">Crea el cliente y mándale su link de onboarding: ahí responde sobre su negocio, comparte su calendario y conecta su Instagram o Facebook. Con sus respuestas completas la información del bot. Para la agenda automática, el cliente comparte su Google Calendar con <b id="google-account">…</b> con el permiso <b>Hacer cambios en los eventos</b>.</p>
@@ -793,6 +803,8 @@ function channelOf(s){
   if(id.indexOf('whatsapp_')===0)return 'WhatsApp';
   if(id.indexOf('instagram_')===0)return 'Instagram';
   if(id.indexOf('messenger_')===0)return 'Messenger';
+  // Chat incrustado en el sitio de un cliente (api/widget.js): no tiene chat en vivo.
+  if(id.indexOf('web_')===0)return 'Web de cliente';
   return 'Sitio web';
 }
 const isWebSession=(s)=>channelOf(s)==='Sitio web';
@@ -1265,6 +1277,7 @@ async function onRequestGetAdmin(context) {
     const inviteLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await inviteToken(env, c.id)])));
     const panelLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await panelToken(env, c.id)])));
     const dashTokens = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await dashboardToken(env, c.id)])));
+    const widgetLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await widgetToken(env, c.id)])));
 
     const brand = `<div class="brand"><span class="brand-mark">a<i></i></span>Atiéndeme la Pyme</div>`;
 
@@ -1410,7 +1423,7 @@ async function onRequestGetAdmin(context) {
 
       ${estadoSectionHtml(incidents)}
 
-      ${clientesSectionHtml(clientes, connections, inviteLinks, new URL(request.url).origin, panelLinks, dashTokens)}
+      ${clientesSectionHtml(clientes, connections, inviteLinks, new URL(request.url).origin, panelLinks, dashTokens, widgetLinks)}
 
       <div class="section">
         <div class="section-head"><h2>Accesos</h2></div>

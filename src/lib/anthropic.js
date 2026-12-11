@@ -12,6 +12,11 @@ const DEFAULT_MODEL = 'claude-haiku-5-5';
 const DEFAULT_EFFORT = 'low';
 const DEFAULT_TIMEOUT = 30000;
 
+function systemBlocks(systemPrompt) {
+  if (typeof systemPrompt !== 'string') return systemPrompt;
+  return [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }];
+}
+
 async function requestClaude(messages, systemPrompt, context, options = {}, tools = null) {
   const {
     model = DEFAULT_MODEL,
@@ -27,10 +32,17 @@ async function requestClaude(messages, systemPrompt, context, options = {}, tool
     throw new ApiError(`Missing ${apiKeyVar} environment variable`, 500);
   }
 
+  // Prompt caching: el prompt de sistema (~2.300 tokens, igual para todas las
+  // conversaciones de un mismo bot durante el día) se guarda en caché con su
+  // propio punto de corte, y el `cache_control` de arriba deja en caché la
+  // conversación hasta el último mensaje para el siguiente turno. Lo leído de
+  // caché cuesta ~10% del precio de entrada y responde más rápido. Haiku 5.5
+  // cachea desde 512 tokens; bajo eso no falla, solo no se guarda.
   const payload = {
     model,
     max_tokens: maxTokens,
-    system: systemPrompt,
+    cache_control: { type: 'ephemeral' },
+    system: systemBlocks(systemPrompt),
     messages,
     output_config: { effort },
     ...(tools ? { tools } : {})
@@ -64,7 +76,8 @@ async function requestClaude(messages, systemPrompt, context, options = {}, tool
     // Tokens reales de cada llamada (Cloudflare → Logs, buscar CLAUDE_USAGE): con
     // esto se mide el costo en vez de estimarlo.
     if (data.usage) {
-      console.log(`CLAUDE_USAGE model=${model} in=${data.usage.input_tokens ?? 0} out=${data.usage.output_tokens ?? 0} tools=${tools ? 1 : 0}`);
+      const u = data.usage;
+      console.log(`CLAUDE_USAGE model=${model} in=${u.input_tokens ?? 0} out=${u.output_tokens ?? 0} cache_read=${u.cache_read_input_tokens ?? 0} cache_write=${u.cache_creation_input_tokens ?? 0} tools=${tools ? 1 : 0}`);
     }
     return data;
   } catch (err) {

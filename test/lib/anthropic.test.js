@@ -25,6 +25,13 @@ describe('callClaude', () => {
     expect(bodies[0]).not.toHaveProperty('top_p');
   });
 
+  it('guarda en caché el prompt de sistema y la conversación (prompt caching)', async () => {
+    const bodies = stub({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' });
+    await callClaude(msgs, 'sistema', ctx);
+    expect(bodies[0].system).toEqual([{ type: 'text', text: 'sistema', cache_control: { type: 'ephemeral' } }]);
+    expect(bodies[0].cache_control).toEqual({ type: 'ephemeral' });
+  });
+
   it('la respuesta puede traer bloques de pensamiento antes del texto: se toma el bloque de texto', async () => {
     stub({ content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: 'Hola 👋' }], stop_reason: 'end_turn' });
     expect(await callClaude(msgs, 'sistema', ctx)).toBe('Hola 👋');

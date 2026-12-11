@@ -204,9 +204,8 @@ const PLANS = [
 
 // Preguntas frecuentes que aplican a todos los rubros (van después de las propias).
 const SHARED_FAQS = [
-  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas. Sin contratos largos: cancelas cuando quieras.` },
-  { q: '¿Cuánto demora tenerlo funcionando?', a: 'Entre 1 y 3 semanas según el plan. Tú nos entregas la información de tu negocio y nosotros hacemos toda la configuración: no necesitas conocimientos técnicos.' },
-  { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA. Tú ves cada conversación en tu panel.' }
+  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas.` },
+  { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA, y si alguien prefiere hablar con una persona, deja el mensaje anotado para tu equipo.' }
 ];
 
 // Lo que se pide a cada rubro al configurar el asistente: es propio de cada página.
@@ -279,7 +278,7 @@ const VERTICALS = {
     sub: 'Responde consultas y agenda tratamientos de noche y el fin de semana, en WhatsApp, Instagram y tu sitio web.',
     intro: [
       'Muchas clientas escriben cuando ven una publicación: un domingo en la noche, después del trabajo o en un feriado. Preguntan cuánto cuesta una limpieza facial, cuántas sesiones necesita un tratamiento o si hay hora el sábado. Si la respuesta llega al día siguiente, muchas ya reservaron en otro centro.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde esas consultas en el momento con la información real de tu centro (tratamientos, precios, duración y horarios) y deja la hora agendada en tu calendario. Tú revisas todo desde un panel.'
+      'Tu asistente de IA responde esas consultas en el momento con la información real de tu centro (tratamientos, precios, duración y horarios) y deja la hora agendada en tu calendario. Tú revisas todo desde un panel.'
     ],
     example: [
       ['cli', 'Hola! Vi en Instagram la limpieza facial profunda, ¿cuánto sale y tienen hora este sábado?'],
@@ -290,7 +289,6 @@ const VERTICALS = {
     solves: [
       { t: 'Responde consultas sobre tratamientos', d: 'precios, duración, número de sesiones y cuidados previos, con la información que tú le entregas.' },
       { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Ordena a quién responder primero', d: 'sabes qué tratamiento le interesa a cada persona y cómo contactarla.' },
       { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
     ],
@@ -310,7 +308,7 @@ const VERTICALS = {
     sub: 'Agenda horas y responde dudas de pacientes, también fuera del horario de atención.',
     intro: [
       'Un paciente con dolor de muela, alguien que quiere cotizar una ortodoncia o una mamá que busca hora para su hijo: muchas de esas consultas llegan de noche o el fin de semana, cuando la recepción está cerrada. Si nadie responde, el paciente sigue buscando.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con la información real de tu clínica (tratamientos, valores, convenios y horarios), y agenda la hora directo en tu calendario.'
+      'Tu asistente de IA responde en el momento con la información real de tu clínica (tratamientos, valores, convenios y horarios), y agenda la hora directo en tu calendario.'
     ],
     example: [
       ['cli', 'Hola, ¿tienen hora para limpieza esta semana? ¿Cuánto cuesta?'],
@@ -320,7 +318,6 @@ const VERTICALS = {
     ],
     solves: [
       { t: 'Agenda horas en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Responde preguntas frecuentes', d: 'tratamientos, valores, convenios y horarios, con la información real de tu clínica.' },
       { t: 'Orienta en caso de urgencia', d: 'entrega las indicaciones que tú definas, como el teléfono o el horario de urgencias.' },
       { t: 'Te deja el caso ordenado', d: 'nombre, contacto, motivo de consulta y si es primera vez o control.' }
@@ -341,7 +338,7 @@ const VERTICALS = {
     sub: 'Agenda controles, vacunas y peluquería, y responde las consultas de los tutores a cualquier hora.',
     intro: [
       'Los tutores de mascotas escriben a cualquier hora: para agendar una vacuna, preguntar por un control o porque su perro amaneció decaído. Si nadie contesta a tiempo, agendan en otra veterinaria o van directo a una urgencia.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con la información real de tu veterinaria (servicios, valores, horarios y urgencias) y agenda la hora en tu calendario.'
+      'Tu asistente de IA responde en el momento con la información real de tu veterinaria (servicios, valores, horarios y urgencias) y agenda la hora en tu calendario.'
     ],
     example: [
       ['cli', 'Hola, ¿cuándo tienen hora para vacunar a mi gata? Tiene 3 meses'],
@@ -353,7 +350,6 @@ const VERTICALS = {
       { t: 'Agenda controles, vacunas y peluquería', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'valores, servicios, horarios y medios de pago, con la información real de tu veterinaria.' },
       { t: 'Orienta en caso de urgencia', d: 'entrega las indicaciones que tú definas, como la dirección o el teléfono de urgencias.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja el caso ordenado', d: 'especie, motivo de consulta y datos de contacto del tutor.' }
     ],
     faqs: [
@@ -372,7 +368,7 @@ const VERTICALS = {
     sub: 'Responde las consultas de tus pacientes y agenda horas con tus profesionales, también fuera de horario.',
     intro: [
       'En un centro médico la recepción vive con el teléfono sonando, pacientes en sala y mensajes acumulados. Las consultas que llegan de noche o el fin de semana (qué especialistas atienden, si hay hora esta semana, cuánto cuesta una consulta) quedan para el día siguiente, y algunos pacientes no esperan.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con la información real de tu centro (especialidades, valores, convenios, preparación de exámenes y horarios) y agenda la hora con el profesional que corresponde.'
+      'Tu asistente de IA responde en el momento con la información real de tu centro (especialidades, valores, convenios, preparación de exámenes y horarios) y agenda la hora con el profesional que corresponde.'
     ],
     example: [
       ['cli', 'Hola, ¿tienen hora con traumatólogo esta semana? Sería particular'],
@@ -383,7 +379,6 @@ const VERTICALS = {
     solves: [
       { t: 'Agenda por especialidad o profesional', d: 'según cómo organizas hoy la agenda de tu centro, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'especialidades, valores, convenios, bonos e indicaciones de preparación para exámenes que tú definas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Orienta en caso de urgencia', d: 'indica acudir a un servicio de urgencia o llamar al 131 (SAMU), según lo que definas.' },
       { t: 'Alivia a tu recepción', d: 'resuelve lo repetitivo y deja anotado lo que necesita a una persona.' }
     ],
@@ -403,7 +398,7 @@ const VERTICALS = {
     sub: 'Tus clientes reservan hora por WhatsApp o Instagram aunque estés atendiendo o sea de noche.',
     intro: [
       'Mientras haces un corte no puedes tomar el celular, y en la noche es cuando más llegan mensajes: “¿tienes hora mañana?”, “¿cuánto sale el corte con barba?”. Si no respondes rápido, ese cliente reserva en otro lado.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con tus servicios, precios y horarios, y deja la hora agendada en tu calendario. Tú sigues atendiendo tranquilo.'
+      'Tu asistente de IA responde en el momento con tus servicios, precios y horarios, y deja la hora agendada en tu calendario. Tú sigues atendiendo tranquilo.'
     ],
     example: [
       ['cli', 'Hola, ¿tienes hora mañana para corte y barba?'],
@@ -415,7 +410,6 @@ const VERTICALS = {
       { t: 'Agenda horas por WhatsApp e Instagram', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde precios y servicios', d: 'cortes, color, barba, tratamientos y duración, con tu información.' },
       { t: 'Agenda con el profesional que elijan', d: 'si le entregas la disponibilidad de cada uno.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja todo ordenado', d: 'ves en el panel quién escribió, qué pidió y qué hora tomó.' }
     ],
     faqs: [
@@ -434,7 +428,7 @@ const VERTICALS = {
     sub: 'Agenda sesiones y responde consultas mientras atiendes a tus pacientes.',
     intro: [
       'Durante una sesión no puedes tomar el celular, y entre paciente y paciente apenas alcanzas a responder. Las preguntas por valores, bonos, reembolsos o atención a domicilio se acumulan, y algunos pacientes no esperan la respuesta.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con la información real de tu consulta y agenda las sesiones en tu calendario, para que tú te concentres en atender.'
+      'Tu asistente de IA responde en el momento con la información real de tu consulta y agenda las sesiones en tu calendario, para que tú te concentres en atender.'
     ],
     example: [
       ['cli', 'Hola, me operaron la rodilla y necesito kinesiología, ¿atienden con bono Fonasa?'],
@@ -445,7 +439,6 @@ const VERTICALS = {
     solves: [
       { t: 'Agenda sesiones en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'valores, bonos, reembolsos, documentos necesarios y atención a domicilio.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja el caso ordenado', d: 'motivo de consulta, si tiene orden médica y datos de contacto.' },
       { t: 'Te avisa cuando hace falta tu criterio', d: 'deja anotadas las consultas que requieren tu evaluación.' }
     ],
@@ -465,7 +458,7 @@ const VERTICALS = {
     sub: 'Responde consultas sobre tus sesiones y agenda horas sin interrumpir tu trabajo con los pacientes.',
     intro: [
       'Quien busca terapia muchas veces escribe de noche, después de pensarlo bastante. Pregunta por valores, modalidad online o presencial, reembolsos o disponibilidad. Responder rápido y con calidez ayuda a que esa persona dé el paso, pero en sesión no puedes contestar.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con la información de tu consulta y agenda la sesión en tu calendario. No reemplaza tu atención: se encarga de lo administrativo.'
+      'Tu asistente de IA responde en el momento con la información de tu consulta y agenda la sesión en tu calendario. No reemplaza tu atención: se encarga de lo administrativo.'
     ],
     example: [
       ['cli', 'Hola, quería saber si atiendes online y cuánto cuesta la sesión'],
@@ -476,7 +469,6 @@ const VERTICALS = {
     solves: [
       { t: 'Responde lo administrativo', d: 'valores, modalidad online o presencial, duración, reembolsos y boletas.' },
       { t: 'Agenda la primera sesión y las siguientes', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Cuida la privacidad', d: 'pide solo lo necesario para agendar y no pregunta por el motivo de consulta.' },
       { t: 'Deriva lo que necesita tu criterio', d: 'deja anotadas las consultas que debes responder tú.' }
     ],
@@ -496,7 +488,7 @@ const VERTICALS = {
     sub: 'Responde consultas, informa sobre gift cards y agenda masajes y tratamientos a cualquier hora.',
     intro: [
       'Las consultas por masajes llegan cuando la gente tiene tiempo para pensar en descansar: de noche y los fines de semana. También preguntan por gift cards para regalar, muchas veces a última hora.',
-      'Dominga, la asistente de IA de Atiéndeme la Pyme, responde en el momento con tus servicios, precios y horarios, explica cómo comprar una gift card y deja la hora agendada en tu calendario.'
+      'Tu asistente de IA responde en el momento con tus servicios, precios y horarios, explica cómo comprar una gift card y deja la hora agendada en tu calendario.'
     ],
     example: [
       ['cli', 'Hola, ¿tienen masaje descontracturante para el sábado? ¿Y venden gift cards?'],
@@ -508,7 +500,6 @@ const VERTICALS = {
       { t: 'Responde sobre masajes y tratamientos', d: 'duración, precios, beneficios y recomendaciones previas que tú definas.' },
       { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Informa sobre gift cards y packs', d: 'cómo comprarlas y qué incluyen, con tu información.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
     ],
     faqs: [
@@ -608,7 +599,7 @@ ${SHARED_HEADER_NAV}
     <span class="sec-num">02</span>
     <div class="sec-head">
       <span class="label"><b>./</b>el problema</span>
-      <h2>Las consultas que llegan fuera de horario</h2>
+      <h2>Las consultas que se quedan sin respuesta</h2>
     </div>
     <div class="content-body">${intro}</div>
   </section>
@@ -664,7 +655,7 @@ ${SHARED_HEADER_NAV}
     </div>
     <div class="content-body">
       <div class="plans">${plans}</div>
-      <p>Pago único al contratar y después solo la mensualidad mientras uses el servicio. Sin contratos largos: cancelas cuando quieras. <a href="/#precios">Ver el detalle de cada plan</a>.</p>
+      <p>Pagas una vez al contratar (en 1 o 2 cuotas) y después solo la mensualidad mientras uses el servicio. Sin contratos largos: cancelas cuando quieras. <a href="/#precios">Ver el detalle de cada plan</a>.</p>
     </div>
   </section>
   <section class="reveal faq">

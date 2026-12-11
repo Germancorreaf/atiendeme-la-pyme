@@ -115,9 +115,10 @@ describe('SEO y conversión de la landing', () => {
     expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
   });
 
-  it('las tarjetas de contacto son enlaces', async () => {
+  it('las tarjetas de contacto son enlaces (WhatsApp y correo; la demo es el botón principal)', async () => {
     const html = await home();
-    expect(html).toContain('<a href="#contacto" id="cta-card-demo" class="cta-card">');
+    const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
+    expect(html).toContain(`<a href="${wa}" class="cta-card" data-cta="contacto_probar_whatsapp"`);
     expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl" class="cta-card">');
     expect(html).not.toContain('<div class="cta-card">');
   });

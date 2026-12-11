@@ -70,6 +70,10 @@ new_sqlite_classes = ["ChatRoom"]
 tag = "v4-message-buffer"
 new_sqlite_classes = ["MessageBuffer"]
 
+[[migrations]]
+tag = "v5-booking-lock"
+new_sqlite_classes = ["BookingLock"]
+
 [[durable_objects.bindings]]
 name = "CHAT_ROOM"
 class_name = "ChatRoom"
@@ -78,6 +82,11 @@ class_name = "ChatRoom"
 [[durable_objects.bindings]]
 name = "MESSAGE_BUFFER"
 class_name = "MessageBuffer"
+
+# Aparta una hora de la agenda de un cliente mientras se crea el evento (lib/booking.js).
+[[durable_objects.bindings]]
+name = "BOOKING_LOCK"
+class_name = "BookingLock"
 
 [triggers]
 crons = ["0 13 * * *", "*/5 * * * *"]

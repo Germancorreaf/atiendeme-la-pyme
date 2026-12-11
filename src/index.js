@@ -11,7 +11,7 @@ import { sendClientReminders } from './lib/clientReminders.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
 import { onRequestGetPanel, onRequestGetPanelLeads } from './api/panel.js';
 import { onRequestGetDashboardScript, onRequestOptionsDashboard, onRequestPostDashboardLink, onRequestPostDashboardSession, onRequestPostDashboardLogout, onRequestGetDashboardData, onRequestPostDashboardReply, onRequestPostDashboardResume } from './api/dashboard.js';
-import { onRequestGetWidgetScript, onRequestPostWidgetChat, onRequestOptionsWidget } from './api/widget.js';
+import { onRequestGetWidgetScript, onRequestPostWidgetChat, onRequestOptionsWidget, onRequestGetWidgetMessages } from './api/widget.js';
 import { sendWeeklySummaries } from './lib/weeklySummary.js';
 import { processDueDrafts } from './lib/draftSender.js';
 import { onRequestGetApprove, onRequestPostApprove } from './api/approve.js';
@@ -1566,6 +1566,10 @@ export default {
             const widgetScriptMatch = pathname.match(/^\/widget\/([^/]+)\.js$/);
             if (widgetScriptMatch && request.method === 'GET') {
                 return await onRequestGetWidgetScript({ request, env, token: decodeURIComponent(widgetScriptMatch[1]) });
+            }
+            const widgetMessagesMatch = pathname.match(/^\/api\/widget\/([^/]+)\/mensajes$/);
+            if (widgetMessagesMatch && request.method === 'GET') {
+                return await onRequestGetWidgetMessages({ request, env, token: decodeURIComponent(widgetMessagesMatch[1]) });
             }
             const widgetChatMatch = pathname.match(/^\/api\/widget\/([^/]+)\/chat$/);
             if (widgetChatMatch && request.method === 'OPTIONS') {

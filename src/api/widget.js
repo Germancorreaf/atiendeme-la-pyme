@@ -12,7 +12,8 @@
 // de Supabase. Así un visitante no puede inventarle respuestas al bot.
 
 import { verifyWidget } from '../lib/clientInvite.js';
-import { replyToMessage } from '../lib/chatSessions.js';
+import { replyToMessage, appendChatMessages, loadSession } from '../lib/chatSessions.js';
+import { isOwnerActive } from '../lib/ownerActive.js';
 import { limitRequest } from '../lib/rateLimit.js';
 import { validateSessionId, ValidationError } from '../lib/validator.js';
 import { extractLeadContact } from './chat.js';
@@ -21,7 +22,7 @@ const MAX_MESSAGE_CHARS = 2000;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400'
 };
@@ -37,6 +38,9 @@ function json(data, status = 200, extra = {}) {
 export function widgetSessionPrefix(clienteId) {
   return `web_${String(clienteId).replace(/-/g, '')}_`;
 }
+
+/** Clave de "dueño activo" del chat web (igual que ownerScopeFor en lib/ownerReply.js). */
+const ownerScope = (clienteId) => `web_${String(clienteId).replace(/-/g, '')}`;
 
 /** El cliente tiene un bot propio (sin bot_prompt el chat no se activa). */
 function hasBot(cliente) {
@@ -81,10 +85,22 @@ export async function onRequestPostWidgetChat({ request, env, ctx, token }) {
   }
 
   const lead = extractLeadContact([{ role: 'user', content: message }]);
+  const sessionId = widgetSessionPrefix(cliente.id) + visitor;
+  // El dueño tomó la conversación desde su panel: la asistente no responde y
+  // el mensaje queda guardado para que él lo vea.
+  if (await isOwnerActive(env.RATE_LIMIT_KV, ownerScope(cliente.id), visitor)) {
+    try {
+      await appendChatMessages(env, sessionId, [{ role: 'user', content: message, timestamp: new Date().toISOString() }], lead?.contact ? { lead_contact: lead.contact } : {});
+    } catch (err) {
+      console.error('[WIDGET] No se pudo guardar el mensaje:', err.message);
+      return json({ error: 'No pude enviar tu mensaje. Intenta de nuevo en un momento.' }, 500);
+    }
+    return json({ bubbles: [], options: [], humano: true });
+  }
   let parts = null;
   try {
     await replyToMessage({
-      sessionId: widgetSessionPrefix(cliente.id) + visitor,
+      sessionId,
       userMessage: message,
       connection: { cliente_id: cliente.id },
       channel: 'Chat web',
@@ -102,6 +118,41 @@ export async function onRequestPostWidgetChat({ request, env, ctx, token }) {
   return json({ bubbles: parts.bubbles, options: parts.options || [] });
 }
 
+/**
+ * GET /api/widget/<token>/mensajes?sessionId=<visitante>&desde=<ISO>
+ * Mensajes que el dueño escribió desde su panel después de `desde`. El widget
+ * lo consulta cada pocos segundos mientras está abierto.
+ */
+export async function onRequestGetWidgetMessages({ request, env, token }) {
+  const verified = await verifyWidget(env, token);
+  if (!verified || !hasBot(verified.cliente)) return json({ error: 'Este chat no está disponible.' }, 404);
+  const url = new URL(request.url);
+  let visitor;
+  try {
+    visitor = validateSessionId(url.searchParams.get('sessionId'));
+  } catch (err) {
+    if (err instanceof ValidationError) return json({ error: 'sessionId inválido' }, 400);
+    throw err;
+  }
+  const since = Date.parse(url.searchParams.get('desde') || '') || 0;
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown-ip';
+  const rl = await limitRequest(env, `widgetpoll:${verified.cliente.id}:${ip}`, {
+    native: [], kv: { maxRequests: 40, windowSeconds: 60, maxBurstRequests: 6, burstWindowSeconds: 5 }
+  });
+  if (!rl.allowed) return json({ mensajes: [] }, 429, { 'Retry-After': String(rl.retryAfter) });
+  try {
+    const session = await loadSession(widgetSessionPrefix(verified.cliente.id) + visitor, env);
+    const mensajes = (session?.messages || [])
+      .filter((m) => m?.sent_by === 'owner' && typeof m.content === 'string' && Date.parse(m.timestamp || '') > since)
+      .slice(-20)
+      .map((m) => ({ texto: m.content, hora: m.timestamp }));
+    return json({ mensajes });
+  } catch (err) {
+    console.error('[WIDGET] Error leyendo mensajes:', err.message);
+    return json({ mensajes: [] }, 502);
+  }
+}
+
 export async function onRequestGetWidgetScript({ request, env, token }) {
   const verified = await verifyWidget(env, token);
   if (!verified || !hasBot(verified.cliente)) {
@@ -113,6 +164,7 @@ export async function onRequestGetWidgetScript({ request, env, token }) {
   const origin = new URL(request.url).origin;
   const config = {
     endpoint: `${origin}/api/widget/${encodeURIComponent(token)}/chat`,
+    messagesEndpoint: `${origin}/api/widget/${encodeURIComponent(token)}/mensajes`,
     storageKey: `atp_w_${verified.cliente.id.slice(0, 8)}`,
     name: verified.cliente.nombre || 'nuestro equipo'
   };
@@ -158,6 +210,9 @@ export function widgetScript(config) {
     + '.m{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}'
     + '.bot{align-self:flex-start;background:#fff;border:1px solid #e5e5e3}'
     + '.me{align-self:flex-end;background:#111;color:#fff}'
+    + '.owner{align-self:flex-start;background:#e8f4ec;border:1px solid #cfe6d7}.owner small{display:block;font-size:11px;color:#3d6b4f;margin-bottom:2px}'
+    + '.note{align-self:center;font-size:12px;color:#6b6b6b;text-align:center}'
+    + '.dot{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#E8A33D;border:2px solid #fff;display:none}.btn.unread .dot{display:block}'
     + '.typing{opacity:.6;font-style:italic}'
     + '.opts{display:flex;flex-wrap:wrap;gap:6px}'
     + '.opt{border:1px solid #111;background:#fff;color:#111;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}'
@@ -168,7 +223,7 @@ export function widgetScript(config) {
     + '.foot{font-size:11px;text-align:center;color:#6b6b6b;padding:0 10px 8px;background:#fff}'
     + '@media (max-width:480px){.panel{right:12px;left:12px;width:auto;bottom:84px}.btn{right:14px;bottom:14px}}'
     + '</style>'
-    + '<button class="btn" type="button" aria-label="Abrir chat" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>'
+    + '<button class="btn" type="button" aria-label="Abrir chat" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="dot"></span></button>'
     + '<div class="panel" role="dialog" aria-label="Chat">'
     + '<div class="head"><div><b class="name"></b><small>Asistente de IA</small></div><button class="close" type="button" aria-label="Cerrar chat">×</button></div>'
     + '<div class="msgs" aria-live="polite"></div>'
@@ -211,6 +266,38 @@ export function widgetScript(config) {
     msgs.scrollTop = msgs.scrollHeight;
   }
 
+  // Mensajes del dueño escritos desde su panel (no son de la asistente de IA).
+  var SEEN = CFG.storageKey + '_visto', CHATTED = CFG.storageKey + '_hablo';
+  function store(k, v) { try { if (v == null) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  if (!store(SEEN)) store(SEEN, new Date().toISOString());
+  var humanNoted = false;
+  function ownerBubble(text) {
+    var d = document.createElement('div');
+    d.className = 'm owner';
+    var who = document.createElement('small'); who.textContent = 'Equipo de ' + CFG.name;
+    d.appendChild(who); d.appendChild(document.createTextNode(text));
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+  }
+  function note(text) { var d = bubble(text, 'note'); d.className = 'note'; }
+  var polling = false;
+  function poll() {
+    if (polling || document.hidden || !store(CHATTED)) return;
+    polling = true;
+    fetch(CFG.messagesEndpoint + '?sessionId=' + encodeURIComponent(sid) + '&desde=' + encodeURIComponent(store(SEEN) || ''))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.mensajes) || [];
+        if (!list.length) return;
+        if (!panel.classList.contains('open')) { btn.classList.add('unread'); return; }
+        list.forEach(function (m) { ownerBubble(m.texto); });
+        store(SEEN, list[list.length - 1].hora);
+      })
+      .catch(function () {})
+      .then(function () { polling = false; });
+  }
+  setInterval(function () { if (panel.classList.contains('open')) poll(); }, 5000);
+  setInterval(function () { if (!panel.classList.contains('open')) poll(); }, 30000);
+
   var busy = false, greeted = false;
   function ask(text) {
     text = String(text || '').trim();
@@ -218,6 +305,7 @@ export function widgetScript(config) {
     busy = true; send.disabled = true;
     root.querySelectorAll('.opts').forEach(function (n) { n.remove(); });
     bubble(text, 'me');
+    store(CHATTED, '1');
     var typing = bubble('escribiendo…', 'bot typing');
     fetch(CFG.endpoint, {
       method: 'POST',
@@ -229,6 +317,7 @@ export function widgetScript(config) {
         if (!res.ok) { bubble((res.d && res.d.error) || 'No pude responder ahora. Intenta de nuevo en un momento.', 'bot'); return; }
         (res.d.bubbles || []).forEach(function (b) { bubble(b, 'bot'); });
         options(res.d.options);
+        if (res.d.humano && !humanNoted) { humanNoted = true; note('Te est\u00e1 atendiendo una persona del equipo de ' + CFG.name + '.'); }
       })
       .catch(function () { typing.remove(); bubble('No pude conectarme. Revisa tu conexión e intenta de nuevo.', 'bot'); })
       .then(function () { busy = false; send.disabled = false; input.focus(); });
@@ -241,6 +330,8 @@ export function widgetScript(config) {
       greeted = true;
       bubble('Hola, soy la asistente de IA de ' + CFG.name + '. ¿En qué te puedo ayudar?', 'bot');
     }
+    btn.classList.remove('unread');
+    poll();
     setTimeout(function () { input.focus(); }, 50);
   }
   function close() { panel.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); }

@@ -9,7 +9,7 @@ import { handleInboundEmail } from './lib/email-inbound.js';
 import { processReminders } from './lib/reminder-cron.js';
 import { onRequestGetStatsCsv } from './api/stats.js';
 import { onRequestGetPanel, onRequestGetPanelLeads } from './api/panel.js';
-import { onRequestGetDashboardScript, onRequestOptionsDashboard, onRequestPostDashboardLink, onRequestPostDashboardSession, onRequestPostDashboardLogout, onRequestGetDashboardData } from './api/dashboard.js';
+import { onRequestGetDashboardScript, onRequestOptionsDashboard, onRequestPostDashboardLink, onRequestPostDashboardSession, onRequestPostDashboardLogout, onRequestGetDashboardData, onRequestPostDashboardReply, onRequestPostDashboardResume } from './api/dashboard.js';
 import { sendWeeklySummaries } from './lib/weeklySummary.js';
 import { processDueDrafts } from './lib/draftSender.js';
 import { onRequestGetApprove, onRequestPostApprove } from './api/approve.js';
@@ -1583,7 +1583,7 @@ export default {
             if (dashScript && request.method === 'GET') {
                 return await onRequestGetDashboardScript({ request, env, token: decodeURIComponent(dashScript[1]) });
             }
-            const dashApi = pathname.match(/^\/api\/dueno\/([^/]+)\/(enlace|sesion|salir|datos)$/);
+            const dashApi = pathname.match(/^\/api\/dueno\/([^/]+)\/(enlace|sesion|salir|datos|responder|asistente)$/);
             if (dashApi) {
                 const args = { request, env, ctx, token: decodeURIComponent(dashApi[1]) };
                 const action = dashApi[2];
@@ -1592,6 +1592,8 @@ export default {
                 if (action === 'sesion' && request.method === 'POST') return await onRequestPostDashboardSession(args);
                 if (action === 'salir' && request.method === 'POST') return await onRequestPostDashboardLogout(args);
                 if (action === 'datos' && request.method === 'GET') return await onRequestGetDashboardData(args);
+                if (action === 'responder' && request.method === 'POST') return await onRequestPostDashboardReply(args);
+                if (action === 'asistente' && request.method === 'POST') return await onRequestPostDashboardResume(args);
             }
             if (/^\/panel\/[^/]+\/leads\.csv$/.test(pathname) && request.method === 'GET') {
                 return await onRequestGetPanelLeads({ request, env });

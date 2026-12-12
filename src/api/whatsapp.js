@@ -18,6 +18,7 @@ import { getConnectionByPhoneNumberId } from '../lib/whatsappConnections.js';
 import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { alreadyProcessed } from '../lib/dedup.js';
 import { appendChatMessages, joinReply, replyToMessage } from '../lib/chatSessions.js';
+import { handleWhatsappDemo } from '../lib/demoChat.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
 import { transcribeWhatsappAudio, VOICE_PREFIX, MAX_VOICE_NOTES_PER_DAY } from '../lib/voiceNotes.js';
 import { handleStatus } from '../lib/whatsappStatus.js';
@@ -329,6 +330,29 @@ export async function respondToWhatsapp(env, { phoneNumberId, from, contactName,
   // "Escribiendo…" dura hasta 25 s: se renueva mientras Claude piensa.
   if (messageId) await sendTypingIndicator(messageId, phoneNumberId, accessToken);
 
+  // Con WHATSAPP_RICH_REPLIES=1 (wrangler.toml): un mensaje por globo y botones de
+  // respuesta rápida. Sin ella, un solo mensaje con "Opciones: …" como texto.
+  const send = (parts) => env.WHATSAPP_RICH_REPLIES === '1'
+    ? sendRich(from, parts, phoneNumberId, accessToken, env.RATE_LIMIT_KV, messageId)
+    : sendMessage(from, joinReply(parts), phoneNumberId, accessToken, env.RATE_LIMIT_KV);
+
+  // Número propio (sin conexión de cliente): "demo peluquería" abre la demo de
+  // un negocio de ejemplo (lib/demoChat.js). La conversación de la demo no va
+  // al historial de Dominga; solo se anota que empezó y que terminó.
+  if (!connection) {
+    const demo = await handleWhatsappDemo({ env, phoneNumberId, from, text, send });
+    if (demo) {
+      if (demo.kind !== 'reply' && demo.kind !== 'error' && demo.botText) {
+        await appendChatMessages(env, sessionId, [
+          { role: 'user', content: text, timestamp: new Date().toISOString() },
+          { role: 'assistant', content: demo.botText, timestamp: new Date().toISOString() }
+        ], { lead_contact: from, ...(contactName ? { sender_name: contactName } : {}) })
+          .catch((err) => console.error('Demo WhatsApp, no se anotó en la conversación:', err.message));
+      }
+      return;
+    }
+  }
+
   await replyToMessage({
     // Namespace por número de negocio: un mismo cliente final puede
     // escribirle a más de un negocio conectado, y no deben mezclarse
@@ -340,11 +364,7 @@ export async function respondToWhatsapp(env, { phoneNumberId, from, contactName,
     leadContact: from,
     notifyContact: `+${from}`,
     senderName: contactName,
-    // Con WHATSAPP_RICH_REPLIES=1 (wrangler.toml): un mensaje por globo y botones de
-    // respuesta rápida. Sin ella, un solo mensaje con "Opciones: …" como texto.
-    send: (parts) => env.WHATSAPP_RICH_REPLIES === '1'
-      ? sendRich(from, parts, phoneNumberId, accessToken, env.RATE_LIMIT_KV, messageId)
-      : sendMessage(from, joinReply(parts), phoneNumberId, accessToken, env.RATE_LIMIT_KV),
+    send,
     draftTarget: { kind: 'whatsapp', accountId: phoneNumberId, recipient: from },
     context
   });

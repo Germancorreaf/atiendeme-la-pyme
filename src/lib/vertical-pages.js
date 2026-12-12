@@ -366,8 +366,8 @@ const VERTICALS = {
   'chatbot-ia-para-centros-medicos': {
     rubro: 'centros médicos',
     singular: 'tu centro médico',
-    metaTitle: 'Chatbot con IA para Centros Médicos en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que responde consultas de pacientes y agenda horas con tus profesionales por WhatsApp, Instagram y tu web, también fuera de horario. Para centros médicos en Chile.',
+    metaTitle: 'Chatbot para Centros Médicos: Agenda Horas con IA | Atiéndeme la Pyme',
+    metaDesc: 'Chatbot con IA que agenda horas por especialidad y responde a pacientes por WhatsApp, Instagram y tu web, también fuera de horario. Para centros médicos.',
     h1: 'Chatbot con IA para centros médicos',
     sub: 'Responde las consultas de tus pacientes y agenda horas con tus profesionales, también fuera de horario.',
     intro: [
@@ -428,8 +428,8 @@ const VERTICALS = {
   'chatbot-ia-para-kinesiologos': {
     rubro: 'kinesiólogos',
     singular: 'tu consulta de kinesiología',
-    metaTitle: 'Chatbot con IA para Kinesiólogos en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que agenda sesiones y responde consultas sobre valores, bonos y atención a domicilio mientras atiendes. Para kinesiólogos y centros de kinesiología en Chile.',
+    metaTitle: 'Chatbot para Kinesiólogos: Agenda Sesiones con IA | Atiéndeme la Pyme',
+    metaDesc: 'Chatbot con IA que agenda sesiones y responde sobre valores, bonos y atención a domicilio mientras atiendes, por WhatsApp, Instagram y tu web.',
     h1: 'Chatbot con IA para kinesiólogos',
     sub: 'Agenda sesiones y responde consultas mientras atiendes a tus pacientes.',
     intro: [
@@ -589,7 +589,7 @@ function renderVerticalPage(v) {
     .join('');
   const checklist = VERTICAL_CHECKLISTS[v.slug].map((item) => `<li>${item}</li>`).join('');
   const url = `${SITE}/${v.slug}`;
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${v.metaTitle}</title><meta name="description" content="${v.metaDesc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${v.metaTitle}"><meta property="og:description" content="${v.metaDesc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%230A0A0A%22%2F%3E%3Ctext%20x%3D%2210%22%20y%3D%2248%22%20font-family%3D%22'Space%20Grotesk'%2C'Arial%20Black'%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2242%22%20fill%3D%22%23EDEDE8%22%3Ea%3C%2Ftext%3E%3Crect%20x%3D%2240%22%20y%3D%2216%22%20width%3D%2213%22%20height%3D%2234%22%20fill%3D%22%23E8A33D%22%2F%3E%3C%2Fsvg%3E"><script type="application/ld+json">${jsonLd(structuredData(v, faqs))}</script><style>${SHARED_HEAD_STYLE}</style></head><body>
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${v.metaTitle}</title><meta name="description" content="${v.metaDesc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${v.metaTitle}"><meta property="og:description" content="${v.metaDesc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(structuredData(v, faqs))}</script><style>${SHARED_HEAD_STYLE}</style></head><body>
 <div class="grid-bg"></div>
 ${SHARED_HEADER_NAV}
 <main class="wrap">

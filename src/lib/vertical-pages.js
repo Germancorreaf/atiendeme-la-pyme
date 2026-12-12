@@ -12,6 +12,7 @@
 
 import { CONSENT_SNIPPET } from './consent.js';
 import { PLANS as PRICES, clp } from './pricing.js';
+import { ATIENDEME_WHATSAPP, DEMO_BUSINESSES, DEMO_KEYS, demoWhatsappLink } from './demo-businesses.js';
 
 const SHARED_HEAD_STYLE = `@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
@@ -108,6 +109,10 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
 .chat-demo .msg.bot{align-self:flex-end;border-color:var(--accent);background:var(--bg);}
 .chat-demo .who{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px;}
 .demo-note{font-size:11px;color:var(--muted2);letter-spacing:.04em;margin:0;}
+.try-box{margin-top:32px;border:2px solid var(--line-hard);box-shadow:6px 6px 0 var(--accent);padding:24px;background:var(--bg);}
+.try-box h3{margin:0 0 8px;}
+.try-box p{margin:0;}
+.menu-list li:nth-child(6) a{transition-delay:300ms;}
 .steps{margin:0;padding:0;list-style:none;counter-reset:st;}
 .steps li{counter-increment:st;display:flex;gap:16px;}
 .steps li::before{content:'0' counter(st);color:var(--accent);font-size:12px;flex:0 0 auto;padding-top:2px;}
@@ -146,6 +151,7 @@ const SHARED_HEADER_NAV = `<header class="nav-header">
     <li><a href="/#canales" class="menu-link">Canales</a></li>
     <li><a href="/#precios" class="menu-link">Precios</a></li>
     <li><a href="/#faq" class="menu-link">FAQ</a></li>
+    <li><a href="/demo" class="menu-link">Probar demo</a></li>
     <li><a href="/#contacto" class="menu-link">Agendar demo</a></li>
   </ul>
   <div class="menu-socials">
@@ -178,7 +184,8 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a) return;
   const href = a.getAttribute('href') || '';
-  if (href === '/#contacto' && a.classList.contains('btn-primary')) gtag('event', 'cta_click', { cta_id: 'vertical_agendar_demo' });
+  if (href.indexOf('/demo') === 0) gtag('event', 'cta_click', { cta_id: 'vertical_probar_demo' });
+  else if (href === '/#contacto') gtag('event', 'cta_click', { cta_id: 'vertical_agendar_demo' });
   else if (href.indexOf('https://wa.me/') === 0) gtag('event', 'whatsapp_click', {});
   else if (href.indexOf('mailto:') === 0) gtag('event', 'email_click', {});
 });
@@ -648,6 +655,20 @@ function renderVerticalPage(v) {
   // Los rubros enlazan la página de WhatsApp donde nombran el canal.
   const whatsappLink = v.slug === 'chatbot-whatsapp-para-pymes' ? 'WhatsApp' : '<a href="/chatbot-whatsapp-para-pymes">WhatsApp</a>';
   const url = `${SITE}/${v.slug}`;
+  // Demo del rubro (negocio de ejemplo en /demo y por WhatsApp). La página de
+  // WhatsApp, que no es de un rubro, lleva a elegir uno.
+  const demoKey = DEMO_KEYS.find((key) => DEMO_BUSINESSES[key].slug === v.slug) || null;
+  const demo = demoKey ? DEMO_BUSINESSES[demoKey] : null;
+  const demoHref = demoKey ? `/demo?rubro=${demoKey}` : '/demo';
+  const demoWa = demoKey ? demoWhatsappLink(demoKey) : `https://wa.me/${ATIENDEME_WHATSAPP}?text=${encodeURIComponent('Quiero probar una demo')}`;
+  const tryIt = `<div class="try-box">
+        <h3>Pruébalo tú</h3>
+        <p>${demo ? `Escríbele a ${demo.nombre}, un negocio de ejemplo de ${demo.rubro.toLowerCase()}, como si fueras su cliente: pregunta precios, horarios o pide una hora.` : 'Elige tu rubro y escríbele a un negocio de ejemplo como si fueras su cliente: pregunta precios, horarios o pide una hora.'} Responde el mismo asistente de IA que instalamos, sin registro.</p>
+        <div class="btn-row" style="margin-top:20px">
+          <a href="${demoHref}" class="btn-primary">Probar en la web</a>
+          <a href="${demoWa}" class="btn-outline" target="_blank" rel="noopener">Probar en WhatsApp</a>
+        </div>
+      </div>`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${v.metaTitle}</title><meta name="description" content="${v.metaDesc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${v.metaTitle}"><meta property="og:description" content="${v.metaDesc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(structuredData(v, faqs))}</script><style>${SHARED_HEAD_STYLE}</style></head><body>
 <div class="grid-bg"></div>
 ${SHARED_HEADER_NAV}
@@ -659,8 +680,8 @@ ${SHARED_HEADER_NAV}
     <h1>${v.h1}</h1>
     <p class="sub">${v.sub}</p>
     <div class="btn-row">
-      <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
-      <a href="#precios" class="btn-outline">Ver planes y precios</a>
+      <a href="${demoHref}" class="btn-primary">Pruébalo ahora</a>
+      <a href="/#contacto" class="btn-outline">Agendar demo gratuita</a>
     </div>
   </section>
   <section class="reveal">
@@ -680,6 +701,7 @@ ${SHARED_HEADER_NAV}
     <div class="content-body">
       <div class="chat-demo" role="img" aria-label="Ejemplo de conversación entre un cliente y el asistente de IA">${example}</div>
       <p class="demo-note">Ejemplo ilustrativo: no es un cliente real. Los precios y horarios son de muestra.</p>
+      ${tryIt}
     </div>
   </section>
   <section class="reveal">
@@ -763,4 +785,176 @@ export function getVerticalPage(slug) {
     : Object.hasOwn(TOPIC_PAGES, slug) ? TOPIC_PAGES[slug] : null;
   if (!v) return null;
   return renderVerticalPage({ ...v, slug });
+}
+
+// ---------------------------------------------------------------------------
+// /demo: probar el asistente con un negocio de ejemplo de cada rubro
+// (lib/demo-businesses.js). El chat llama a /api/demo; no guarda nada.
+// ---------------------------------------------------------------------------
+
+const DEMO_PAGE_STYLE = `.demo-wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:0;border-top:1px solid var(--line);}
+.demo-rubros{border-right:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:8px;}
+.demo-rubros p{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.demo-rubro{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px 14px;font-size:13px;transition:border-color 150ms var(--ease),background 150ms var(--ease);}
+.demo-rubro:hover{border-color:var(--accent);}
+.demo-rubro[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700;}
+.demo-chat{display:flex;flex-direction:column;min-height:560px;background:var(--panel);}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);}
+.demo-head b{font-family:'Space Grotesk',sans-serif;font-size:16px;}
+.demo-head small{display:block;font-size:11px;color:var(--muted2);letter-spacing:.06em;}
+.demo-head a{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:8px 12px;}
+.demo-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;max-height:62vh;min-height:320px;}
+.demo-msg{max-width:84%;padding:10px 14px;font-size:13.5px;line-height:1.6;border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word;}
+.demo-msg.user{align-self:flex-end;background:var(--accent);border-color:var(--accent);color:var(--ink);}
+.demo-msg.bot{align-self:flex-start;background:var(--bg);}
+.demo-msg.note{align-self:center;max-width:100%;border:none;color:var(--muted2);font-size:12px;text-align:center;padding:4px;}
+.demo-msg.typing{color:var(--muted2);}
+.demo-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px;}
+.demo-chips button{background:var(--bg);color:var(--text);border:1px solid var(--accent);padding:8px 12px;font-size:12px;}
+.demo-chips button:hover{background:var(--accent);color:var(--ink);}
+.demo-form{display:flex;border-top:1px solid var(--line);}
+.demo-form input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:none;padding:16px 20px;font-family:inherit;font-size:14px;}
+.demo-form input:focus{outline:2px solid var(--accent);outline-offset:-2px;}
+.demo-form button{background:var(--accent);color:var(--ink);border:none;padding:0 24px;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;}
+.demo-form button:disabled{opacity:.5;cursor:wait;}
+.demo-foot{padding:10px 20px 14px;font-size:11px;color:var(--muted2);line-height:1.6;margin:0;border-top:1px solid var(--line);}
+@media (max-width:768px){.demo-wrap{grid-template-columns:1fr;}.demo-rubros{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;padding:16px;}.demo-rubros p{width:100%;}.demo-rubro{width:auto;padding:10px 12px;font-size:12px;}.demo-log{max-height:56vh;}}`;
+
+// El chat de la página. Sin dependencias; los rubros llegan como JSON.
+const DEMO_PAGE_SCRIPT = `(function(){
+var data = JSON.parse(document.getElementById('demoData').textContent);
+var keys = Object.keys(data);
+var log = document.getElementById('demoLog'), chips = document.getElementById('demoChips');
+var form = document.getElementById('demoForm'), input = document.getElementById('demoInput'), sendBtn = document.getElementById('demoSend');
+var nameEl = document.getElementById('demoName'), waEl = document.getElementById('demoWa');
+var current = null, messages = [], busy = false;
+function track(name, params){ if (typeof gtag === 'function') gtag('event', name, params || {}); }
+function add(cls, text){ var d = document.createElement('div'); d.className = 'demo-msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+function setChips(list){ chips.textContent = ''; (list || []).forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function(){ send(t); }); chips.appendChild(b); }); }
+function select(key, fromUser){
+  if (!data[key] || busy) return;
+  current = key; messages = []; log.textContent = '';
+  document.querySelectorAll('.demo-rubro').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false'); });
+  var d = data[key];
+  nameEl.textContent = d.emoji + ' ' + d.nombre;
+  waEl.href = d.wa;
+  add('note', 'Estás chateando con ' + d.nombre + ', un negocio de ejemplo de ' + d.rubro.toLowerCase() + '. Escríbele como si fueras su cliente: pregunta precios, horarios o pide una hora.');
+  setChips(d.sugerencias);
+  if (fromUser) { track('demo_rubro', { rubro: key }); try { history.replaceState(null, '', '/demo?rubro=' + key); } catch (e) {} input.focus(); }
+}
+function send(text){
+  text = String(text || '').trim();
+  if (!text || busy || !current) return;
+  busy = true; sendBtn.disabled = true; setChips([]);
+  messages.push({ role: 'user', content: text.slice(0, 600) });
+  add('user', text); input.value = '';
+  var typing = add('bot typing', 'Escribiendo…');
+  track('demo_message', { rubro: current, n: messages.length });
+  fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: current, messages: messages }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
+    .then(function(res){
+      typing.remove();
+      if (!res.ok) {
+        messages.pop();
+        add('note', res.status === 429 && res.j && res.j.error ? res.j.error : 'No pude responder ahora. Intenta de nuevo en un momento.');
+        return;
+      }
+      var bubbles = res.j.bubbles || [];
+      bubbles.forEach(function(b){ add('bot', b); });
+      messages.push({ role: 'assistant', content: bubbles.join('\\n\\n') + (res.j.options && res.j.options.length ? '\\nOPCIONES: ' + res.j.options.join(' | ') : '') });
+      setChips(res.j.options);
+    })
+    .catch(function(){ typing.remove(); messages.pop(); add('note', 'No pude responder ahora. Revisa tu conexión e intenta de nuevo.'); })
+    .then(function(){ busy = false; sendBtn.disabled = false; });
+}
+document.querySelectorAll('.demo-rubro').forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.key, true); }); });
+form.addEventListener('submit', function(e){ e.preventDefault(); send(input.value); });
+var wanted = new URLSearchParams(location.search).get('rubro');
+select(keys.indexOf(wanted) >= 0 ? wanted : keys[0], false);
+})();`;
+
+export function renderDemoPage() {
+  const url = `${SITE}/demo`;
+  const title = 'Prueba gratis un chatbot con IA para tu negocio | Atiéndeme la Pyme';
+  const desc = 'Chatea ahora con el asistente de IA de un negocio de ejemplo de tu rubro: peluquería, dental, centro médico, estética, veterinaria y más. Sin registro.';
+  const data = Object.fromEntries(DEMO_KEYS.map((key) => {
+    const d = DEMO_BUSINESSES[key];
+    return [key, { nombre: d.nombre, rubro: d.rubro, emoji: d.emoji, sugerencias: d.sugerencias, wa: demoWhatsappLink(key) }];
+  }));
+  const rubros = DEMO_KEYS.map((key) => {
+    const d = DEMO_BUSINESSES[key];
+    return `<button type="button" class="demo-rubro" data-key="${key}" aria-pressed="false"><span aria-hidden="true">${d.emoji}</span>${d.rubro}</button>`;
+  }).join('');
+  const ld = [{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description: desc,
+    url,
+    breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Probar demo', item: url }
+    ] }
+  }];
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(ld)}</script><style>${SHARED_HEAD_STYLE}
+${DEMO_PAGE_STYLE}</style></head><body>
+<div class="grid-bg"></div>
+${SHARED_HEADER_NAV}
+<main class="wrap">
+  <section class="hero reveal">
+    <span class="sec-num">01</span>
+    <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / Probar demo</nav>
+    <span class="sign-badge"><span class="dot"></span>demo gratis · sin registro</span>
+    <h1>Prueba el asistente de IA como si fueras tu cliente</h1>
+    <p class="sub">Elige tu rubro y chatea con un negocio de ejemplo: pregunta precios, horarios o pide una hora. Es el mismo asistente que instalamos en tu negocio, con tu información real en vez de la de muestra.</p>
+    <div class="btn-row">
+      <a href="#probar" class="btn-primary">Probar ahora</a>
+      <a href="https://wa.me/${ATIENDEME_WHATSAPP}?text=${encodeURIComponent('Quiero probar una demo')}" class="btn-outline" target="_blank" rel="noopener">Probar en WhatsApp</a>
+    </div>
+  </section>
+  <section id="probar">
+    <span class="sec-num">02</span>
+    <div class="sec-head" style="padding-bottom:24px">
+      <span class="label"><b>./</b>pruébalo</span>
+      <h2>Elige un rubro y escríbele</h2>
+    </div>
+    <div class="demo-wrap">
+      <div class="demo-rubros" role="group" aria-label="Rubro del negocio de ejemplo"><p>Rubro</p>${rubros}</div>
+      <div class="demo-chat">
+        <div class="demo-head"><div><b id="demoName">Negocio de ejemplo</b><small>negocio ficticio · asistente de IA</small></div><a id="demoWa" href="https://wa.me/${ATIENDEME_WHATSAPP}" target="_blank" rel="noopener">Seguir en WhatsApp</a></div>
+        <div class="demo-log" id="demoLog" aria-live="polite"></div>
+        <div class="demo-chips" id="demoChips"></div>
+        <form class="demo-form" id="demoForm" autocomplete="off"><label for="demoInput" class="sr-only" style="position:absolute;left:-9999px">Tu mensaje</label><input id="demoInput" maxlength="600" placeholder="Escribe como cliente, por ejemplo: ¿tienen hora mañana?" required><button id="demoSend" type="submit">Enviar</button></form>
+        <p class="demo-foot">Negocio de ejemplo: los precios y horarios son de muestra y no se reserva nada real. No guardamos esta conversación; no escribas datos personales.</p>
+      </div>
+    </div>
+  </section>
+  <section class="reveal">
+    <span class="sec-num">03</span>
+    <div class="sec-head">
+      <span class="label"><b>./</b>qué estás viendo</span>
+      <h2>Lo mismo que tendría tu negocio</h2>
+    </div>
+    <div class="content-body"><ul>
+      <li><b>Responde con tu información:</b> servicios, precios, horarios y políticas que tú nos entregas. Si algo no está, lo dice y le avisa a tu equipo, en vez de inventar.</li>
+      <li><b>Agenda en tu calendario:</b> en tu negocio se conecta a tu Google Calendar y solo ofrece horas libres. En esta demo las horas son de ejemplo.</li>
+      <li><b>Se presenta como IA:</b> siempre dice que es una asistente de inteligencia artificial, como piden WhatsApp e Instagram.</li>
+      <li><b>Te avisa cuando hace falta una persona:</b> si alguien pide hablar con tu equipo, te llega el aviso con la conversación.</li>
+    </ul></div>
+  </section>
+  <section class="reveal cta-final">
+    <h2>¿Te gustaría tenerlo con la información de tu negocio?</h2>
+    <p>En una demo de 20 minutos por videollamada lo vemos con tu caso, sin costo ni compromiso. También puedes revisar los planes y precios.</p>
+    <div class="btn-row">
+      <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
+      <a href="/#precios" class="btn-outline">Ver planes y precios</a>
+    </div>
+  </section>
+  ${SHARED_FOOTER}
+</main>
+<script type="application/json" id="demoData">${jsonLd(data)}</script>
+<script>${SHARED_SCRIPT}</script>
+<script>${DEMO_PAGE_SCRIPT}</script>
+${CONSENT_SNIPPET}
+</body></html>`;
 }

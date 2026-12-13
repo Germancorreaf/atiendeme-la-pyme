@@ -34,6 +34,7 @@ const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago ún
 - Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes (primer pago {{experto.primer}}). Todo lo del Recomendado más llamadas: el voicebot está incluido y se configura al contratarlo. Listo en 3 semanas.
 - Adicional: Landing Page profesional — {{landing.unico}} pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
 - Todos los precios son en pesos chilenos y + IVA (19%). Si preguntan el total con IVA: Básico {{basico.unico_iva}} + {{basico.mes_iva}}/mes; Recomendado {{recomendado.unico_iva}} + {{recomendado.mes_iva}}/mes; Experto {{experto.unico_iva}} + {{experto.mes_iva}}/mes; Landing {{landing.unico_iva}}.
+- El primer pago al contratar es el pago único más la primera mensualidad. Si preguntan cuánto pagan al inicio o el primer pago, da ese monto y no solo el pago único. Primer pago + IVA: Básico {{basico.primer}}, Recomendado {{recomendado.primer}}, Experto {{experto.primer}}. Con IVA incluido: Básico {{basico.primer_iva}}, Recomendado {{recomendado.primer_iva}}, Experto {{experto.primer_iva}}.
 - El pago único se puede pagar en 2 cuotas. Se hace al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`);
 
 // ---------------------------------------------------------------------------

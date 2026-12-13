@@ -44,13 +44,13 @@ describe('sitemap con lastmod automático', () => {
     expect(xml).not.toContain('<lastmod>');
   });
 
-  it('/sitemap.xml lista las 12 páginas con fecha', async () => {
+  it('/sitemap.xml lista las 13 páginas con fecha', async () => {
     const res = await SELF.fetch('https://example.com/sitemap.xml');
     expect(res.headers.get('Content-Type')).toContain('application/xml');
     const xml = await res.text();
-    expect(xml.match(/<url>/g)).toHaveLength(12);
+    expect(xml.match(/<url>/g)).toHaveLength(13);
     const dates = lastmods(xml);
-    expect(dates).toHaveLength(12);
+    expect(dates).toHaveLength(13);
     for (const d of dates) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(await env.RATE_LIMIT_KV.get('sitemap-lastmod:/', 'json')).toMatchObject({ date: todayInChile() });
   });

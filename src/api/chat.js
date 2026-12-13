@@ -152,7 +152,8 @@ export async function onRequestPost(context) {
     // historial. Por eso el primer mensaje que llega acá es siempre un
     // mensaje real del usuario, y siempre debe ir a Claude — nunca a un
     // saludo enlatado, o se ignoraría lo que la persona realmente escribió.
-    const systemPrompt = buildSystemPrompt({ canScheduleViaJSON: true });
+    // greetingShown evita que Dominga se presente de nuevo en esa respuesta.
+    const systemPrompt = buildSystemPrompt({ canScheduleViaJSON: true, greetingShown: true });
     const reply = await callClaude(limitedMessages, systemPrompt, context);
 
     const lastUserMessage = [...limitedMessages].reverse().find((m) => m.role === 'user');

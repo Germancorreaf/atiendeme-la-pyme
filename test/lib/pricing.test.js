@@ -50,6 +50,12 @@ describe('lib/pricing', () => {
     expect(prompt).toMatch(/\+ IVA/);
     expect(prompt).toContain(clp(withIva(PLANS.experto.monthly)));
     expect(prompt).toContain('en 2 cuotas');
+    // Dominga da el primer pago (único + primera mensualidad), también con IVA,
+    // igual que la landing, y no solo el pago único.
+    for (const p of Object.values(PLANS)) {
+      expect(prompt).toContain(clp(withIva(firstPayment(p))));
+    }
+    expect(prompt).toMatch(/primer pago al contratar es el pago único más la primera mensualidad/);
     expect(vertical).toContain('en 2 cuotas');
     expect(vertical).toContain('(+ IVA)');
   });

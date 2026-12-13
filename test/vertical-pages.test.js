@@ -37,6 +37,9 @@ describe('páginas por rubro (SEO)', () => {
     expect(text).not.toMatch(/al tiro|altiro|al toque|cachai|estimado|usted/i);
     // Nada de clientes ni resultados inventados.
     expect(text).not.toMatch(/clientes satisfechos|casos de éxito|\d+\s?% (más|menos)/i);
+    // El asistente del cliente lleva el nombre de su negocio, no el de Dominga
+    // (Dominga es la asistente de ventas de Atiéndeme la Pyme).
+    expect(text).not.toMatch(/Dominga, la asistente de IA de Atiéndeme la Pyme, responde/);
   });
 
   it.each(HEALTH)('chatbot-ia-para-%s: aclara que no da indicaciones clínicas', async (rubro) => {

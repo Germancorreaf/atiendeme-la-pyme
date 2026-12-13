@@ -206,12 +206,12 @@ const plan = (key, what) => ({ name: PRICES[key].name, once: clp(PRICES[key].onc
 const PLANS = [
   plan('basico', 'Chatbot de IA en tu sitio web, con derivación a una persona y panel de control. Listo en 1 semana.'),
   plan('recomendado', 'Todo lo del Básico, más WhatsApp, Instagram y agenda automática con Google Calendar. Listo en 2 semanas.'),
-  plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot incluido (se configura al contratarlo). Listo en 3 semanas.')
+  plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot a pedido (se arma y activa al contratarlo). Listo en 3 semanas.')
 ];
 
 // Preguntas frecuentes que aplican a todos los rubros (van después de las propias).
 const SHARED_FAQS = [
-  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas. Sin contratos largos: cancelas cuando quieras.` },
+  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas con voicebot a pedido por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas. Sin contratos largos: cancelas cuando quieras.` },
   { q: '¿Cuánto demora tenerlo funcionando?', a: 'Entre 1 y 3 semanas según el plan. Tú nos entregas la información de tu negocio y nosotros hacemos toda la configuración: no necesitas conocimientos técnicos.' },
   { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA. Tú ves cada conversación en tu panel.' }
 ];

@@ -232,4 +232,14 @@ describe('página /demo y llamados a probar', () => {
   it('llms.txt ya no promete asistentes de voz que contestan llamadas', async () => {
     expect(await page('/llms.txt')).not.toMatch(/contestan llamadas/);
   });
+
+  it('el inicio no muestra una llamada de ejemplo y el voicebot del Plan Experto queda a pedido', async () => {
+    const html = await page('/');
+    expect(html).not.toContain('data-hp="2"');
+    expect(html).not.toMatch(/>Llamada</);
+    expect(html).toContain('Voicebot para llamadas a pedido: se arma y activa al contratar');
+    expect(html).toContain('Llamadas (a pedido)');
+    expect(html).not.toContain('Messenger y llamadas</span>');
+    expect(await page('/llms.txt')).toContain('llamadas con voicebot a pedido');
+  });
 });

@@ -12,6 +12,7 @@
 
 import { CONSENT_SNIPPET } from './consent.js';
 import { PLANS as PRICES, clp } from './pricing.js';
+import { ATIENDEME_WHATSAPP, DEMO_BUSINESSES, DEMO_KEYS, demoWhatsappLink } from './demo-businesses.js';
 
 const SHARED_HEAD_STYLE = `@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
@@ -108,6 +109,10 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
 .chat-demo .msg.bot{align-self:flex-end;border-color:var(--accent);background:var(--bg);}
 .chat-demo .who{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px;}
 .demo-note{font-size:11px;color:var(--muted2);letter-spacing:.04em;margin:0;}
+.try-box{margin-top:32px;border:2px solid var(--line-hard);box-shadow:6px 6px 0 var(--accent);padding:24px;background:var(--bg);}
+.try-box h3{margin:0 0 8px;}
+.try-box p{margin:0;}
+.menu-list li:nth-child(6) a{transition-delay:300ms;}
 .steps{margin:0;padding:0;list-style:none;counter-reset:st;}
 .steps li{counter-increment:st;display:flex;gap:16px;}
 .steps li::before{content:'0' counter(st);color:var(--accent);font-size:12px;flex:0 0 auto;padding-top:2px;}
@@ -146,6 +151,7 @@ const SHARED_HEADER_NAV = `<header class="nav-header">
     <li><a href="/#canales" class="menu-link">Canales</a></li>
     <li><a href="/#precios" class="menu-link">Precios</a></li>
     <li><a href="/#faq" class="menu-link">FAQ</a></li>
+    <li><a href="/demo" class="menu-link">Probar demo</a></li>
     <li><a href="/#contacto" class="menu-link">Agendar demo</a></li>
   </ul>
   <div class="menu-socials">
@@ -178,7 +184,8 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a) return;
   const href = a.getAttribute('href') || '';
-  if (href === '/#contacto' && a.classList.contains('btn-primary')) gtag('event', 'cta_click', { cta_id: 'vertical_agendar_demo' });
+  if (href.indexOf('/demo') === 0) gtag('event', 'cta_click', { cta_id: 'vertical_probar_demo' });
+  else if (href === '/#contacto') gtag('event', 'cta_click', { cta_id: 'vertical_agendar_demo' });
   else if (href.indexOf('https://wa.me/') === 0) gtag('event', 'whatsapp_click', {});
   else if (href.indexOf('mailto:') === 0) gtag('event', 'email_click', {});
 });
@@ -199,12 +206,12 @@ const plan = (key, what) => ({ name: PRICES[key].name, once: clp(PRICES[key].onc
 const PLANS = [
   plan('basico', 'Chatbot de IA en tu sitio web, con derivación a una persona y panel de control. Listo en 1 semana.'),
   plan('recomendado', 'Todo lo del Básico, más WhatsApp, Instagram y agenda automática con Google Calendar. Listo en 2 semanas.'),
-  plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot incluido (se configura al contratarlo). Listo en 3 semanas.')
+  plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot a pedido (se arma y activa al contratarlo). Listo en 3 semanas.')
 ];
 
 // Preguntas frecuentes que aplican a todos los rubros (van después de las propias).
 const SHARED_FAQS = [
-  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas.` },
+  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas con voicebot a pedido por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas.` },
   { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA, y si alguien prefiere hablar con una persona, deja el mensaje anotado para tu equipo.' }
 ];
 
@@ -362,8 +369,8 @@ const VERTICALS = {
   'chatbot-ia-para-centros-medicos': {
     rubro: 'centros médicos',
     singular: 'tu centro médico',
-    metaTitle: 'Chatbot con IA para Centros Médicos en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que responde consultas de pacientes y agenda horas con tus profesionales por WhatsApp, Instagram y tu web, también fuera de horario. Para centros médicos en Chile.',
+    metaTitle: 'Chatbot para Centros Médicos: Agenda Horas con IA | Atiéndeme la Pyme',
+    metaDesc: 'Chatbot con IA que agenda horas por especialidad y responde a pacientes por WhatsApp, Instagram y tu web, también fuera de horario. Para centros médicos.',
     h1: 'Chatbot con IA para centros médicos',
     sub: 'Responde las consultas de tus pacientes y agenda horas con tus profesionales, también fuera de horario.',
     intro: [
@@ -422,8 +429,8 @@ const VERTICALS = {
   'chatbot-ia-para-kinesiologos': {
     rubro: 'kinesiólogos',
     singular: 'tu consulta de kinesiología',
-    metaTitle: 'Chatbot con IA para Kinesiólogos en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que agenda sesiones y responde consultas sobre valores, bonos y atención a domicilio mientras atiendes. Para kinesiólogos y centros de kinesiología en Chile.',
+    metaTitle: 'Chatbot para Kinesiólogos: Agenda Sesiones con IA | Atiéndeme la Pyme',
+    metaDesc: 'Chatbot con IA que agenda sesiones y responde sobre valores, bonos y atención a domicilio mientras atiendes, por WhatsApp, Instagram y tu web.',
     h1: 'Chatbot con IA para kinesiólogos',
     sub: 'Agenda sesiones y responde consultas mientras atiendes a tus pacientes.',
     intro: [
@@ -513,6 +520,62 @@ const VERTICALS = {
 
 export const VERTICAL_SLUGS = Object.keys(VERTICALS);
 
+// Páginas por tema (no por rubro): misma plantilla, con textos propios donde
+// la de rubro dice "tu clínica" o "otros rubros". Van aparte de VERTICALS para
+// que la lista de rubros (enlaces, pruebas, pie de la landing) no cambie.
+const TOPIC_PAGES = {
+  'chatbot-whatsapp-para-pymes': {
+    rubro: 'pymes',
+    singular: 'tu pyme',
+    crumb: 'WhatsApp para pymes',
+    badge: 'asistente de IA para WhatsApp',
+    metaTitle: 'Chatbot de WhatsApp con IA para Pymes en Chile | Atiéndeme la Pyme',
+    metaDesc: 'Chatbot con IA que responde el WhatsApp de tu pyme, entiende notas de voz y agenda horas en tu calendario, también de noche y fines de semana. Hecho en Chile.',
+    h1: 'Chatbot de WhatsApp con IA para pymes',
+    sub: 'Responde el WhatsApp de tu negocio con tu información, entiende notas de voz y agenda horas, también de noche y el fin de semana.',
+    problemTitle: 'Los mensajes de WhatsApp que quedan sin respuesta',
+    intro: [
+      'Muchos clientes preguntan primero por WhatsApp: cuánto cuesta, si hay hora mañana, si hacen despacho, dónde quedan. Muchos de esos mensajes llegan mientras atiendes, de noche o el fin de semana. Si la respuesta llega horas después, esa persona probablemente ya le escribió a otro negocio.',
+      'Tu asistente de IA responde el WhatsApp de tu negocio en el momento con tu información real (servicios, precios, horarios y preguntas frecuentes), entiende las notas de voz y deja la hora agendada en tu calendario. Tú ves cada conversación en tu panel y puedes responder tú cuando quieras.'
+    ],
+    example: [
+      ['cli', '🎤 Nota de voz: “Hola, ¿tienen hora el sábado en la mañana? ¿Y cuánto sale?”'],
+      ['bot', 'Hola, soy la asistente de IA del negocio. La atención cuesta $25.000 y dura 45 minutos. El sábado hay hora a las 10:00 o a las 11:30, ¿cuál te acomoda?'],
+      ['cli', 'A las 11:30'],
+      ['bot', 'Listo, quedaste agendado el sábado a las 11:30.']
+    ],
+    solves: [
+      { t: 'Responde con tu información', d: 'servicios, precios, horarios, despacho y preguntas frecuentes, en el tono con que tú le hablas a tus clientes.' },
+      { t: 'Entiende notas de voz', d: 'transcribe el audio a texto para responder, sin guardar la grabación.' },
+      { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
+      { t: 'Te deja responder a ti', d: 'si escribes tú en una conversación, el asistente no se mete en ella, para que no se pisen los mensajes.' },
+      { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
+    ],
+    checklistLead: 'El asistente responde solo con lo que le entregas. Para conectarlo a tu WhatsApp, esto es lo que suele hacer falta:',
+    checklist: [
+      'El número que usarás, y si hoy está en la app WhatsApp Business o en WhatsApp personal',
+      'Tus servicios o productos, con precios, duración y horarios',
+      'Las preguntas que más te hacen por WhatsApp, con la respuesta que das tú',
+      'A qué horas hay alguien de tu equipo para responder y cómo te avisamos',
+      'Tu cuenta de empresa en Meta; si no la tienes, la vemos juntos en una llamada'
+    ],
+    faqTitle: 'Preguntas frecuentes sobre el chatbot de WhatsApp',
+    ctaTitle: 'Mira cómo funcionaría en el WhatsApp de tu pyme',
+    relatedTitle: 'Chatbot de WhatsApp por rubro',
+    faqs: [
+      { q: '¿Qué plan incluye WhatsApp?', a: 'El Recomendado y el Experto. El Básico es solo para el chat de tu sitio web. Los dos planes con WhatsApp también responden Instagram y Messenger, y agendan en tu calendario.' },
+      { q: '¿Meta cobra algo aparte?', a: 'Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número. Ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business, y te lo explicamos antes de contratar.' },
+      { q: '¿Puedo seguir usando WhatsApp en mi celular?', a: 'Depende de cómo esté hoy tu número. Si está en la app WhatsApp Business, en muchos casos se puede conectar sin dejar de usarla, y cuando respondes tú el asistente no se mete en esa conversación. Lo revisamos contigo antes de conectar.' },
+      { q: '¿Tengo que darles mi contraseña?', a: 'No. La conexión la autorizas tú desde tu propia cuenta de Meta, y puedes desconectarnos cuando quieras.' },
+      { q: '¿Entiende notas de voz?', a: 'Sí. Convierte la nota de voz a texto para responder. El audio se procesa en el momento y no se guarda: solo queda el texto, como parte de la conversación.' }
+    ]
+  }
+};
+
+export const TOPIC_SLUGS = Object.keys(TOPIC_PAGES);
+// Todas las páginas de contenido que sirve getVerticalPage (sitemap, redirecciones).
+export const CONTENT_PAGE_SLUGS = [...VERTICAL_SLUGS, ...TOPIC_SLUGS];
+
 const SITE = 'https://atiendemelapyme.cl';
 
 // Nombre corto para los enlaces entre rubros (“Veterinarias”).
@@ -578,28 +641,44 @@ function renderVerticalPage(v) {
   const related = VERTICAL_SLUGS.filter((slug) => slug !== v.slug)
     .map((slug) => `<li><a href="/${slug}">${shortName(VERTICALS[slug])}</a></li>`)
     .join('');
-  const checklist = VERTICAL_CHECKLISTS[v.slug].map((item) => `<li>${item}</li>`).join('');
+  const checklist = (v.checklist || VERTICAL_CHECKLISTS[v.slug]).map((item) => `<li>${item}</li>`).join('');
+  // Los rubros enlazan la página de WhatsApp donde nombran el canal.
+  const whatsappLink = v.slug === 'chatbot-whatsapp-para-pymes' ? 'WhatsApp' : '<a href="/chatbot-whatsapp-para-pymes">WhatsApp</a>';
   const url = `${SITE}/${v.slug}`;
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${v.metaTitle}</title><meta name="description" content="${v.metaDesc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${v.metaTitle}"><meta property="og:description" content="${v.metaDesc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%230A0A0A%22%2F%3E%3Ctext%20x%3D%2210%22%20y%3D%2248%22%20font-family%3D%22'Space%20Grotesk'%2C'Arial%20Black'%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2242%22%20fill%3D%22%23EDEDE8%22%3Ea%3C%2Ftext%3E%3Crect%20x%3D%2240%22%20y%3D%2216%22%20width%3D%2213%22%20height%3D%2234%22%20fill%3D%22%23E8A33D%22%2F%3E%3C%2Fsvg%3E"><script type="application/ld+json">${jsonLd(structuredData(v, faqs))}</script><style>${SHARED_HEAD_STYLE}</style></head><body>
+  // Demo del rubro (negocio de ejemplo en /demo y por WhatsApp). La página de
+  // WhatsApp, que no es de un rubro, lleva a elegir uno.
+  const demoKey = DEMO_KEYS.find((key) => DEMO_BUSINESSES[key].slug === v.slug) || null;
+  const demo = demoKey ? DEMO_BUSINESSES[demoKey] : null;
+  const demoHref = demoKey ? `/demo?rubro=${demoKey}` : '/demo';
+  const demoWa = demoKey ? demoWhatsappLink(demoKey) : `https://wa.me/${ATIENDEME_WHATSAPP}?text=${encodeURIComponent('Quiero probar una demo')}`;
+  const tryIt = `<div class="try-box">
+        <h3>Pruébalo tú</h3>
+        <p>${demo ? `Escríbele a ${demo.nombre}, un negocio de ejemplo de ${demo.rubro.toLowerCase()}, como si fueras su cliente: pregunta precios, horarios o pide una hora.` : 'Elige tu rubro y escríbele a un negocio de ejemplo como si fueras su cliente: pregunta precios, horarios o pide una hora.'} Responde el mismo asistente de IA que instalamos, sin registro.</p>
+        <div class="btn-row" style="margin-top:20px">
+          <a href="${demoHref}" class="btn-primary">Probar en la web</a>
+          <a href="${demoWa}" class="btn-outline" target="_blank" rel="noopener">Probar en WhatsApp</a>
+        </div>
+      </div>`;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${v.metaTitle}</title><meta name="description" content="${v.metaDesc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${v.metaTitle}"><meta property="og:description" content="${v.metaDesc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(structuredData(v, faqs))}</script><style>${SHARED_HEAD_STYLE}</style></head><body>
 <div class="grid-bg"></div>
 ${SHARED_HEADER_NAV}
 <main class="wrap">
   <section class="hero reveal">
     <span class="sec-num">01</span>
-    <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / ${shortName(v)}</nav>
-    <span class="sign-badge"><span class="dot"></span>asistente de IA para ${v.rubro}</span>
+    <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / ${v.crumb || shortName(v)}</nav>
+    <span class="sign-badge"><span class="dot"></span>${v.badge || `asistente de IA para ${v.rubro}`}</span>
     <h1>${v.h1}</h1>
     <p class="sub">${v.sub}</p>
     <div class="btn-row">
-      <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
-      <a href="#precios" class="btn-outline">Ver planes y precios</a>
+      <a href="${demoHref}" class="btn-primary">Pruébalo ahora</a>
+      <a href="/#contacto" class="btn-outline">Agendar demo gratuita</a>
     </div>
   </section>
   <section class="reveal">
     <span class="sec-num">02</span>
     <div class="sec-head">
       <span class="label"><b>./</b>el problema</span>
-      <h2>Las consultas que se quedan sin respuesta</h2>
+      <h2>${v.problemTitle || 'Las consultas que se quedan sin respuesta'}</h2>
     </div>
     <div class="content-body">${intro}</div>
   </section>
@@ -612,6 +691,7 @@ ${SHARED_HEADER_NAV}
     <div class="content-body">
       <div class="chat-demo" role="img" aria-label="Ejemplo de conversación entre un cliente y el asistente de IA">${example}</div>
       <p class="demo-note">Ejemplo ilustrativo: no es un cliente real. Los precios y horarios son de muestra.</p>
+      ${tryIt}
     </div>
   </section>
   <section class="reveal">
@@ -629,7 +709,7 @@ ${SHARED_HEADER_NAV}
       <h2>La información que cargamos para ${v.singular}</h2>
     </div>
     <div class="content-body">
-      <p>El asistente responde solo con lo que le entregas. Esto es lo que suele hacer falta en ${v.rubro}:</p>
+      <p>${v.checklistLead || `El asistente responde solo con lo que le entregas. Esto es lo que suele hacer falta en ${v.rubro}:`}</p>
       <ul>${checklist}</ul>
     </div>
   </section>
@@ -642,7 +722,7 @@ ${SHARED_HEADER_NAV}
     <div class="content-body">
       <ol class="steps">
         <li><p>Nos cuentas cómo funciona ${v.singular}: servicios, precios, horarios, preguntas frecuentes y el tono con que hablas a tus clientes.</p></li>
-        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, WhatsApp, Instagram y Messenger, según el plan.</p></li>
+        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, ${whatsappLink}, Instagram y Messenger, según el plan.</p></li>
         <li><p>El asistente responde y agenda. Tú ves cada conversación en tu panel, y te avisamos cuando alguien pide hablar con una persona.</p></li>
       </ol>
     </div>
@@ -662,12 +742,12 @@ ${SHARED_HEADER_NAV}
     <span class="sec-num">08</span>
     <div class="sec-head">
       <span class="label"><b>./</b>preguntas frecuentes</span>
-      <h2>Preguntas frecuentes de ${v.rubro}</h2>
+      <h2>${v.faqTitle || `Preguntas frecuentes de ${v.rubro}`}</h2>
     </div>
     <div class="content-body">${faqHtml}</div>
   </section>
   <section class="reveal cta-final">
-    <h2>Mira cómo funcionaría en ${v.singular}</h2>
+    <h2>${v.ctaTitle || `Mira cómo funcionaría en ${v.singular}`}</h2>
     <p>En una demo de 20 minutos por videollamada vemos tu caso en vivo, sin costo ni compromiso.</p>
     <div class="btn-row">
       <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
@@ -676,8 +756,8 @@ ${SHARED_HEADER_NAV}
   </section>
   <section class="reveal related">
     <div class="sec-head">
-      <span class="label"><b>./</b>otros rubros</span>
-      <h2>También trabajamos con</h2>
+      <span class="label"><b>./</b>${v.relatedTitle ? 'rubros' : 'otros rubros'}</span>
+      <h2>${v.relatedTitle || 'También trabajamos con'}</h2>
     </div>
     <div class="content-body"><ul>${related}</ul></div>
   </section>
@@ -691,7 +771,180 @@ ${CONSENT_SNIPPET}
 export function getVerticalPage(slug) {
   // hasOwn: sin esto "/constructor" o "/__proto__" encontraban propiedades
   // heredadas de Object y el Worker respondía 500 en vez de 404.
-  const v = Object.hasOwn(VERTICALS, slug) ? VERTICALS[slug] : null;
+  const v = Object.hasOwn(VERTICALS, slug) ? VERTICALS[slug]
+    : Object.hasOwn(TOPIC_PAGES, slug) ? TOPIC_PAGES[slug] : null;
   if (!v) return null;
   return renderVerticalPage({ ...v, slug });
+}
+
+// ---------------------------------------------------------------------------
+// /demo: probar el asistente con un negocio de ejemplo de cada rubro
+// (lib/demo-businesses.js). El chat llama a /api/demo; no guarda nada.
+// ---------------------------------------------------------------------------
+
+const DEMO_PAGE_STYLE = `.demo-wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:0;border-top:1px solid var(--line);}
+.demo-rubros{border-right:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:8px;}
+.demo-rubros p{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.demo-rubro{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px 14px;font-size:13px;transition:border-color 150ms var(--ease),background 150ms var(--ease);}
+.demo-rubro:hover{border-color:var(--accent);}
+.demo-rubro[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700;}
+.demo-chat{display:flex;flex-direction:column;min-height:560px;background:var(--panel);}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);}
+.demo-head b{font-family:'Space Grotesk',sans-serif;font-size:16px;}
+.demo-head small{display:block;font-size:11px;color:var(--muted2);letter-spacing:.06em;}
+.demo-head a{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:8px 12px;}
+.demo-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;max-height:62vh;min-height:320px;}
+.demo-msg{max-width:84%;padding:10px 14px;font-size:13.5px;line-height:1.6;border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word;}
+.demo-msg.user{align-self:flex-end;background:var(--accent);border-color:var(--accent);color:var(--ink);}
+.demo-msg.bot{align-self:flex-start;background:var(--bg);}
+.demo-msg.note{align-self:center;max-width:100%;border:none;color:var(--muted2);font-size:12px;text-align:center;padding:4px;}
+.demo-msg.typing{color:var(--muted2);}
+.demo-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px;}
+.demo-chips button{background:var(--bg);color:var(--text);border:1px solid var(--accent);padding:8px 12px;font-size:12px;}
+.demo-chips button:hover{background:var(--accent);color:var(--ink);}
+.demo-form{display:flex;border-top:1px solid var(--line);}
+.demo-form input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:none;padding:16px 20px;font-family:inherit;font-size:14px;}
+.demo-form input:focus{outline:2px solid var(--accent);outline-offset:-2px;}
+.demo-form button{background:var(--accent);color:var(--ink);border:none;padding:0 24px;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;}
+.demo-form button:disabled{opacity:.5;cursor:wait;}
+.demo-foot{padding:10px 20px 14px;font-size:11px;color:var(--muted2);line-height:1.6;margin:0;border-top:1px solid var(--line);}
+@media (max-width:768px){.demo-wrap{grid-template-columns:1fr;}.demo-rubros{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;padding:16px;}.demo-rubros p{width:100%;}.demo-rubro{width:auto;padding:10px 12px;font-size:12px;}.demo-log{max-height:56vh;}}`;
+
+// El chat de la página. Sin dependencias; los rubros llegan como JSON.
+const DEMO_PAGE_SCRIPT = `(function(){
+var data = JSON.parse(document.getElementById('demoData').textContent);
+var keys = Object.keys(data);
+var log = document.getElementById('demoLog'), chips = document.getElementById('demoChips');
+var form = document.getElementById('demoForm'), input = document.getElementById('demoInput'), sendBtn = document.getElementById('demoSend');
+var nameEl = document.getElementById('demoName'), waEl = document.getElementById('demoWa');
+var current = null, messages = [], busy = false;
+function track(name, params){ if (typeof gtag === 'function') gtag('event', name, params || {}); }
+function add(cls, text){ var d = document.createElement('div'); d.className = 'demo-msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+function setChips(list){ chips.textContent = ''; (list || []).forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function(){ send(t); }); chips.appendChild(b); }); }
+function select(key, fromUser){
+  if (!data[key] || busy) return;
+  current = key; messages = []; log.textContent = '';
+  document.querySelectorAll('.demo-rubro').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false'); });
+  var d = data[key];
+  nameEl.textContent = d.emoji + ' ' + d.nombre;
+  waEl.href = d.wa;
+  add('note', 'Estás chateando con ' + d.nombre + ', un negocio de ejemplo de ' + d.rubro.toLowerCase() + '. Escríbele como si fueras su cliente: pregunta precios, horarios o pide una hora.');
+  setChips(d.sugerencias);
+  if (fromUser) { track('demo_rubro', { rubro: key }); try { history.replaceState(null, '', '/demo?rubro=' + key); } catch (e) {} input.focus(); }
+}
+function send(text){
+  text = String(text || '').trim();
+  if (!text || busy || !current) return;
+  busy = true; sendBtn.disabled = true; setChips([]);
+  messages.push({ role: 'user', content: text.slice(0, 600) });
+  add('user', text); input.value = '';
+  var typing = add('bot typing', 'Escribiendo…');
+  track('demo_message', { rubro: current, n: messages.length });
+  fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: current, messages: messages }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
+    .then(function(res){
+      typing.remove();
+      if (!res.ok) {
+        messages.pop();
+        add('note', res.status === 429 && res.j && res.j.error ? res.j.error : 'No pude responder ahora. Intenta de nuevo en un momento.');
+        return;
+      }
+      var bubbles = res.j.bubbles || [];
+      bubbles.forEach(function(b){ add('bot', b); });
+      messages.push({ role: 'assistant', content: bubbles.join('\\n\\n') + (res.j.options && res.j.options.length ? '\\nOPCIONES: ' + res.j.options.join(' | ') : '') });
+      setChips(res.j.options);
+    })
+    .catch(function(){ typing.remove(); messages.pop(); add('note', 'No pude responder ahora. Revisa tu conexión e intenta de nuevo.'); })
+    .then(function(){ busy = false; sendBtn.disabled = false; });
+}
+document.querySelectorAll('.demo-rubro').forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.key, true); }); });
+form.addEventListener('submit', function(e){ e.preventDefault(); send(input.value); });
+var wanted = new URLSearchParams(location.search).get('rubro');
+select(keys.indexOf(wanted) >= 0 ? wanted : keys[0], false);
+})();`;
+
+export function renderDemoPage() {
+  const url = `${SITE}/demo`;
+  const title = 'Prueba gratis un chatbot con IA para tu negocio | Atiéndeme la Pyme';
+  const desc = 'Chatea ahora con el asistente de IA de un negocio de ejemplo de tu rubro: peluquería, dental, centro médico, estética, veterinaria y más. Sin registro.';
+  const data = Object.fromEntries(DEMO_KEYS.map((key) => {
+    const d = DEMO_BUSINESSES[key];
+    return [key, { nombre: d.nombre, rubro: d.rubro, emoji: d.emoji, sugerencias: d.sugerencias, wa: demoWhatsappLink(key) }];
+  }));
+  const rubros = DEMO_KEYS.map((key) => {
+    const d = DEMO_BUSINESSES[key];
+    return `<button type="button" class="demo-rubro" data-key="${key}" aria-pressed="false"><span aria-hidden="true">${d.emoji}</span>${d.rubro}</button>`;
+  }).join('');
+  const ld = [{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description: desc,
+    url,
+    breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Probar demo', item: url }
+    ] }
+  }];
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(ld)}</script><style>${SHARED_HEAD_STYLE}
+${DEMO_PAGE_STYLE}</style></head><body>
+<div class="grid-bg"></div>
+${SHARED_HEADER_NAV}
+<main class="wrap">
+  <section class="hero reveal">
+    <span class="sec-num">01</span>
+    <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / Probar demo</nav>
+    <span class="sign-badge"><span class="dot"></span>demo gratis · sin registro</span>
+    <h1>Prueba el asistente de IA como si fueras tu cliente</h1>
+    <p class="sub">Elige tu rubro y chatea con un negocio de ejemplo: pregunta precios, horarios o pide una hora. Es el mismo asistente que instalamos en tu negocio, con tu información real en vez de la de muestra.</p>
+    <div class="btn-row">
+      <a href="#probar" class="btn-primary">Probar ahora</a>
+      <a href="https://wa.me/${ATIENDEME_WHATSAPP}?text=${encodeURIComponent('Quiero probar una demo')}" class="btn-outline" target="_blank" rel="noopener">Probar en WhatsApp</a>
+    </div>
+  </section>
+  <section id="probar">
+    <span class="sec-num">02</span>
+    <div class="sec-head" style="padding-bottom:24px">
+      <span class="label"><b>./</b>pruébalo</span>
+      <h2>Elige un rubro y escríbele</h2>
+    </div>
+    <div class="demo-wrap">
+      <div class="demo-rubros" role="group" aria-label="Rubro del negocio de ejemplo"><p>Rubro</p>${rubros}</div>
+      <div class="demo-chat">
+        <div class="demo-head"><div><b id="demoName">Negocio de ejemplo</b><small>negocio ficticio · asistente de IA</small></div><a id="demoWa" href="https://wa.me/${ATIENDEME_WHATSAPP}" target="_blank" rel="noopener">Seguir en WhatsApp</a></div>
+        <div class="demo-log" id="demoLog" aria-live="polite"></div>
+        <div class="demo-chips" id="demoChips"></div>
+        <form class="demo-form" id="demoForm" autocomplete="off"><label for="demoInput" class="sr-only" style="position:absolute;left:-9999px">Tu mensaje</label><input id="demoInput" maxlength="600" placeholder="Escribe como cliente, por ejemplo: ¿tienen hora mañana?" required><button id="demoSend" type="submit">Enviar</button></form>
+        <p class="demo-foot">Negocio de ejemplo: los precios y horarios son de muestra y no se reserva nada real. No guardamos esta conversación; no escribas datos personales.</p>
+      </div>
+    </div>
+  </section>
+  <section class="reveal">
+    <span class="sec-num">03</span>
+    <div class="sec-head">
+      <span class="label"><b>./</b>qué estás viendo</span>
+      <h2>Lo mismo que tendría tu negocio</h2>
+    </div>
+    <div class="content-body"><ul>
+      <li><b>Responde con tu información:</b> servicios, precios, horarios y políticas que tú nos entregas. Si algo no está, lo dice y le avisa a tu equipo, en vez de inventar.</li>
+      <li><b>Agenda en tu calendario:</b> en tu negocio se conecta a tu Google Calendar y solo ofrece horas libres. En esta demo las horas son de ejemplo.</li>
+      <li><b>Se presenta como IA:</b> siempre dice que es una asistente de inteligencia artificial, como piden WhatsApp e Instagram.</li>
+      <li><b>Te avisa cuando hace falta una persona:</b> si alguien pide hablar con tu equipo, te llega el aviso con la conversación.</li>
+    </ul></div>
+  </section>
+  <section class="reveal cta-final">
+    <h2>¿Te gustaría tenerlo con la información de tu negocio?</h2>
+    <p>En una demo de 20 minutos por videollamada lo vemos con tu caso, sin costo ni compromiso. También puedes revisar los planes y precios.</p>
+    <div class="btn-row">
+      <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
+      <a href="/#precios" class="btn-outline">Ver planes y precios</a>
+    </div>
+  </section>
+  ${SHARED_FOOTER}
+</main>
+<script type="application/json" id="demoData">${jsonLd(data)}</script>
+<script>${SHARED_SCRIPT}</script>
+<script>${DEMO_PAGE_SCRIPT}</script>
+${CONSENT_SNIPPET}
+</body></html>`;
 }

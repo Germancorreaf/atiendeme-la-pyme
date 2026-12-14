@@ -21,6 +21,16 @@ describe('prompt de Dominga', () => {
     }
   });
 
+  it('en el chat web, con el saludo ya mostrado, no se vuelve a presentar', () => {
+    const shown = buildSystemPrompt({ canScheduleViaJSON: true, greetingShown: true });
+    expect(shown).toMatch(/asistente de IA/);
+    expect(shown).toMatch(/ya vio tu saludo/);
+    expect(shown).toMatch(/no vuelvas a saludar ni a presentarte/);
+    expect(shown).not.toMatch(/en cada mensaje/i);
+    // WhatsApp, Instagram y Messenger siguen identificándose en cada mensaje.
+    expect(messaging).not.toMatch(/ya vio tu saludo/);
+  });
+
   it('las frases de derivación del prompt disparan el aviso al equipo', () => {
     const phrases = quotedPhrases(messaging);
     const human = phrases.find((f) => /te dejo anotado tu mensaje/i.test(f));

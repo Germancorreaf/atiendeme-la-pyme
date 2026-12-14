@@ -244,3 +244,12 @@ Botón circular flotante (`#atp-chat-btn`) con punto de estado "en línea" parpa
 - **Don't** agregar un segundo color de acento fuerte compitiendo con Night Ember.
 - **Don't** presentar cifras o resultados de clientes que no estén confirmados como reales — ya ocurrió una vez en este sitio (la sección "Funciona con" mostraba métricas inventadas) y se corrigió; ver `PRODUCT.md` → Evidence on Hand.
 - **Don't** redondear esquinas de botones, tarjetas o inputs "porque se ve más suave" — el ángulo recto es la identidad, no un descuido pendiente de pulir.
+
+## Alternativa en evaluación: «Noche lima» (solo landing, rama `feat/diseno-alternativo`)
+
+Propuesta para reemplazar el sistema «Always-On Terminal» en la portada (`HTML_CONTENT`) si el dueño la aprueba. Mientras no se publique, el sistema de arriba sigue siendo el vigente; si se adopta, este bloque pasa a ser el sistema de la landing y las reglas de ángulo recto, sombras duras y JetBrains Mono dejan de aplicar ahí.
+
+- **Colores:** fondo `#0A0A0A`, tarjetas `#141414` / `#1C1C1C`, bordes `#232323` / `#333333`, texto `#F4F4EF`, secundario `#ABABA3` (contraste ≥ 7:1 sobre el fondo). Un solo acento: verde lima `#CFFF00`, con texto `#0A0A0A` encima. `--ok` pasa a menta `#6EE7B7` para no competir con el lima.
+- **Tipografía:** Plus Jakarta Sans variable (400–800) para todo, cargada desde fonts.gstatic.com igual que las anteriores. Títulos en minúscula normal (sin mayúsculas forzadas), peso 800 y tracking negativo; texto de lectura de 16–18 px.
+- **Forma:** esquinas redondeadas (tarjetas 24–28 px, botones y chips en píldora), sombras suaves solo en el botón principal y el chat. Se eliminan la cuadrícula de fondo, los números de sección, el cursor parpadeante y los puntos de ventana macOS.
+- **Se mantiene igual:** contenido, orden de secciones, toda la lógica de JS (menú, agendar con chat, respuestas rápidas, pestañas del hero, FAQ, analítica), los mockups de teléfono, el subgrid de precios y el guard de `prefers-reduced-motion`.

@@ -226,6 +226,20 @@ describe('SEO y conversión de la landing', () => {
     for (const reply of firstReplies) expect(reply).toMatch(/asistente de IA/);
   });
 
+  it('la sección contra las plataformas que se arman solas va antes de precios y no muestra cifras que parezcan reales', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    const diff = html.indexOf('<section id="diferencia"');
+    expect(diff).toBeGreaterThan(0);
+    expect(diff).toBeLessThan(html.indexOf('<section id="precios"'));
+    expect(html).not.toContain('4 citas confirmadas');
+    expect(html).not.toContain('ÚLTIMAS 24H');
+    expect(html).not.toContain('chatbot Dominga');
+    const faq = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage"[\s\S]*?)<\/script>/)[1]);
+    const names = faq.mainEntity.map((q) => q.name);
+    expect(names).toContain('¿En qué se diferencia de armar mi propio chatbot?');
+    for (const name of names) expect(html).toContain(`<span>${name}</span>`);
+  });
+
   it.each([
     ['/chatbot-ia-para-veterinarias/?a=1', 'https://example.com/chatbot-ia-para-veterinarias?a=1'],
     ['/privacidad/', 'https://example.com/privacidad'],

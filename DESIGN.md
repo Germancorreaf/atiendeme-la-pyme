@@ -158,6 +158,8 @@ Paleta casi monocromática (negro + blanco cálido) con un único acento cálido
 ### Named Rules
 **The Loud-Quiet Rule.** Los titulares (Space Grotesk, uppercase, bold) gritan; todo lo demás (JetBrains Mono) informa en voz baja. Nunca se usa Space Grotesk para cuerpo de texto largo, ni JetBrains Mono para un H1.
 
+**Legibilidad (landing, 2026-12).** El público son dueños de pymes, no desarrolladores. En la landing, los textos que se leen (párrafos, respuestas del FAQ, ítems de planes, mensajes del chat) usan la sans del sistema (`--sans`) a 15–17px, y `--muted` sube a `#A3A39B` (el mismo del panel). JetBrains Mono queda para etiquetas, botones, números y el "cromo" de terminal. Las etiquetas de sección se escriben en español normal ("Cómo funciona", "Precios"), sin prefijos `./`, `status:` ni nombres en formato de variable, y el logo del header dice "Atiéndeme la Pyme". El bloque CSS está al final del `<style>` de la landing ("lectura más amable").
+
 ## Layout
 
 Contenedor central `.wrap` de `max-width:1180px`, con bordes verticales de 1px que desaparecen en mobile (`≤1024px`). Las secciones se apilan verticalmente, cada una separada por un borde inferior de 1px (`border-bottom` en `section`), con un pequeño índice numérico (`.sec-num`, ej. "01", "02") anclado en la esquina superior izquierda de cada sección — funciona como numeración de "pasos del sistema", no solo decoración.
@@ -204,7 +206,7 @@ Los componentes se sienten **táctiles y directos**: confirman cada acción con 
 - **Respuesta:** prefijo `>` en Night Ember antes del texto — refuerza la metáfora de terminal/consola.
 
 ### Navigation
-- Header fijo con logo (marca `a` + barra de acento) a la izquierda, botón hamburguesa a la derecha. El menú es un panel lateral de ancho fijo (`clamp(300px,36vw,420px)`) que se desliza desde la derecha sobre un overlay oscuro — no un dropdown ni un menú horizontal tradicional.
+- Header fijo con logo (marca `a` + barra de acento) a la izquierda, botón hamburguesa a la derecha. En la landing, desde 1024px el header muestra además los enlaces principales (`.nav-inline`) y, desde 600px, el botón "Agendar demo" (`.nav-cta`), que abre el chat. El menú es un panel lateral de ancho fijo (`clamp(300px,36vw,420px)`) que se desliza desde la derecha sobre un overlay oscuro — no un dropdown ni un menú horizontal tradicional.
 - Los ítems de menú están numerados (`01`, `02`...) en Night Ember, con animación de entrada escalonada (delay incremental por ítem).
 
 ### Feature Preview Box
@@ -226,7 +228,7 @@ Superficie de trabajo (modo "Operate"): misma identidad (fondo casi negro, Night
 - **Avatar de contacto:** foto real si Meta la entrega (Instagram/Messenger), o iniciales sobre el color del canal si no — WhatsApp no expone foto de perfil vía API, así que ese canal siempre muestra iniciales.
 
 ### Chat Widget (flotante)
-Botón circular flotante (`#atp-chat-btn`) con punto de estado "en línea" parpadeante, que abre un panel de chat (`#atp-chat-panel`) con la misma paleta y bordes duros del resto del sitio — el chat en vivo con Dominga se siente parte del mismo sistema, no un widget de terceros insertado.
+Botón circular flotante (`#atp-chat-btn`) con punto de estado "en línea" parpadeante, que abre un panel de chat (`#atp-chat-panel`) con la misma paleta y bordes duros del resto del sitio — el chat en vivo con Dominga se siente parte del mismo sistema, no un widget de terceros insertado. Tras el saludo muestra respuestas rápidas (`.atp-quick`) que desaparecen con el primer mensaje. Todo botón de "agendar" de la landing lleva `data-open-chat="agendar"` y abre este chat con el mensaje escrito (sin enviarlo) mediante `window.atpOpenChat`; el `href="#contacto"` queda como respaldo sin JavaScript.
 
 ## Do's and Don'ts
 

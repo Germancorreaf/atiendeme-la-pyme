@@ -3,6 +3,20 @@
 // Microsoft Clarity (crea cookies y graba la navegación) solo se cargan si la
 // persona acepta. Sin decisión o con rechazo no sale ninguna petición a ellos:
 // los eventos de gaTrack se quedan en dataLayer y se pierden al cerrar la página.
+// El pixel de Metricool (visitas del sitio en Metricool) sigue la misma regla:
+// solo con consentimiento, pero sale apenas hay consentimiento (no espera a la
+// carga diferida de gtag.js) para no perder las visitas cortas. Es una petición
+// de imagen (new Image), así que no toca el DOM ni el diseño; la CSP ya permite
+// imágenes https:.
+
+export const METRICOOL_PIXEL_URL = 'https://tracker.metricool.com/c3po.jpg?hash=c8e2fbc647cccc7b784335665292209d';
+
+// Página completa como Referer, para que Metricool sepa qué página se vio.
+const PIXEL_JS = `var img = new Image(1, 1); img.referrerPolicy = 'no-referrer-when-downgrade'; img.src = '${METRICOOL_PIXEL_URL}';`;
+
+// Para las páginas sin banner (privacidad, términos, 404): envía el pixel solo
+// si la persona ya aceptó en el banner de otra página.
+export const PIXEL_IF_CONSENTED = `<script>(function(){ try { if (localStorage.getItem('atp_analytics_consent') !== 'granted') return; } catch (e) { return; } ${PIXEL_JS} })();</script>`;
 
 export const CONSENT_SNIPPET = `<style>
 #cookie-banner{position:fixed;left:24px;bottom:24px;z-index:45;width:min(440px,calc(100vw - 48px));padding:20px;background:var(--panel);border:2px solid var(--line-hard);box-shadow:6px 6px 0 var(--accent);font-size:12px;line-height:1.7;color:var(--muted);}
@@ -28,6 +42,12 @@ export const CONSENT_SNIPPET = `<style>
   function read(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function save(v){ try { localStorage.setItem(KEY, v); } catch (e) {} }
   var loaded = false;
+  var pixelSent = false;
+  function sendPixel(){
+    if (pixelSent) return;
+    pixelSent = true;
+    ${PIXEL_JS}
+  }
   var triggers = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
   function loadAnalytics(){
     if (loaded) return;
@@ -56,6 +76,7 @@ export const CONSENT_SNIPPET = `<style>
   }
   var choice = read();
   if (choice === 'granted') {
+    sendPixel();
     // Quien ya aceptó mantiene la carga diferida: gtag.js pesa ~170 KB y bloquea
     // el hilo principal ~300 ms en mobile.
     triggers.forEach(function(t){ window.addEventListener(t, loadAnalytics, { passive: true }); });
@@ -64,7 +85,7 @@ export const CONSENT_SNIPPET = `<style>
     banner.hidden = false;
   }
   document.addEventListener('click', function(e){
-    if (e.target.closest('#cookie-accept')) { save('granted'); banner.hidden = true; loadAnalytics(); }
+    if (e.target.closest('#cookie-accept')) { save('granted'); banner.hidden = true; sendPixel(); loadAnalytics(); }
     else if (e.target.closest('#cookie-reject')) {
       var had = read() === 'granted' || loaded;
       save('denied'); banner.hidden = true; clearCookies();

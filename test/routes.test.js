@@ -156,6 +156,29 @@ describe('SEO y conversión de la landing', () => {
     }
   });
 
+  it('el pixel de Metricool sale solo con consentimiento en las páginas públicas, no en el panel', async () => {
+    const pixel = 'https://tracker.metricool.com/c3po.jpg?hash=c8e2fbc647cccc7b784335665292209d';
+    for (const path of ['/', '/chatbot-ia-para-veterinarias', '/chatbot-whatsapp-para-pymes', '/demo']) {
+      const res = await SELF.fetch('https://example.com' + path);
+      expect(res.headers.get('Content-Security-Policy')).toMatch(/img-src [^;]*https:/);
+      const html = await res.text();
+      expect(html.split(pixel).length).toBe(2);
+      // Dentro del script del banner, no como <img> suelta que se cargaría sin permiso.
+      expect(html.indexOf('id="cookie-banner"')).toBeLessThan(html.indexOf(pixel));
+      expect(html).not.toMatch(/<img[^>]+tracker\.metricool\.com/);
+    }
+    // Páginas sin banner: solo si la persona ya aceptó en otra página.
+    for (const path of ['/privacidad', '/terminos', '/no-existe']) {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      expect(html).toContain(pixel);
+      expect(html).toContain("localStorage.getItem('atp_analytics_consent') !== 'granted'");
+    }
+    for (const path of ['/admin', '/onboarding']) {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      expect(html).not.toContain('metricool');
+    }
+  });
+
   it('la landing y los rubros declaran los mismos precios en JSON-LD', async () => {
     const offers = async (path) => {
       const html = await (await SELF.fetch('https://example.com' + path)).text();

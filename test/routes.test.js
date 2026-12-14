@@ -184,7 +184,7 @@ describe('SEO y conversión de la landing', () => {
   it('las tarjetas de precios tienen las 6 filas que alinea el subgrid', async () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
     expect(html).toContain('.plans-3>.plan-card{display:grid;grid-row:span 6;grid-template-rows:subgrid;');
-    const cards = html.split('<div class="plans plans-3">')[1].split('<div class="compare-wrap">')[0].split(/<div class="plan-card[^"]*">/).slice(1);
+    const cards = html.split('<div class="plans plans-3">')[1].split('<div class="compare-wrap')[0].split(/<div class="plan-card[^"]*">/).slice(1);
     expect(cards).toHaveLength(3);
     for (const card of cards) {
       for (const row of ['plan-tag', 'plan-price', 'plan-price-sub', 'plan-first-total', 'plan-items', 'plan-btn']) {
@@ -198,6 +198,20 @@ describe('SEO y conversión de la landing', () => {
     const firstReplies = [...html.matchAll(/<div class="hp-body[^"]*">\s*<div class="hp-msg in">[\s\S]*?<\/div>\s*<div class="hp-msg out">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
     expect(firstReplies.length).toBe(2);
     for (const reply of firstReplies) expect(reply).toMatch(/asistente de IA/);
+  });
+
+  it('en móvil el detalle de precios queda detrás de un toque, sin perderse del HTML', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    // Cada plan pliega su lista con un botón propio y la tabla comparativa también.
+    const folds = [...html.matchAll(/<button type="button" class="m-more[^"]*" aria-expanded="false">([^<]+)<\/button>\s*<div class="([^"]+)"/g)];
+    expect(folds.map((m) => m[1])).toEqual(['Ver qué incluye', 'Ver qué incluye', 'Ver qué incluye', 'Comparar los 3 planes']);
+    for (const m of folds) expect(m[2]).toMatch(/\bm-fold\b/);
+    // Solo se pliega con JS (si no, nadie podría abrirlo) y solo bajo 640px.
+    expect(html).toContain("document.documentElement.classList.add('js')");
+    expect(html).toMatch(/@media \(max-width:640px\)\{[\s\S]*?\.js \.m-fold:not\(\.is-open\)\{display:none;\}/);
+    // Los precios y lo que incluye cada plan siguen en la página.
+    expect(html).toContain('Listo en 2 semanas');
+    expect(html).toMatch(/class="btn-primary m-cta"/);
   });
 
   it.each([

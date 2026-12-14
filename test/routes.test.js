@@ -139,6 +139,33 @@ describe('SEO y conversión de la landing', () => {
     expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
   });
 
+  it('todos los botones de agendar abren el chat con la demo escrita, no solo bajan al contacto', async () => {
+    const html = await home();
+    for (const cta of ['nav_agendar_demo', 'menu_agendar_demo', 'hero_agendar_demo', 'pasos_agendar_demo']) {
+      expect(html).toMatch(new RegExp(`href="#contacto"[^>]*data-open-chat="agendar"[^>]*data-cta="${cta}"`));
+    }
+    expect(html).toContain("else if (el.getAttribute('data-open-chat'))");
+    expect(html).toContain('window.atpOpenChat = function (intent)');
+    expect(html).toContain("agendar: 'Hola, quiero agendar una demo de 20 minutos.'");
+    expect(html).not.toMatch(/href="#contacto"[^>]*>Saber más</);
+  });
+
+  it('el header muestra la navegación y el chat ofrece respuestas rápidas', async () => {
+    const html = await home();
+    const nav = html.split('<nav class="nav-inline" aria-label="Secciones">')[1].split('</nav>')[0];
+    for (const href of ['#solucion', '/demo', '#precios', '#faq']) expect(nav).toContain(`href="${href}"`);
+    expect(html).toContain("const QUICK_REPLIES = ['Quiero agendar una demo de 20 minutos', '¿Cuánto cuesta?', '¿Cómo funciona en mi negocio?'];");
+    expect(html).toContain('removeQuickReplies();');
+  });
+
+  // PRODUCT.md: el aviso de que el hero es una simulación tiene que verse también en celular.
+  it('la portada habla en español simple y muestra el aviso de simulación en celular', async () => {
+    const html = await home();
+    expect(html).not.toContain('.hero-visual-cap-text{display:none;}');
+    expect(html).toContain('Simulación de ejemplo, no son clientes reales');
+    expect(html).not.toMatch(/SYS\.OK|<b>\.\/<\/b>|siempre_activo|ATIÉNDEME_LA_PYME|chat\.log|cal\.db/);
+  });
+
   it('las tarjetas de contacto son enlaces', async () => {
     const html = await home();
     expect(html).toContain('<a href="#contacto" id="cta-card-demo" class="cta-card">');

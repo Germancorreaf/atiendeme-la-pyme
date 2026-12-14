@@ -74,6 +74,10 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '', da
           ${'panel_url' in c ? `<input type="hidden" name="panel_url_form" value="1">
           <label>Página del panel en el sitio del cliente (https; el dueño entra con su correo de avisos)<input name="panel_url" type="url" value="${escHtml(c.panel_url || '')}" placeholder="https://sunegocio.cl/panel"></label>
           ${dashboardSrc && c.panel_url ? `<label>Código para pegar en esa página<input readonly value="${escHtml(`<script src="${dashboardSrc}" defer></script>`)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}` : ''}
+          ${'whatsapp_recordatorio_plantilla' in c ? `<input type="hidden" name="wa_recordatorio_form" value="1">
+          <label>Plantilla de recordatorio por WhatsApp (nombre exacto, aprobada por Meta en el WhatsApp del cliente)<input name="whatsapp_recordatorio_plantilla" value="${escHtml(c.whatsapp_recordatorio_plantilla || '')}" placeholder="recordatorio_cita" pattern="[a-z0-9_]+"></label>
+          <label>Idioma de la plantilla<input name="whatsapp_recordatorio_idioma" value="${escHtml(c.whatsapp_recordatorio_idioma || 'es')}" placeholder="es" pattern="[a-z]{2}(_[A-Z]{2})?"></label>
+          <p class="cli-hint">Vacío = sin recordatorio por WhatsApp. Quien reserve por WhatsApp recibe el aviso el día antes, desde el número del negocio. Variables: {{1}} nombre, {{2}} negocio, {{3}} fecha, {{4}} hora.</p>` : ''}
           ${'widget_apariencia' in c ? widgetLookFieldsHtml(c) : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
@@ -108,6 +112,14 @@ function widgetLookFieldsHtml(c) {
             <label>Lado de la pantalla <select name="w_lado"><option value="derecha">Derecha</option><option value="izquierda"${a.lado === 'izquierda' ? ' selected' : ''}>Izquierda</option></select></label>
             <p class="cli-hint">Si el saludo no dice que es IA, el chat se presenta primero como asistente de IA. Los cambios se ven en el sitio en unos 5 minutos.</p>
           </fieldset>`;
+}
+
+/** Plantilla e idioma del recordatorio por WhatsApp; vacío = apagado. */
+export function waReminderFields(plantilla, idioma) {
+  if (plantilla && !/^[a-z0-9_]{1,512}$/.test(plantilla)) throw new Error('El nombre de la plantilla solo lleva minúsculas, números y guiones bajos, igual que en Meta.');
+  const lang = idioma || 'es';
+  if (!/^[a-z]{2}(_[A-Z]{2})?$/.test(lang)) throw new Error('El idioma de la plantilla va como es o es_CL.');
+  return { whatsapp_recordatorio_plantilla: plantilla || null, whatsapp_recordatorio_idioma: lang };
 }
 
 /** Página del panel en el sitio del cliente: https y sin fragmento, o vacío. */
@@ -225,6 +237,7 @@ async function onRequestPostClienteSave(context) {
             ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {}),
             ...(form.has('avisos_form') ? { email_avisos: text('email_avisos', 200) || null } : {}),
             ...(form.has('panel_url_form') ? { panel_url: panelUrlField(text('panel_url', 300)) } : {}),
+            ...(form.has('wa_recordatorio_form') ? waReminderFields(text('whatsapp_recordatorio_plantilla', 512), text('whatsapp_recordatorio_idioma', 5)) : {}),
             ...(form.has('widget_form') ? { widget_apariencia: widgetLookField({ color: text('w_color', 7), titulo: text('w_titulo', 60), saludo: text('w_saludo', 300), lado: text('w_lado', 10) }) } : {})
         });
         return new Response(null, { status: 303, headers: { Location: '/admin#sistema' } });

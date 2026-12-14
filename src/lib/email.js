@@ -46,7 +46,7 @@ function joinButtonLabel(link) {
   return /^https:\/\/meet\.google\.com\//.test(link || '') ? 'Unirse a Google Meet →' : 'Ver cita en Google Calendar →';
 }
 
-function formatDateSpanish(dateStr) {
+export function formatDateSpanish(dateStr) {
   const [year, month, day] = dateStr.split('-').map(Number);
   const date = new Date(year, month - 1, day);
   const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];

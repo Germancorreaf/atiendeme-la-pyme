@@ -15,9 +15,9 @@ describe('lib/pricing', () => {
 
   it('llena marcadores y falla con uno desconocido', () => {
     expect(fillPrices('{{basico.unico}} + {{basico.mes}}/mes = {{basico.primer}} · {{basico.unico_n}}'))
-      .toBe('$138.990 + $45.990/mes = $184.980 · 138990');
+      .toBe('$89.990 + $45.990/mes = $135.980 · 89990');
     expect(fillPrices('{{landing.unico}}')).toBe('$185.990');
-    expect(fillPrices('{{basico.unico_iva}} {{basico.primer_iva}}')).toBe('$165.398 $220.126');
+    expect(fillPrices('{{basico.unico_iva}} {{basico.primer_iva}}')).toBe('$107.088 $161.816');
     expect(withIva(100)).toBe(119);
     expect(() => fillPrices('{{premium.unico}}')).toThrow(/desconocido/);
     expect(() => fillPrices('{{basico.anual}}')).toThrow(/desconocido/);

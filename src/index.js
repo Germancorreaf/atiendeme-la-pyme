@@ -496,9 +496,9 @@ table.matrix select:focus{outline:none;border-color:var(--accent);}
 }
 
 /* onboarding con el diseño almacén */
-.ob-rule{border:3px solid var(--ink);border-left-width:8px;border-left-color:var(--rojo);border-radius:6px;background:var(--blanco);font-family:var(--texto);font-size:16px;color:var(--ink)}
+.ob-rule{border:3px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--rojo);background:var(--blanco);font-family:var(--texto);font-size:16px;color:var(--ink)}
 .ob-rule b{color:var(--rojo);font-family:var(--texto);font-weight:800}
-.ob-help a{color:var(--rojo);font-weight:800}
+.ob-help a{color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-thickness:2px}
 .ob-jump{top:75px;gap:8px;padding:12px 0;border-bottom:0;background:var(--am)}
 .ob-jump button{border:3px solid var(--ink);border-radius:999px;background:var(--blanco);color:var(--ink);font:800 15px var(--texto);letter-spacing:0;text-transform:none;padding:8px 16px}
 .ob-jump button:hover{background:var(--am);color:var(--ink)}

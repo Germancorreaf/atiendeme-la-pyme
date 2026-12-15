@@ -197,4 +197,17 @@ describe('auditoría Unslop (15-dic-2026)', () => {
     expect(html).toContain('.plan .desc{margin-top:6px;min-height:2.8em;');
     expect(html).not.toMatch(/\.plan \.desc\{[^}]*text-transform:uppercase/);
   });
+
+  it('el rojo marca solo el h1, el título de precios y las acciones; los demás títulos e íconos van en tinta', async () => {
+    const html = await page('/');
+    const h2s = html.match(/<h2 id="t-[a-z]+">.*?<\/h2>/g);
+    expect(h2s.filter((h) => h.includes('class="red')).map((h) => h.slice(8, 15))).toEqual(['t-pre">']);
+    expect(html).toContain('.rubro .ico{font-size:28px;color:var(--ink)}');
+    expect(html).toContain('.faq summary .ico{color:var(--ink)}');
+  });
+
+  it('ningún rubro usa el ícono de destellos, la señal más típica de "hecho con IA"', async () => {
+    const html = await page('/');
+    expect(html).not.toContain('M9.937 15.5A2');
+  });
 });

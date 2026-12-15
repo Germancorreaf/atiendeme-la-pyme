@@ -133,7 +133,7 @@ ${THEME_CSS}
 .rubros{margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .rubro{display:flex;align-items:center;gap:12px;min-height:76px;background:var(--blanco);border:3px solid var(--ink);border-radius:10px;padding:14px 16px;text-decoration:none;font:800 18px/1.15 var(--texto);transition:transform 120ms ease,background 120ms ease}
 .rubro:hover{background:var(--ink);color:var(--am)}
-.rubro .ico{font-size:28px;color:var(--rojo)}
+.rubro .ico{font-size:28px;color:var(--ink)}
 .rubro:hover .ico{color:var(--am)}
 .wa{margin-top:28px;font-size:17px}
 
@@ -148,7 +148,6 @@ ${THEME_CSS}
 /* banda negra: canales y horario */
 .negra{background:var(--ink);color:var(--blanco)}
 .negra h2{color:var(--blanco)}
-.negra h2 .red-am{color:var(--am)}
 .negra .lead{color:var(--suave-osc)}
 .dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
 .canales{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
@@ -182,7 +181,7 @@ ${THEME_CSS}
 details[open]>summary .ico{transform:rotate(180deg)}
 .plan ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px;font-size:16px;line-height:1.4}
 .plan li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
-.plan li .ico{color:var(--rojo);margin-top:2px;font-size:18px;stroke-width:3}
+.plan li .ico{color:var(--ink);margin-top:2px;font-size:18px;stroke-width:3}
 .plan.dest li .ico{color:var(--am)}
 .plan .btn{margin-top:16px;width:100%}
 .plan.dest .btn{border-color:var(--am)}
@@ -213,7 +212,7 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .faq details:first-of-type{border-top:0}
 .faq summary{list-style:none;cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:800 19px/1.3 var(--texto);padding:8px 0}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary .ico{color:var(--rojo)}
+.faq summary .ico{color:var(--ink)}
 .faq details p{padding:0 0 18px;max-width:66ch;font-size:17px}
 
 /* contacto */
@@ -390,15 +389,15 @@ ${siteHeader({ home: true })}
 
 <section id="probar" aria-labelledby="t-probar">
   <div class="in">
-    <h2 id="t-probar">Prueba un negocio <span class="red">como el tuyo</span></h2>
+    <h2 id="t-probar">Prueba un negocio como el tuyo</h2>
     <p class="lead">Elige tu rubro y escríbele como si fueras su cliente. Gratis y sin registro.</p>
-    <div class="rubros"><a class="rubro" href="/demo?rubro=peluqueria" data-cta="home_demo_peluqueria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Peluquería</a><a class="rubro" href="/demo?rubro=dental" data-cta="home_demo_dental"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>Clínica dental</a><a class="rubro" href="/demo?rubro=medico" data-cta="home_demo_medico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg>Centro médico</a><a class="rubro" href="/demo?rubro=estetica" data-cta="home_demo_estetica"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></svg>Centro estético</a><a class="rubro" href="/demo?rubro=veterinaria" data-cta="home_demo_veterinaria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg>Veterinaria</a><a class="rubro" href="/demo?rubro=kine" data-cta="home_demo_kine"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" /> <path d="m9 20 3-6 3 6" /> <path d="m6 8 6 2 6-2" /> <path d="M12 10v4" /></svg>Kinesiología</a><a class="rubro" href="/demo?rubro=psicologo" data-cta="home_demo_psicologo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /> <path d="M3.477 10.896a4 4 0 0 1 .585-.396" /> <path d="M19.938 10.5a4 4 0 0 1 .585.396" /> <path d="M6 18a4 4 0 0 1-1.967-.516" /> <path d="M19.967 17.484A4 4 0 0 1 18 18" /></svg>Psicología</a><a class="rubro" href="/demo?rubro=spa" data-cta="home_demo_spa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg>Spa y masajes</a></div>
+    <div class="rubros"><a class="rubro" href="/demo?rubro=peluqueria" data-cta="home_demo_peluqueria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Peluquería</a><a class="rubro" href="/demo?rubro=dental" data-cta="home_demo_dental"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>Clínica dental</a><a class="rubro" href="/demo?rubro=medico" data-cta="home_demo_medico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg>Centro médico</a><a class="rubro" href="/demo?rubro=estetica" data-cta="home_demo_estetica"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 10 3 3" /> <path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" /> <path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" /></svg>Centro estético</a><a class="rubro" href="/demo?rubro=veterinaria" data-cta="home_demo_veterinaria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg>Veterinaria</a><a class="rubro" href="/demo?rubro=kine" data-cta="home_demo_kine"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" /> <path d="m9 20 3-6 3 6" /> <path d="m6 8 6 2 6-2" /> <path d="M12 10v4" /></svg>Kinesiología</a><a class="rubro" href="/demo?rubro=psicologo" data-cta="home_demo_psicologo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /> <path d="M3.477 10.896a4 4 0 0 1 .585-.396" /> <path d="M19.938 10.5a4 4 0 0 1 .585.396" /> <path d="M6 18a4 4 0 0 1-1.967-.516" /> <path d="M19.967 17.484A4 4 0 0 1 18 18" /></svg>Psicología</a><a class="rubro" href="/demo?rubro=spa" data-cta="home_demo_spa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg>Spa y masajes</a></div>
   </div>
 </section>
 
 <section id="solucion" aria-labelledby="t-sol">
   <div class="in">
-    <h2 id="t-sol">Responde, agenda<br>y te avisa <span class="red">cuando te necesitan</span></h2>
+    <h2 id="t-sol">Responde, agenda<br>y te avisa cuando te necesitan</h2>
     <ul class="papeles">
       <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></span><h3>Respuestas con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio, y anota el contacto de quien escribe.</p></li>
       <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /> <path d="M4 2C2.8 3.7 2 5.7 2 8" /> <path d="M22 8c0-2.3-.8-4.3-2-6" /></svg></span><h3>Te avisa cuando piden a una persona</h3><p>Si alguien pide hablar con una persona, te llega un aviso con la conversación completa para que la retomes sin perder el hilo.</p></li>
@@ -410,7 +409,7 @@ ${siteHeader({ home: true })}
 <section id="canales" class="negra" aria-labelledby="t-can">
   <div class="in">
     <div>
-      <h2 id="t-can">De la consulta a la cita, <span class="red-am">sin mover un dedo.</span></h2>
+      <h2 id="t-can">De la consulta a la cita, sin mover un dedo.</h2>
       <p class="lead">Un mismo asistente atiende tu web, WhatsApp, Instagram y Facebook, en segundos y con el tono de tu marca.</p>
       <div class="canales"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> Sitio web</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg> Facebook</span></div>
     </div>
@@ -428,7 +427,7 @@ ${siteHeader({ home: true })}
 
 <section id="faq" aria-labelledby="t-faq">
   <div class="in">
-    <h2 id="t-faq">Preguntas <span class="red">frecuentes</span></h2>
+    <h2 id="t-faq">Preguntas frecuentes</h2>
     <div class="nota faq"><details><summary>¿Necesito conocimientos técnicos?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio.</p></details><details><summary>¿Cuánto tarda la implementación?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo.</p></details><details><summary>¿Hay costos adicionales?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar.</p></details><details><summary>¿Qué pasa con los datos de mis clientes?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Tratamos tus datos según nuestra <a class="link" href="/privacidad">Política de Privacidad</a>, que explica qué guardamos, para qué y cómo pedir su eliminación.</p></details></div>
   </div>
 </section>
@@ -436,7 +435,7 @@ ${siteHeader({ home: true })}
 <section id="contacto" aria-labelledby="t-con">
   <div class="in contacto solo">
     <div>
-      <h2 id="t-con">Veámoslo <span class="red">en tu negocio</span></h2>
+      <h2 id="t-con">Veámoslo en tu negocio</h2>
       <p class="lead">En una llamada de 20 minutos revisamos las consultas que más recibes y te mostramos cómo las respondería tu asistente.</p>
       <p class="mano mano-contacto">sin costo, sin compromiso</p>
       <div class="btns"><a class="btn solid" href="#contacto" id="cta-final-agendar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Agendar llamada gratis</a></div>

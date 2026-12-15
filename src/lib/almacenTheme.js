@@ -43,10 +43,13 @@ section[id]{scroll-margin-top:90px}
 .link{font-weight:800;text-decoration-thickness:3px;text-underline-offset:3px}
 /* botones */
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;text-decoration:none;font:800 17px/1.1 var(--texto);padding:14px 20px;border-radius:12px;border:3px solid var(--ink);background:var(--blanco);color:var(--ink);cursor:pointer;transition:transform 120ms ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;text-decoration:none;font:800 17px/1.1 var(--texto);padding:14px 20px;border-radius:12px;border:3px solid var(--ink);background:var(--blanco);color:var(--ink);cursor:pointer;transition:background-color 120ms ease,color 120ms ease,transform 120ms ease}
 .btn.solid{background:var(--ink);color:var(--am)}
 .btn.rojo{background:var(--rojo);color:var(--blanco)}
-.btn:hover{transform:rotate(-1.5deg) scale(1.03)}
+/* hover = cambio de color; al presionar, el botón baja 2 px. Sin giros ni escalas. */
+.btn:hover{background:var(--ink);color:var(--am)}
+.btn.solid:hover,.btn.rojo:hover{background:var(--rojo-osc);color:var(--blanco)}
+.btn:active,.btn-primary:active{transform:translateY(2px)}
 .btn .ico{font-size:20px}
 /* encabezado */
 .top{position:sticky;top:0;z-index:40;background:var(--am);border-bottom:3px solid var(--ink)}
@@ -166,6 +169,6 @@ export const PAGE_CSS = `.wrap{max-width:980px;margin:0 auto;padding:0 28px 80px
 .clause ul li{margin-bottom:6px}
 .legal-cta{margin-top:56px;text-align:center}
 .legal-cta p{margin:0 0 20px;font-size:19px}
-.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 22px;border-radius:12px;border:3px solid var(--ink);background:var(--ink);color:var(--am);font:800 17px/1.1 var(--texto);text-decoration:none;cursor:pointer;transition:transform 120ms ease}
-.btn-primary:hover{transform:rotate(-1.5deg) scale(1.03)}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 22px;border-radius:12px;border:3px solid var(--ink);background:var(--ink);color:var(--am);font:800 17px/1.1 var(--texto);text-decoration:none;cursor:pointer;transition:background-color 120ms ease,color 120ms ease,transform 120ms ease}
+.btn-primary:hover{background:var(--rojo-osc);color:var(--blanco)}
 @media (max-width:640px){.wrap{padding:0 18px 64px}.legal-hero{padding:40px 0 28px}.legal-body{box-shadow:6px 6px 0 var(--ink)}}`;

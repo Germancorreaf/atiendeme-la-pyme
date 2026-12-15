@@ -224,4 +224,20 @@ describe('auditoría Unslop (15-dic-2026)', () => {
     expect(html).toMatch(/\.top nav \.cta\{[^}]*border-radius:12px/);
     expect(html).not.toMatch(/\.top nav \.cta\{[^}]*border-radius:999px/);
   });
+
+  it('sin hover que gira o crece, sin halo que late y sin decoraciones vacías', async () => {
+    const html = await page('/');
+    expect(html).not.toContain('rotate(-1.5deg) scale(1.03)');
+    expect(html).not.toContain('scale(1.02)');
+    expect(html).toContain('.btn:hover{background:var(--ink);color:var(--am)}');
+    expect(html).not.toContain('attnPulse');
+    expect(html).toContain('#atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}');
+    expect(html).not.toContain('<span class="n">');
+    expect(html).not.toMatch(/<span class="hp-av[^"]*">\+<\/span>/);
+  });
+
+  it('la banda de canales usa las dos columnas en escritorio', async () => {
+    const html = await page('/');
+    expect(html).toMatch(/<section id="canales" class="negra"[^>]*>\s*<div class="in dos">\s*<h2 id="t-can">/);
+  });
 });

@@ -141,7 +141,6 @@ ${THEME_CSS}
 .papeles{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 .papel{position:relative;background:var(--blanco);border:3px solid var(--ink);padding:28px 24px 24px;border-radius:6px}
 .papel::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 6px 0,transparent 6px,var(--blanco) 6.5px) 0 0/12px 10px repeat-x}
-.papel .n{position:absolute;top:-24px;right:16px;width:54px;height:54px;border-radius:50%;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;border:3px solid var(--ink);font-size:24px}
 .papel h3{font-family:var(--cartel);font-size:28px;text-transform:uppercase;line-height:1;margin:0 0 10px}
 .papel p{font-size:16px}
 
@@ -203,6 +202,7 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .extra-linea{margin-top:40px;font-size:17px;text-align:center}
 .extra-linea .link{white-space:nowrap}
 #canales .lead{max-width:52ch}
+@media (min-width:901px){#canales .lead{margin-top:0}#canales .canales{margin-top:28px}}
 @media (min-width:901px){section{padding:88px 0}}
 /* dos secciones seguidas sobre el mismo fondo comparten un solo espacio */
 section:not(.negra)+section:not(.negra){padding-top:0}
@@ -235,8 +235,9 @@ section:not(.negra)+section:not(.negra){padding-top:0}
 .atp-canales{padding:16px;display:flex;flex-direction:column;gap:10px}
 .atp-canales .msg{max-width:94%}
 .canal-opciones{display:grid;gap:10px}
-.canal{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:3px solid var(--ink);border-radius:12px;text-decoration:none;font:800 17px/1.15 var(--texto);background:var(--blanco);color:var(--ink);transition:transform 120ms ease}
-.canal:hover{transform:rotate(-1deg) scale(1.02)}
+.canal{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:3px solid var(--ink);border-radius:12px;text-decoration:none;font:800 17px/1.15 var(--texto);background:var(--blanco);color:var(--ink);transition:background-color 120ms ease}
+.canal:hover{background:var(--gris)}
+.canal.web:hover{background:color-mix(in srgb,var(--ink) 88%,var(--blanco))}
 .canal .ico{font-size:26px;flex:none}
 .canal small{display:block;font-weight:600;font-size:14px;color:var(--suave)}
 .canal.c-wa .ico{color:#128C4A}.canal.c-fb .ico{color:#1565D8}.canal.c-ig .ico{color:#C1357B}
@@ -267,8 +268,8 @@ button.canal{width:100%;text-align:left;cursor:pointer}
 #atp-chat-input:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
 #atp-chat-send{width:52px;height:52px;flex:none;border-radius:12px;border:3px solid var(--ink);background:var(--rojo);color:var(--blanco);display:grid;place-items:center;cursor:pointer;font-size:22px}
 #atp-chat-send[disabled]{opacity:.55;cursor:progress}
-@keyframes attnPulse{0%{box-shadow:4px 4px 0 var(--ink),0 0 0 0 color-mix(in srgb,var(--rojo) 55%,transparent)}70%{box-shadow:4px 4px 0 var(--ink),0 0 0 14px transparent}100%{box-shadow:4px 4px 0 var(--ink),0 0 0 0 transparent}}
-#atp-chat-btn.attn{animation:attnPulse 1.6s ease 2}
+@keyframes attnHop{50%{transform:translateY(-6px)}}
+#atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}
 h2{font-size:clamp(40px,6vw,76px)}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;padding-bottom:48px}
@@ -338,7 +339,7 @@ ${siteHeader({ home: true })}
           <div class="hp-phone" data-hp="0" aria-hidden="true"><div class="hp-screen">
             <div class="hp-island"></div>
             <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-head hp-ig-head"><span class="hp-av hp-av-ig">+</span><span class="hp-who"><b>centromedico.andes</b><small>Activo hace 5 min</small></span></div>
+            <div class="hp-head hp-ig-head"><span class="hp-av hp-av-ig">CM</span><span class="hp-who"><b>centromedico.andes</b><small>Activo hace 5 min</small></span></div>
             <div class="hp-body hp-ig-body">
               <div class="hp-msg in">Vi el post de chequeos 👀 ¿hacen control general?</div>
               <div class="hp-msg out">Hola, soy la asistente de IA del centro 😊 Sí: presión, glicemia y médico general, desde $25.000. ¿Te agendo?</div>
@@ -352,7 +353,7 @@ ${siteHeader({ home: true })}
           <div class="hp-phone hp-main is-active" data-hp="1" aria-hidden="true"><div class="hp-screen hp-wa">
             <div class="hp-island"></div>
             <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-head hp-wa-head"><svg class="hp-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="hp-av">+</span><span class="hp-who"><b>Centro Médico</b><small>en línea</small></span><svg class="hp-ico" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.5a11 11 0 006.4 6.4l1.5-2.3 4.6 1.8V19a2 2 0 01-2 2A17.5 17.5 0 013 5.5a2 2 0 012-2z"/></svg></div>
+            <div class="hp-head hp-wa-head"><svg class="hp-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="hp-av">CM</span><span class="hp-who"><b>Centro Médico</b><small>en línea</small></span><svg class="hp-ico" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.5a11 11 0 006.4 6.4l1.5-2.3 4.6 1.8V19a2 2 0 01-2 2A17.5 17.5 0 013 5.5a2 2 0 012-2z"/></svg></div>
             <div class="hp-body hp-wa-body">
               <div class="hp-msg in">Hola, ¿tienen hora con médico general esta semana?<i>10:19</i></div>
               <div class="hp-msg out">Hola, soy la asistente de IA del centro 😊 Hay hora jueves 11:00 o viernes 16:30. ¿Cuál prefieres?<i>10:20 <svg><use href="#hp-ticks"/></svg></i></div>
@@ -366,7 +367,7 @@ ${siteHeader({ home: true })}
           <div class="hp-phone" data-hp="2" aria-hidden="true"><div class="hp-screen hp-call">
             <div class="hp-island"></div>
             <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-call-top"><span class="hp-av hp-av-lg">+</span><b>Centro Médico</b><small>llamada · 03:45</small></div>
+            <div class="hp-call-top"><span class="hp-av hp-av-lg">CM</span><b>Centro Médico</b><small>llamada · 03:45</small></div>
             <div class="hp-call-grid">
               <span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 4l16 16"/></svg></span>
               <span class="on"><svg viewBox="0 0 24 24" class="fill"><circle cx="6" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="18" cy="5" r="1.7"/><circle cx="6" cy="11" r="1.7"/><circle cx="12" cy="11" r="1.7"/><circle cx="18" cy="11" r="1.7"/><circle cx="6" cy="17" r="1.7"/><circle cx="12" cy="17" r="1.7"/><circle cx="18" cy="17" r="1.7"/><circle cx="12" cy="22" r="1.7"/></svg></span>
@@ -401,17 +402,17 @@ ${siteHeader({ home: true })}
   <div class="in">
     <h2 id="t-sol">Responde, agenda<br>y te avisa cuando te necesitan</h2>
     <ul class="papeles">
-      <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></span><h3>Respuestas con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio, y anota el contacto de quien escribe.</p></li>
-      <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /> <path d="M4 2C2.8 3.7 2 5.7 2 8" /> <path d="M22 8c0-2.3-.8-4.3-2-6" /></svg></span><h3>Te avisa cuando piden a una persona</h3><p>Si alguien pide hablar con una persona, te llega un aviso con la conversación completa para que la retomes sin perder el hilo.</p></li>
-      <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="m9 16 2 2 4-4" /></svg></span><h3>Calendario integrado</h3><p>Agenda directo en tu Google Calendar, solo en horas que tu calendario confirma libres.</p></li>
+      <li class="papel"><h3>Respuestas con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio, y anota el contacto de quien escribe.</p></li>
+      <li class="papel"><h3>Te avisa cuando piden a una persona</h3><p>Si alguien pide hablar con una persona, te llega un aviso con la conversación completa para que la retomes sin perder el hilo.</p></li>
+      <li class="papel"><h3>Calendario integrado</h3><p>Agenda directo en tu Google Calendar, solo en horas que tu calendario confirma libres.</p></li>
     </ul>
   </div>
 </section>
 
 <section id="canales" class="negra" aria-labelledby="t-can">
-  <div class="in">
+  <div class="in dos">
+    <h2 id="t-can">De la consulta a la cita, sin mover un dedo.</h2>
     <div>
-      <h2 id="t-can">De la consulta a la cita, sin mover un dedo.</h2>
       <p class="lead">Un mismo asistente atiende tu web, WhatsApp, Instagram y Facebook, en segundos y con el tono de tu marca.</p>
       <div class="canales"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> Sitio web</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg> Facebook</span></div>
     </div>

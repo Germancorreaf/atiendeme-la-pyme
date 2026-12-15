@@ -185,7 +185,7 @@ describe('SEO y conversión de la landing', () => {
       const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1]));
       return blocks.find((b) => b['@type'] === 'Service').offers.map((o) => [o.price, o.priceSpecification.map((s) => s.price)]);
     };
-    const expected = [['89990', ['89990', '45990']], ['129990', ['129990', '92990']], ['299990', ['299990', '166990']]];
+    const expected = [['89990', ['89990', '45990']], ['129990', ['129990', '92990']], ['399990', ['399990', '166990']]];
     expect(await offers('/')).toEqual(expected);
     expect(await offers('/chatbot-ia-para-veterinarias')).toEqual(expected);
   });

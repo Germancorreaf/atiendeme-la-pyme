@@ -181,3 +181,20 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
     expect(home).toContain('background:#1D6FD0;color:#fff');
   });
 });
+
+describe('auditoría Unslop (15-dic-2026)', () => {
+  it('Anton no recibe negrita falsa: solo existe en peso 400', async () => {
+    const html = await page('/');
+    expect(html).toContain('font:500 17px/1.55 var(--texto);font-synthesis:none;');
+    expect(html).toContain('family=Archivo:wght@400;500;600;800');
+    expect(html).toContain('.logo{font-family:var(--cartel);font-weight:400;');
+    expect(html).toContain('.plan .plan-name{font-weight:400}');
+    expect(html).toContain('.plan .precio{margin-top:18px;font-family:var(--cartel);font-weight:400;');
+  });
+
+  it('la descripción de cada plan va sin mayúsculas espaciadas y con alto fijo para alinear los precios', async () => {
+    const html = await page('/');
+    expect(html).toContain('.plan .desc{margin-top:6px;min-height:2.8em;');
+    expect(html).not.toMatch(/\.plan \.desc\{[^}]*text-transform:uppercase/);
+  });
+});

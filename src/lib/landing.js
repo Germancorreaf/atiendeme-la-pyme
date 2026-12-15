@@ -115,11 +115,11 @@ ${THEME_CSS}
 .llamada .colgar{width:56px;height:56px;margin:14px auto 0;border-radius:50%;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;font-size:24px}
 .llamada .colgar .ico{transform:rotate(135deg)}
 .horario-nota{border-top:2px solid var(--ink);padding-top:12px}
-.nota small{display:block;margin-top:10px;font-size:13px;color:var(--suave);font-weight:600}
+.nota small{display:block;margin-top:10px;font-size:14px;color:var(--suave);font-weight:600}
 .nota small a{color:var(--ink);font-weight:800}
 
 /* cinta que corre */
-.cinta{background:var(--ink);color:var(--am);font-family:var(--cartel);font-size:clamp(22px,3vw,34px);text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:12px 0;margin:0 -20px}
+.cinta{background:var(--ink);color:var(--am);font-family:var(--cartel);font-weight:400;font-size:clamp(22px,3vw,34px);text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:12px 0;margin:0 -20px}
 .cinta span{display:inline-block;padding-left:100%;animation:correr 26s linear infinite}
 @keyframes correr{to{transform:translateX(-100%)}}
 .cinta-wrap{position:relative;transform:rotate(-1.5deg)}
@@ -168,18 +168,19 @@ ${THEME_CSS}
 .plan{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 24px 24px;display:flex;flex-direction:column}
 .plan.dest{background:var(--ink);color:var(--blanco);box-shadow:10px 10px 0 var(--rojo)}
 .plan h3{font-family:var(--cartel);font-size:40px;text-transform:uppercase;line-height:1}
-.plan .desc{margin-top:6px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
+.plan .plan-name{font-weight:400}
+.plan .desc{margin-top:6px;min-height:2.8em;font-size:15px;line-height:1.4;font-weight:600;color:var(--suave)}
 .plan.dest .desc{color:var(--suave-osc)}
-.plan .precio{margin-top:18px;font-family:var(--cartel);font-size:clamp(50px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.plan .precio{margin-top:18px;font-family:var(--cartel);font-weight:400;font-size:clamp(50px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
 .plan.dest .precio{color:var(--am)}
-.plan .iva{font-size:15px;font-weight:800}
+.plan .iva{font-size:14px;font-weight:800}
 .plan .mes{margin-top:8px;display:inline-block;align-self:flex-start;background:var(--am);color:var(--ink);padding:3px 10px;font-weight:800;font-size:16px}
 .plan details{margin-top:16px;border-top:3px solid currentColor}
 .plan summary{list-style:none;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:space-between;font-weight:800}
 .plan summary::-webkit-details-marker{display:none}
 .plan summary .ico,.faq summary .ico,.comparar summary .ico{transition:transform .2s;font-size:22px}
 details[open]>summary .ico{transform:rotate(180deg)}
-.plan ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px;font-size:15.5px;line-height:1.4}
+.plan ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px;font-size:16px;line-height:1.4}
 .plan li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
 .plan li .ico{color:var(--rojo);margin-top:2px;font-size:18px;stroke-width:3}
 .plan.dest li .ico{color:var(--am)}
@@ -198,7 +199,7 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .extra{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center;background:var(--rojo);color:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:30px clamp(22px,4vw,44px);box-shadow:10px 10px 0 var(--ink)}
 .extra h3{font-family:var(--cartel);font-size:clamp(30px,3.4vw,44px);text-transform:uppercase;line-height:1}
 .extra ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:14px 0 0;font-weight:800;font-size:15px}
-.extra .precio{font-family:var(--cartel);font-size:58px;line-height:1}
+.extra .precio{font-family:var(--cartel);font-weight:400;font-size:58px;line-height:1}
 .extra .iva{font-size:14px;font-weight:800;margin:4px 0 12px}
 .extra-linea{margin-top:40px;font-size:17px;text-align:center}
 .extra-linea .link{white-space:nowrap}
@@ -227,7 +228,7 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 #atp-chat-panel.open{display:flex}
 #atp-chat-header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--blanco);padding:10px 10px 10px 18px}
 #atp-chat-title{font-family:var(--cartel);font-size:24px;text-transform:uppercase;color:var(--am);font-weight:400}
-#atp-chat-subtitle{display:block;font-size:13px;color:var(--suave-osc)}
+#atp-chat-subtitle{display:block;font-size:14px;color:var(--suave-osc)}
 #atp-chat-close{width:44px;height:44px;border:0;background:transparent;color:var(--blanco);display:grid;place-items:center;cursor:pointer}
 #atp-chat-close .ico{font-size:22px}
 .atp-canales{padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -236,11 +237,11 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .canal{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:3px solid var(--ink);border-radius:12px;text-decoration:none;font:800 17px/1.15 var(--texto);background:var(--blanco);color:var(--ink);transition:transform 120ms ease}
 .canal:hover{transform:rotate(-1deg) scale(1.02)}
 .canal .ico{font-size:26px;flex:none}
-.canal small{display:block;font-weight:600;font-size:13px;color:var(--suave)}
+.canal small{display:block;font-weight:600;font-size:14px;color:var(--suave)}
 .canal.c-wa .ico{color:#128C4A}.canal.c-fb .ico{color:#1565D8}.canal.c-ig .ico{color:#C1357B}
 button.canal{width:100%;text-align:left;cursor:pointer}
 .canal.web{background:var(--ink);color:var(--blanco)}.canal.web small{color:var(--suave-osc)}.canal.web .ico{color:var(--am)}
-.canal-nota{font-size:13px;color:var(--suave);font-weight:600}
+.canal-nota{font-size:14px;color:var(--suave);font-weight:600}
 
 /* chat real (mismo script de siempre): primero se elige el canal */
 #atp-chat-title{display:block;line-height:1}

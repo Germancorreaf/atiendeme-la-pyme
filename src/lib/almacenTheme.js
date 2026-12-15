@@ -14,12 +14,12 @@ export const THEME_COLOR = '#E2BF5E';
 
 export const FONT_LINKS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&family=Caveat:wght@700&display=swap" rel="stylesheet">`;
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;800&family=Caveat:wght@700&display=swap" rel="stylesheet">`;
 
 export const THEME_CSS = `:root{color-scheme:light;--am:#E2BF5E;--ink:#211D18;--rojo:#A8432B;--blanco:#FBF7EE;--rojo-osc:#8E3622;--gris:#F1EEE6;--suave:color-mix(in srgb,var(--ink) 80%,transparent);--suave-osc:color-mix(in srgb,var(--blanco) 82%,transparent);--linea:color-mix(in srgb,var(--ink) 45%,transparent);--cartel:'Anton',Impact,'Arial Narrow',sans-serif;--texto:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;--mano:'Caveat',cursive;--ease:cubic-bezier(0.23,1,0.32,1);--bg:var(--am);--panel:var(--blanco);--text:var(--ink);--muted:var(--suave);--muted2:var(--suave);--line:var(--linea);--line-hard:var(--ink);--accent:var(--rojo);--ok:#1F7A45;--err:var(--rojo)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
-body{margin:0;background:var(--am);color:var(--ink);font:600 17px/1.55 var(--texto);overflow-x:clip;-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--am);color:var(--ink);font:500 17px/1.55 var(--texto);font-synthesis:none;overflow-x:clip;-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--ink);color:var(--am)}
 a{color:inherit}
 button,input,textarea,select{font-family:inherit}
@@ -51,7 +51,7 @@ section[id]{scroll-margin-top:90px}
 /* encabezado */
 .top{position:sticky;top:0;z-index:40;background:var(--am);border-bottom:3px solid var(--ink)}
 .top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px}
-.logo{font-family:var(--cartel);font-size:26px;letter-spacing:.01em;text-transform:uppercase;background:var(--ink);color:var(--am);padding:4px 12px 2px;transform:rotate(-2deg);text-decoration:none;white-space:nowrap}
+.logo{font-family:var(--cartel);font-weight:400;font-size:26px;letter-spacing:.01em;text-transform:uppercase;background:var(--ink);color:var(--am);padding:4px 12px 2px;transform:rotate(-2deg);text-decoration:none;white-space:nowrap}
 .top nav{display:flex;align-items:center;gap:20px;font-weight:800;font-size:16px}
 .top nav a{text-decoration:none;padding:8px 0}
 .top nav a:hover{text-decoration:underline;text-decoration-thickness:3px}

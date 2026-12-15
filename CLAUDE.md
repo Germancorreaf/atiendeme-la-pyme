@@ -79,8 +79,9 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
 - Los avisos de escalamiento llegan a Germán con el nombre del cliente en el asunto.
 
 ## App Review de Meta
-Instagram/Messenger: aprobado (2026-10-20). WhatsApp (Tech Provider): pendiente. Mientras la revisión de
-WhatsApp siga abierta, **no renombres los textos y botones del panel que salen en los videos** (`Conectar WhatsApp`,
+Instagram/Messenger: aprobado (2026-10-20). WhatsApp (`whatsapp_business_messaging` y
+`whatsapp_business_management`, acceso avanzado): aprobado (2026-12-11). Meta pide renovar los permisos con los
+mismos videos, así que **no renombres los textos y botones del panel que salen en ellos** (`Conectar WhatsApp`,
 `Desconectar`, tarjeta "Conexión con Meta") ni cambies `OAUTH_SCOPES` (`meta-connect.js`) ni las URLs de
 los webhooks sin avisar a Germán.
 

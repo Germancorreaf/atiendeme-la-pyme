@@ -39,7 +39,7 @@ export const CONSENT_SNIPPET = `<style>
 }
 </style>
 <div id="cookie-banner" role="region" aria-label="Preferencias de cookies" hidden>
-  <p>Usamos Google Analytics y Microsoft Clarity (graba la navegación) para mejorar el sitio, solo si aceptas. <a href="/privacidad">Política de privacidad</a>.</p>
+  <p>Usamos Google Analytics, Microsoft Clarity (graba la navegación) y Metricool para mejorar el sitio, solo si aceptas. <a href="/privacidad">Política de privacidad</a>.</p>
   <div class="cookie-actions">
     <button type="button" id="cookie-accept">Aceptar</button>
     <button type="button" id="cookie-reject">Rechazar</button>

@@ -210,4 +210,18 @@ describe('auditoría Unslop (15-dic-2026)', () => {
     const html = await page('/');
     expect(html).not.toContain('M9.937 15.5A2');
   });
+
+  it('un solo ritmo: secciones de 88 px, sin doble espacio entre secciones del mismo fondo y 40 px del título al contenido', async () => {
+    const html = await page('/');
+    expect(html).toContain('@media (min-width:901px){section{padding:88px 0}}');
+    expect(html).toContain('section:not(.negra)+section:not(.negra){padding-top:0}');
+    for (const sel of ['.rubros{margin-top:40px;', '.planes{margin-top:40px;', '.faq{margin-top:40px}']) expect(html).toContain(sel);
+  });
+
+  it('botones con un solo radio: el de la demo es igual en el menú y en la portada', async () => {
+    const html = await page('/');
+    expect(html).toMatch(/\.btn\{[^}]*border-radius:12px/);
+    expect(html).toMatch(/\.top nav \.cta\{[^}]*border-radius:12px/);
+    expect(html).not.toMatch(/\.top nav \.cta\{[^}]*border-radius:999px/);
+  });
 });

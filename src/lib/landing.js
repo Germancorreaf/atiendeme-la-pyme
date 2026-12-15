@@ -130,8 +130,8 @@ ${THEME_CSS}
 .pausa .ico{stroke-width:2}
 
 /* rubros */
-.rubros{margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.rubro{display:flex;align-items:center;gap:12px;min-height:76px;background:var(--blanco);border:3px solid var(--ink);border-radius:10px;padding:14px 16px;text-decoration:none;font:800 18px/1.15 var(--texto);transition:transform 120ms ease,background 120ms ease}
+.rubros{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.rubro{display:flex;align-items:center;gap:12px;min-height:76px;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:16px;text-decoration:none;font:800 18px/1.15 var(--texto);transition:transform 120ms ease,background 120ms ease}
 .rubro:hover{background:var(--ink);color:var(--am)}
 .rubro .ico{font-size:28px;color:var(--ink)}
 .rubro:hover .ico{color:var(--am)}
@@ -139,7 +139,7 @@ ${THEME_CSS}
 
 /* pasos/papeles con borde rasgado */
 .papeles{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
-.papel{position:relative;background:var(--blanco);border:3px solid var(--ink);padding:30px 22px 24px;border-radius:4px}
+.papel{position:relative;background:var(--blanco);border:3px solid var(--ink);padding:28px 24px 24px;border-radius:6px}
 .papel::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 6px 0,transparent 6px,var(--blanco) 6.5px) 0 0/12px 10px repeat-x}
 .papel .n{position:absolute;top:-24px;right:16px;width:54px;height:54px;border-radius:50%;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;border:3px solid var(--ink);font-size:24px}
 .papel h3{font-family:var(--cartel);font-size:28px;text-transform:uppercase;line-height:1;margin:0 0 10px}
@@ -150,7 +150,7 @@ ${THEME_CSS}
 .negra h2{color:var(--blanco)}
 .negra .lead{color:var(--suave-osc)}
 .dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
-.canales{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.canales{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
 .canales span{display:inline-flex;align-items:center;gap:8px;background:var(--am);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:16px}
 .negra .nota{color:var(--ink);box-shadow:10px 10px 0 var(--rojo)}
 .nota.horario{padding:26px 26px 22px}
@@ -163,7 +163,7 @@ ${THEME_CSS}
 .negra .btns .btn{border-color:var(--am)}
 
 /* precios */
-.planes{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
+.planes{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
 .plan{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 24px 24px;display:flex;flex-direction:column}
 .plan.dest{background:var(--ink);color:var(--blanco);box-shadow:10px 10px 0 var(--rojo)}
 .plan h3{font-family:var(--cartel);font-size:40px;text-transform:uppercase;line-height:1}
@@ -203,11 +203,13 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .extra-linea{margin-top:40px;font-size:17px;text-align:center}
 .extra-linea .link{white-space:nowrap}
 #canales .lead{max-width:52ch}
-@media (min-width:901px){section{padding:104px 0}}
+@media (min-width:901px){section{padding:88px 0}}
+/* dos secciones seguidas sobre el mismo fondo comparten un solo espacio */
+section:not(.negra)+section:not(.negra){padding-top:0}
 .contacto.solo{grid-template-columns:minmax(0,1fr)}
 
 /* preguntas */
-.faq{margin-top:36px}
+.faq{margin-top:40px}
 .faq details{border-top:2px dashed var(--linea)}
 .faq details:first-of-type{border-top:0}
 .faq summary{list-style:none;cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:800 19px/1.3 var(--texto);padding:8px 0}
@@ -257,7 +259,7 @@ button.canal{width:100%;text-align:left;cursor:pointer}
 .atp-msg.human{align-self:flex-start;background:var(--am);border:2px solid var(--ink);border-bottom-left-radius:4px}
 .atp-msg.atp-system{align-self:center;max-width:100%;background:none;padding:2px;font-size:13px;color:var(--suave);text-align:center}
 .atp-retry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
-.atp-retry button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--am);font:800 15px var(--texto);cursor:pointer;color:var(--ink)}
+.atp-retry button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:var(--am);font:800 15px var(--texto);cursor:pointer;color:var(--ink)}
 .atp-retry a{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 #atp-chat-input-wrap{padding:0 16px 16px}
 #atp-chat-input-row{display:flex;gap:8px;align-items:center}

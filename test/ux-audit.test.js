@@ -164,4 +164,13 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
     expect(html).not.toContain('.ob-help a{color:var(--rojo)');
     expect(html).not.toContain('border-left-width:8px');
   });
+
+  it('segunda tanda: campos con name, puntos suspensivos tipográficos y botón flotante con área segura', async () => {
+    const home = await page('/');
+    expect(home).toContain('id="atp-chat-input" name="mensaje"');
+    expect(home).toContain('right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))');
+    expect(home).not.toContain('escribiendo...');
+    expect(await page('/demo')).toContain('id="demoInput" name="mensaje"');
+    expect(CONSENT_SNIPPET).toContain('font-size:13px;line-height:1.4');
+  });
 });

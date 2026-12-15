@@ -815,7 +815,7 @@ export function renderDemoPage() {
         <div class="demo-head"><div><b id="demoName">Negocio de ejemplo</b><small>negocio ficticio · asistente de IA</small></div><a id="demoWa" href="https://wa.me/${ATIENDEME_WHATSAPP}" target="_blank" rel="noopener">Seguir en WhatsApp</a></div>
         <div class="demo-log" id="demoLog" aria-live="polite"></div>
         <div class="demo-chips" id="demoChips"></div>
-        <form class="demo-form" id="demoForm" autocomplete="off"><label for="demoInput" class="sr-only">Tu mensaje</label><input id="demoInput" maxlength="600" placeholder="Escribe como cliente, por ejemplo: ¿tienen hora mañana?" required><button id="demoSend" type="submit">Enviar</button></form>
+        <form class="demo-form" id="demoForm" autocomplete="off"><label for="demoInput" class="sr-only">Tu mensaje</label><input id="demoInput" name="mensaje" maxlength="600" placeholder="Escribe como cliente, por ejemplo: ¿tienen hora mañana?" required><button id="demoSend" type="submit">Enviar</button></form>
         <p class="demo-foot">Negocio de ejemplo: los precios y horarios son de muestra y no se reserva nada real. No guardamos esta conversación; no escribas datos personales.</p>
       </div>
     </div>

@@ -31,10 +31,10 @@ export const CONSENT_SNIPPET = `<style>
 #cookie-banner #cookie-accept{background:var(--line-hard);color:var(--bg);}
 #cookie-banner button:hover{transform:rotate(-1.5deg);}
 @media (max-width:768px){
-  #cookie-banner{left:0;right:0;bottom:0;width:auto;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border:none;border-top:3px solid var(--line-hard);border-radius:0;box-shadow:none;}
+  #cookie-banner{left:0;right:0;bottom:0;width:auto;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:13px;line-height:1.4;gap:8px;border:none;border-top:3px solid var(--line-hard);border-radius:0;box-shadow:none;}
   #cookie-banner p{flex-basis:100%;}
   #cookie-banner .cookie-actions{width:100%;}
-  #cookie-banner button{flex:1;}
+  #cookie-banner button{flex:1;font-size:14px;padding:8px 14px;}
   body.cookie-open #atp-chat-btn,body.cookie-open .m-cta{margin-bottom:var(--cookie-h,0px);}
 }
 </style>

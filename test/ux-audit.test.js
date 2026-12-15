@@ -178,7 +178,8 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
     const home = await page('/');
     expect(home).toContain('.lado{position:relative;align-self:start;');
     expect(home).toContain('@media (min-width:901px){.hero h1{height:3.6em}}');
-    expect(home).toContain('background:#1D6FD0;color:#fff');
+    // El globo de salida ahora es tinta sobre papel (ver iPhones integrados, Unslop).
+    expect(home).toContain('.hp-ig-body .hp-msg.out{align-self:flex-end;background:var(--ink);color:var(--blanco);}');
   });
 });
 
@@ -239,5 +240,14 @@ describe('auditoría Unslop (15-dic-2026)', () => {
   it('la banda de canales usa las dos columnas en escritorio', async () => {
     const html = await page('/');
     expect(html).toMatch(/<section id="canales" class="negra"[^>]*>\s*<div class="in dos">\s*<h2 id="t-can">/);
+  });
+
+  it('los iPhones del inicio usan el marco, la sombra dura, la tipografía y la paleta del sitio, con un rótulo por canal', async () => {
+    const html = await page('/');
+    const css = html.slice(html.indexOf('/* 3 iPhones'), html.indexOf('.lado .tabs{display:none}'));
+    expect(css).toContain('background:var(--ink);border:.2em solid var(--ink);box-shadow:.75em .75em 0 var(--rojo);');
+    expect(css).toContain('font-family:var(--texto);');
+    expect(css).not.toMatch(/linear-gradient|#1D6FD0|#d9fdd3|#00a884|#ff3b30/);
+    for (const label of ['Instagram', 'WhatsApp', 'Llamada']) expect(css).toContain(`::after{content:"${label}"}`);
   });
 });

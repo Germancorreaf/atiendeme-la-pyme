@@ -121,7 +121,7 @@ describe('POST /api/demo', () => {
     await workerEnv.RATE_LIMIT_KV.put(`rl:demo-ip:${ip}`, JSON.stringify({ count: DEMO_DAILY_PER_IP, resetAt: Date.now() + 3600000 }));
     const res = await onRequestPostDemo({ request: demoReq({ demo: 'spa', messages: [{ role: 'user', content: 'hola' }] }, { ip }), env: demoEnv() });
     expect(res.status).toBe(429);
-    expect((await res.json()).error).toMatch(/demo de 20 minutos/);
+    expect((await res.json()).error).toMatch(/llamada de 20 minutos/);
     expect(calls.claude).toHaveLength(0);
   });
 });

@@ -60,3 +60,36 @@ describe('auditoría de diseño y UX', () => {
     expect(await page('/')).toContain('color-scheme:dark;');
   });
 });
+
+describe('auditoría de diseño y UX: segunda tanda', () => {
+  it('el CSS del menú vive en un solo lugar y lo usan todas las plantillas', async () => {
+    const { NAV_CSS } = await import('../src/lib/siteNav.js');
+    for (const path of ['/', '/privacidad', '/terminos', '/onboarding', '/demo', '/chatbot-ia-para-veterinarias']) {
+      const html = await page(path);
+      expect(html, path).toContain(NAV_CSS);
+      expect(html.split('.menu-panel{position:fixed').length, path).toBe(2);
+    }
+  });
+
+  it('las páginas por rubro también muestran Precios y la demo en el encabezado de escritorio', async () => {
+    const html = await page('/chatbot-ia-para-veterinarias');
+    expect(html).toContain('<nav class="nav-links" aria-label="Secciones">');
+    expect(html).toContain('<a href="/#precios">Precios</a>');
+  });
+
+  it('cada tarjeta de plan muestra su nombre corto', async () => {
+    const html = await page('/');
+    const names = [...html.matchAll(/<b class="plan-name">([^<]+)<\/b>/g)].map((m) => m[1]);
+    expect(names).toEqual(['Básico', 'Recomendado', 'Experto']);
+  });
+
+  it('en ninguna página la conversación con el equipo se llama "demo"', async () => {
+    for (const path of ['/', '/privacidad', '/demo', '/chatbot-ia-para-veterinarias', '/no-existe']) {
+      expect(await page(path), path).not.toMatch(/Agendar demo|demo de 20 minutos/);
+    }
+  });
+});
+
+it('la tarjeta Recomendado no repite "RECOMENDADO" en una etiqueta encima de su nombre', async () => {
+  expect(await page('/')).not.toContain('<div class="plan-badge">');
+});

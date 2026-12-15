@@ -103,7 +103,7 @@ describe('diseño almacén en todo el sitio (15-dic-2026)', () => {
     expect(html).toMatch(/<div id="atp-chat-panel" class="elige"/);
     expect(html).toContain('id="atp-chat-aqui"');
     expect(html).toContain('href="https://wa.me/56922053594?text=');
-    expect(html).toContain('href="https://m.me/atiendemelapyme"');
+    expect(html).toContain('href="https://www.facebook.com/atiendemelapyme"');
     expect(html).toContain('href="https://ig.me/m/atiendemelapyme"');
     // Los planes y "Agendar llamada" saltan directo al chat de la página.
     expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan], #cta-final-agendar')");
@@ -230,7 +230,7 @@ describe('auditoría Unslop (15-dic-2026)', () => {
     const html = await page('/');
     expect(html).not.toContain('rotate(-1.5deg) scale(1.03)');
     expect(html).not.toContain('scale(1.02)');
-    expect(html).toContain('.btn:hover{background:var(--ink);color:var(--am)}');
+    expect(html).toContain('.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);background:var(--ink);color:var(--am)}');
     expect(html).not.toContain('attnPulse');
     expect(html).toContain('#atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}');
     expect(html).not.toContain('<span class="n">');
@@ -249,5 +249,12 @@ describe('auditoría Unslop (15-dic-2026)', () => {
     expect(css).toContain('font-family:var(--texto);');
     expect(css).not.toMatch(/linear-gradient|#1D6FD0|#d9fdd3|#00a884|#ff3b30/);
     for (const label of ['Instagram', 'WhatsApp', 'Llamada']) expect(css).toContain(`::after{content:"${label}"}`);
+  });
+
+  it('el botón se hunde 2 px contra su sombra al pasar el mouse, sin giro ni escala', async () => {
+    const html = await page('/');
+    expect(html).toContain('.btn{');
+    expect(html).toMatch(/\.btn\{[^}]*box-shadow:4px 4px 0 var\(--ink\)/);
+    expect(html).not.toContain('.btn:hover{transform:rotate');
   });
 });

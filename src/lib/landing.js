@@ -218,7 +218,7 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .contacto{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
 
 /* chat flotante */
-.flotante{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:10px;align-items:center}
+.flotante{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:50;display:flex;gap:10px;align-items:center}
 .flotante .m-cta{display:none!important;min-height:56px;padding:0 18px;font-size:15px}
 #atp-chat-btn{width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--rojo);color:var(--blanco);display:grid;place-items:center;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
 #atp-chat-btn .ico{font-size:26px}
@@ -342,7 +342,7 @@ ${siteHeader({ home: true })}
               <div class="hp-msg in">Sí, el sábado si se puede 🙏</div>
               <div class="hp-msg out">Perfecto ✓ Sábado 10:00 confirmado</div>
             </div>
-            <div class="hp-input"><span class="hp-circle">+</span><span class="hp-field">Mensaje...</span></div>
+            <div class="hp-input"><span class="hp-circle">+</span><span class="hp-field">Mensaje…</span></div>
             <div class="hp-home"></div>
           </div></div>
 
@@ -464,7 +464,7 @@ ${siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' 
   <div id="atp-chat-messages" aria-live="polite"></div>
   <div id="atp-chat-input-wrap">
     <div id="atp-chat-input-row">
-      <input id="atp-chat-input" type="text" placeholder="Escribe tu mensaje…" aria-label="Escribe tu mensaje" autocomplete="off" enterkeyhint="send">
+      <input id="atp-chat-input" name="mensaje" type="text" placeholder="Escribe tu mensaje…" aria-label="Escribe tu mensaje" autocomplete="off" enterkeyhint="send">
       <button type="button" id="atp-chat-send" aria-label="Enviar mensaje"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></svg></button>
     </div>
   </div>
@@ -582,7 +582,7 @@ document.addEventListener('click', function(e){
       const rg = greetings[Math.floor(Math.random() * greetings.length)];
       addBubble(rg.first, 'bot');
       setTimeout(() => {
-        addBubble('✏️ escribiendo...', 'bot-typing');
+        addBubble('✏️ escribiendo…', 'bot-typing');
       }, 800);
       setTimeout(() => {
         document.querySelectorAll('.bot-typing').forEach(el => el.remove());
@@ -683,7 +683,7 @@ document.addEventListener('click', function(e){
     }
 
     history.push({ role: 'user', content: text });
-    const loadingDiv = addBubble('...', 'bot');
+    const loadingDiv = addBubble('…', 'bot');
 
     try {
       const res = await fetch('/api/chat', {
@@ -732,7 +732,7 @@ document.addEventListener('click', function(e){
         }
 
         if (scheduleData && scheduleData.action === 'schedule') {
-          addBubble('Procesando tu cita...', 'bot');
+          addBubble('Procesando tu cita…', 'bot');
 
           try {
             const scheduleRes = await fetch('/api/schedule', {

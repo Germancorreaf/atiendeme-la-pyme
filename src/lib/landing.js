@@ -40,11 +40,12 @@ ${THEME_CSS}
 .hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:36px;align-items:center;padding:36px 0 64px}
 .hero h1{margin:18px 0 0;font-family:var(--cartel);font-size:clamp(56px,6.2vw,88px);line-height:.9;text-transform:uppercase}
 .hero h1 span{display:block}
+@media (min-width:901px){.hero h1{height:3.6em}}
 .hero h1 .red{color:var(--rojo)}
 .hero h1 .box{display:inline-block;background:var(--ink);color:var(--am);padding:0 .12em;transform:rotate(-1.5deg)}
 .hero .sub{margin-top:20px;max-width:560px;font-size:19px;line-height:1.5}
 .hero .sub b{background:var(--blanco);padding:0 4px}
-.lado{position:relative;container-type:inline-size;margin-right:-56px}
+.lado{position:relative;align-self:start;container-type:inline-size;margin-right:-56px}
 .nota{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 22px 18px;box-shadow:10px 10px 0 var(--ink)}
 
 .nota h3{font-family:var(--cartel);font-size:24px;text-transform:uppercase;margin:4px 0 12px;line-height:1.1}
@@ -73,7 +74,7 @@ ${THEME_CSS}
 .hp-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:.55em;padding:.8em .8em 1em;overflow:hidden;}
 .hp-msg{max-width:84%;font-size:1.12em;line-height:1.32;padding:.6em .85em;border-radius:1.25em !important;}
 .hp-ig-body .hp-msg.in{align-self:flex-start;background:#efefef;}
-.hp-ig-body .hp-msg.out{align-self:flex-end;background:#3797f0;color:#fff;}
+.hp-ig-body .hp-msg.out{align-self:flex-end;background:#1D6FD0;color:#fff;}
 .hp-wa-head{background:#f7f7f7;}
 .hp-wa .hp-status{background:#f7f7f7;}
 .hp-wa-body{background:#efeae2;}

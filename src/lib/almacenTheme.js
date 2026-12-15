@@ -69,10 +69,20 @@ section[id]{scroll-margin-top:90px}
 /* pie */
 .pie{background:var(--ink);color:var(--blanco);padding:48px 0 110px;font-size:15px}
 .pie .logo{display:inline-block;background:var(--am);color:var(--ink)}
-.pie nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:22px}
-.pie nav a{text-decoration:none;padding:6px 0;font-weight:600}
-.pie nav a:hover{color:var(--am);text-decoration:underline}
-.pie .legal{margin-top:20px;color:var(--suave-osc);font-weight:400}
+.pie .cols{display:grid;grid-template-columns:1.5fr 1fr 1.1fr .9fr 1.3fr;gap:40px}
+.pie .marca p{margin-top:20px;max-width:34ch;color:var(--suave-osc);font-weight:500;line-height:1.6}
+.pie .redes{display:flex;gap:12px;margin-top:24px}
+.pie .redes a{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--suave-osc);border-radius:12px;font-size:22px;transition:background-color 120ms ease,color 120ms ease}
+.pie .redes a:hover{background:var(--am);color:var(--ink);border-color:var(--am)}
+.pie .col-t{margin:0 0 20px;font:800 17px/1.2 var(--texto);color:var(--blanco)}
+.pie ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pie ul a{text-decoration:none;font-weight:500;font-size:15px;color:var(--suave-osc)}
+.pie ul a:hover{color:var(--am);text-decoration:underline}
+.pie .contacto-pie a{display:flex;align-items:center;gap:10px}
+.pie .contacto-pie .ico{font-size:20px;color:var(--blanco)}
+.pie .pie-fin{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-top:56px;padding-top:24px;border-top:1px solid var(--suave-osc);font-size:14px;color:var(--suave-osc)}
+@media (max-width:1000px){.pie .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}.pie .marca{grid-column:1/-1}}
+@media (max-width:460px){.pie .cols{grid-template-columns:1fr}}
 @media (max-width:900px){.top nav{display:none}.menu{display:block}}
 @media (max-width:640px){.in{padding:0 18px}section{padding:56px 0}body{font-size:16px}.logo{font-size:22px}.btn{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}`;
@@ -122,20 +132,54 @@ export const RUBRO_LINKS = [
   ['/chatbot-ia-para-spa-y-masajes', 'Spa y masajes'],
 ];
 
+const ICON = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON_MAIL = ICON('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>');
+const ICON_PHONE = ICON('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>');
+const ICON_WA = ICON('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>');
+const ICON_IG = ICON('<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>');
+const ICON_FB = ICON('<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>');
+
 export function siteFooter({ extra = '' } = {}) {
+  const lista = (items) => `<ul>${items.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>`;
   return `<footer class="pie">
   <div class="in">
-    <a class="logo" href="/" translate="no">Atiéndeme la Pyme</a>
-    <nav class="links rubros" aria-label="Chatbot por canal y rubro">
-      ${RUBRO_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join('\n      ')}
-    </nav>
-    <nav aria-label="Legal">
-      <a href="/terminos">Términos</a>
-      <a href="/privacidad">Privacidad</a>
-      <a href="mailto:hola@atiendemelapyme.cl">Contacto</a>
-      <a href="https://instagram.com/atiendemelapyme" target="_blank" rel="noopener">Instagram</a>${extra}
-    </nav>
-    <p class="legal">© 2026 Atiéndeme la Pyme</p>
+    <div class="cols">
+      <div class="marca">
+        <a class="logo" href="/" translate="no">Atiéndeme la Pyme</a>
+        <p>Tu asistente de IA responde y agenda las consultas de noche y el fin de semana.</p>
+        <div class="redes">
+          <a href="https://wa.me/56922053594" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON_WA}</a>
+          <a href="https://instagram.com/atiendemelapyme" target="_blank" rel="noopener" aria-label="Instagram">${ICON_IG}</a>
+          <a href="https://www.facebook.com/atiendemelapyme" target="_blank" rel="noopener" aria-label="Facebook">${ICON_FB}</a>
+        </div>
+      </div>
+      <div class="col">
+        <h2 class="col-t">Producto</h2>
+        ${lista([['/#solucion', 'Solución'], ['/#precios', 'Precios'], ['/#faq', 'Preguntas'], ['/#contacto', 'Agendar llamada']])}
+      </div>
+      <div class="col">
+        <h2 class="col-t">Rubros</h2>
+        <nav class="pie-rubros" aria-label="Chatbot por canal y rubro">${lista(RUBRO_LINKS)}</nav>
+      </div>
+      <div class="col">
+        <h2 class="col-t">Legal</h2>
+        <ul>
+          <li><a href="/terminos">Términos</a></li>
+          <li><a href="/privacidad">Privacidad</a></li>${extra ? extra.replace(/<a /g, '<li><a ').replace(/<\/a>/g, '</a></li>') : ''}
+        </ul>
+      </div>
+      <div class="col">
+        <h2 class="col-t">Contacto</h2>
+        <ul class="contacto-pie">
+          <li><a href="mailto:hola@atiendemelapyme.cl">${ICON_MAIL}<span>hola@atiendemelapyme.cl</span></a></li>
+          <li><a href="https://wa.me/56922053594" target="_blank" rel="noopener">${ICON_PHONE}<span>+56 9 2205 3594</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pie-fin">
+      <p>© 2026 Atiéndeme la Pyme</p>
+      <p>Todos los derechos reservados</p>
+    </div>
   </div>
 </footer>`;
 }

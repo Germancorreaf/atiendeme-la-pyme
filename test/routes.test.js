@@ -146,7 +146,7 @@ describe('SEO y conversión de la landing', () => {
     expect(contacto.match(/<a /g)).toHaveLength(1);
     expect(contacto).toContain('id="cta-final-agendar"');
     expect(html).toContain('data-cta="chat_canal_whatsapp"');
-    expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl">Contacto</a>');
+    expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl">');
   });
 
   it('la analítica solo se carga desde el banner de consentimiento', async () => {

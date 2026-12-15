@@ -441,7 +441,6 @@ ${siteHeader({ home: true })}
     <div>
       <h2 id="t-con">Veámoslo en tu negocio</h2>
       <p class="lead">En una llamada de 20 minutos revisamos las consultas que más recibes y te mostramos cómo las respondería tu asistente.</p>
-      <p class="mano mano-contacto">sin costo, sin compromiso</p>
       <div class="btns"><a class="btn solid" href="#contacto" id="cta-final-agendar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Agendar llamada gratis</a></div>
     </div>
   </div>

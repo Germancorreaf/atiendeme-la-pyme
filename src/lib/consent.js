@@ -19,17 +19,26 @@ const PIXEL_JS = `var img = new Image(1, 1); img.referrerPolicy = 'no-referrer-w
 export const PIXEL_IF_CONSENTED = `<script>(function(){ try { if (localStorage.getItem('atp_analytics_consent') !== 'granted') return; } catch (e) { return; } ${PIXEL_JS} })();</script>`;
 
 export const CONSENT_SNIPPET = `<style>
-#cookie-banner{position:fixed;left:24px;bottom:24px;z-index:45;width:min(440px,calc(100vw - 48px));padding:20px;background:var(--panel);border:2px solid var(--line-hard);box-shadow:6px 6px 0 var(--accent);font-size:12px;line-height:1.7;color:var(--muted);}
+/* Barra baja y compacta: no tapa los botones del inicio. En escritorio queda a la
+   derecha, al lado del botón del chat; en móvil ocupa el borde inferior y sube el
+   botón del chat y la barra "Probar demo gratis" mientras está abierta. */
+#cookie-banner{position:fixed;left:auto;right:104px;bottom:24px;z-index:45;width:min(620px,50vw);display:flex;align-items:center;gap:12px 20px;padding:14px 18px;background:var(--panel);border:2px solid var(--line-hard);box-shadow:6px 6px 0 var(--accent);font-size:12px;line-height:1.6;color:var(--muted);}
 #cookie-banner[hidden]{display:none;}
-#cookie-banner p{margin:0 0 14px;}
-#cookie-banner a{color:var(--text);text-decoration:underline;}
-#cookie-banner .cookie-actions{display:flex;gap:10px;}
-#cookie-banner button{flex:1;min-height:44px;padding:10px 14px;background:var(--bg);color:var(--text);border:2px solid var(--line-hard);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+#cookie-banner p{margin:0;flex:1;min-width:0;}
+#cookie-banner a{color:var(--text);text-decoration:underline;text-underline-offset:3px;}
+#cookie-banner .cookie-actions{display:flex;gap:10px;flex-shrink:0;}
+#cookie-banner button{min-height:44px;padding:10px 16px;background:var(--bg);color:var(--text);border:2px solid var(--line-hard);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
 #cookie-banner button:hover{background:var(--text);color:var(--ink);}
-@media (max-width:768px){#cookie-banner{left:16px;bottom:84px;width:calc(100vw - 32px);}}
+@media (max-width:768px){
+  #cookie-banner{left:0;right:0;bottom:0;width:auto;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border:none;border-top:2px solid var(--line-hard);box-shadow:none;}
+  #cookie-banner p{flex-basis:100%;}
+  #cookie-banner .cookie-actions{width:100%;}
+  #cookie-banner button{flex:1;}
+  body.cookie-open #atp-chat-btn,body.cookie-open .m-cta{margin-bottom:var(--cookie-h,0px);}
+}
 </style>
 <div id="cookie-banner" role="region" aria-label="Preferencias de cookies" hidden>
-  <p>Usamos Google Analytics y Microsoft Clarity, que incluye grabaciones de la navegación, para entender cómo se usa este sitio. Solo se activan si aceptas. <a href="/privacidad">Política de privacidad</a>.</p>
+  <p>Usamos Google Analytics y Microsoft Clarity (graba la navegación) para mejorar el sitio, solo si aceptas. <a href="/privacidad">Política de privacidad</a>.</p>
   <div class="cookie-actions">
     <button type="button" id="cookie-accept">Aceptar</button>
     <button type="button" id="cookie-reject">Rechazar</button>
@@ -41,6 +50,12 @@ export const CONSENT_SNIPPET = `<style>
   var banner = document.getElementById('cookie-banner');
   function read(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function save(v){ try { localStorage.setItem(KEY, v); } catch (e) {} }
+  // Mientras el banner está abierto, en móvil los botones fijos suben su alto (--cookie-h).
+  function show(open){
+    banner.hidden = !open;
+    document.body.classList.toggle('cookie-open', open);
+    document.documentElement.style.setProperty('--cookie-h', open ? banner.offsetHeight + 'px' : '0px');
+  }
   var loaded = false;
   var pixelSent = false;
   function sendPixel(){
@@ -82,17 +97,17 @@ export const CONSENT_SNIPPET = `<style>
     triggers.forEach(function(t){ window.addEventListener(t, loadAnalytics, { passive: true }); });
     window.addEventListener('load', function(){ setTimeout(loadAnalytics, 6000); });
   } else if (choice !== 'denied') {
-    banner.hidden = false;
+    show(true);
   }
   document.addEventListener('click', function(e){
-    if (e.target.closest('#cookie-accept')) { save('granted'); banner.hidden = true; sendPixel(); loadAnalytics(); }
+    if (e.target.closest('#cookie-accept')) { save('granted'); show(false); sendPixel(); loadAnalytics(); }
     else if (e.target.closest('#cookie-reject')) {
       var had = read() === 'granted' || loaded;
-      save('denied'); banner.hidden = true; clearCookies();
+      save('denied'); show(false); clearCookies();
       // Los scripts ya cargados no se pueden descargar: recargar los saca de la página.
       if (had) location.reload();
     }
-    else if (e.target.closest('.cookie-settings')) { e.preventDefault(); banner.hidden = false; }
+    else if (e.target.closest('.cookie-settings')) { e.preventDefault(); show(true); }
   });
 })();
 </script>`;

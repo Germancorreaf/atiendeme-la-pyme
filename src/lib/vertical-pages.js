@@ -52,8 +52,8 @@ body.menu-open .nav-toggle .bars span:nth-child(1){transform:translateY(4px) rot
 body.menu-open .nav-toggle .bars span:nth-child(2){transform:translateY(-4px) rotate(-45deg);}
 .menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);opacity:0;pointer-events:none;transition:opacity 200ms var(--ease);z-index:39;}
 body.menu-open .menu-overlay{opacity:1;pointer-events:auto;}
-.menu-panel{position:fixed;top:0;right:0;height:100%;width:clamp(300px,36vw,420px);background:var(--bg);border-left:2px solid var(--line-hard);display:flex;flex-direction:column;padding:96px 32px 32px;overflow-y:auto;z-index:40;transform:translateX(105%);transition:transform 300ms var(--ease);}
-body.menu-open .menu-panel{transform:translateX(0);}
+.menu-panel{position:fixed;top:0;right:0;height:100%;width:clamp(300px,36vw,420px);background:var(--bg);border-left:2px solid var(--line-hard);display:flex;flex-direction:column;padding:96px 32px 32px;overflow-y:auto;z-index:40;transform:translateX(105%);visibility:hidden;transition:transform 300ms var(--ease),visibility 0s linear 300ms;}
+body.menu-open .menu-panel{transform:translateX(0);visibility:visible;transition:transform 300ms var(--ease),visibility 0s;}
 .menu-list{list-style:none;margin:0 0 auto;padding:0;display:flex;flex-direction:column;counter-reset:mi;}
 .menu-list li{counter-increment:mi;border-bottom:1px solid var(--line);}
 .menu-list a{display:flex;align-items:baseline;gap:14px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.9rem;line-height:1.1;letter-spacing:-0.01em;text-transform:uppercase;padding:18px 2px;opacity:0;transform:translateX(20px);transition:opacity 250ms var(--ease),transform 250ms var(--ease),color 150ms var(--ease),padding-left 150ms var(--ease);}
@@ -100,7 +100,7 @@ footer .links a:hover{color:var(--accent);background:var(--panel);}
 @media (max-width:768px){.hero{padding:120px 20px 60px;}.sec-head,.content-body{padding-left:20px;padding-right:20px;}.menu-list a{font-size:1.5rem;}}
 @media (max-width:480px){html{scroll-padding-top:64px;}.nav-logo{padding:14px 14px;font-size:11px;}.nav-toggle{padding:0 18px;font-size:11px;}.hero{padding:104px 16px 48px;}.hero .sub{font-size:13px;}.btn-row{flex-direction:column;gap:14px;}.btn-primary,.btn-outline{width:100%;text-align:center;}.menu-panel{width:min(100vw - 16px,320px);padding:88px 20px 20px;}.menu-list a{font-size:1.3rem;}}
 .crumbs{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin:0 0 24px;}
-.crumbs a{color:var(--muted);}
+.crumbs a{color:var(--muted);display:inline-block;padding:12px 0;margin:-12px 0;}
 .crumbs a:hover{color:var(--accent);}
 .content-body h3{font-family:'Space Grotesk',sans-serif;font-size:18px;margin:28px 0 8px;color:var(--text);}
 .chat-demo{border:1px solid var(--line);background:var(--panel);padding:20px;max-width:560px;display:flex;flex-direction:column;gap:10px;margin:0 0 10px;}
@@ -785,14 +785,14 @@ export function getVerticalPage(slug) {
 const DEMO_PAGE_STYLE = `.demo-wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:0;border-top:1px solid var(--line);}
 .demo-rubros{border-right:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:8px;}
 .demo-rubros p{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
-.demo-rubro{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px 14px;font-size:13px;transition:border-color 150ms var(--ease),background 150ms var(--ease);}
+.demo-rubro{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);min-height:44px;padding:12px 14px;font-size:13px;transition:border-color 150ms var(--ease),background 150ms var(--ease);}
 .demo-rubro:hover{border-color:var(--accent);}
 .demo-rubro[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700;}
 .demo-chat{display:flex;flex-direction:column;min-height:560px;background:var(--panel);}
 .demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);}
 .demo-head b{font-family:'Space Grotesk',sans-serif;font-size:16px;}
 .demo-head small{display:block;font-size:11px;color:var(--muted2);letter-spacing:.06em;}
-.demo-head a{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:8px 12px;}
+.demo-head a{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:8px 14px;}
 .demo-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;max-height:62vh;min-height:320px;}
 .demo-msg{max-width:84%;padding:10px 14px;font-size:13.5px;line-height:1.6;border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word;}
 .demo-msg.user{align-self:flex-end;background:var(--accent);border-color:var(--accent);color:var(--ink);}
@@ -800,10 +800,10 @@ const DEMO_PAGE_STYLE = `.demo-wrap{display:grid;grid-template-columns:minmax(0,
 .demo-msg.note{align-self:center;max-width:100%;border:none;color:var(--muted2);font-size:12px;text-align:center;padding:4px;}
 .demo-msg.typing{color:var(--muted2);}
 .demo-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px;}
-.demo-chips button{background:var(--bg);color:var(--text);border:1px solid var(--accent);padding:8px 12px;font-size:12px;}
+.demo-chips button{min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--accent);padding:8px 14px;font-size:13px;}
 .demo-chips button:hover{background:var(--accent);color:var(--ink);}
 .demo-form{display:flex;border-top:1px solid var(--line);}
-.demo-form input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:none;padding:16px 20px;font-family:inherit;font-size:14px;}
+.demo-form input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:none;padding:16px 20px;font-family:inherit;font-size:16px;}
 .demo-form input:focus{outline:2px solid var(--accent);outline-offset:-2px;}
 .demo-form button{background:var(--accent);color:var(--ink);border:none;padding:0 24px;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;}
 .demo-form button:disabled{opacity:.5;cursor:wait;}
@@ -832,12 +832,19 @@ function select(key, fromUser){
   setChips(d.sugerencias);
   if (fromUser) { track('demo_rubro', { rubro: key }); try { history.replaceState(null, '', '/demo?rubro=' + key); } catch (e) {} input.focus(); }
 }
+// Si falla: el mensaje vuelve al campo (no hay que reescribirlo) y basta con tocar Enviar.
+function failed(text, userMsg, why){
+  userMsg.remove();
+  input.value = text;
+  add('note', why + ' Tu mensaje quedó en el campo: toca Enviar para reintentar.');
+  input.focus();
+}
 function send(text){
   text = String(text || '').trim();
   if (!text || busy || !current) return;
   busy = true; sendBtn.disabled = true; setChips([]);
   messages.push({ role: 'user', content: text.slice(0, 600) });
-  add('user', text); input.value = '';
+  var userMsg = add('user', text); input.value = '';
   var typing = add('bot typing', 'Escribiendo…');
   track('demo_message', { rubro: current, n: messages.length });
   fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: current, messages: messages }) })
@@ -846,7 +853,8 @@ function send(text){
       typing.remove();
       if (!res.ok) {
         messages.pop();
-        add('note', res.status === 429 && res.j && res.j.error ? res.j.error : 'No pude responder ahora. Intenta de nuevo en un momento.');
+        if (res.status === 429 && res.j && res.j.error) { add('note', res.j.error); return; }
+        failed(text, userMsg, 'No pude responder ahora.');
         return;
       }
       var bubbles = res.j.bubbles || [];
@@ -854,7 +862,7 @@ function send(text){
       messages.push({ role: 'assistant', content: bubbles.join('\\n\\n') + (res.j.options && res.j.options.length ? '\\nOPCIONES: ' + res.j.options.join(' | ') : '') });
       setChips(res.j.options);
     })
-    .catch(function(){ typing.remove(); messages.pop(); add('note', 'No pude responder ahora. Revisa tu conexión e intenta de nuevo.'); })
+    .catch(function(){ typing.remove(); messages.pop(); failed(text, userMsg, 'No pude conectarme. Revisa tu conexión.'); })
     .then(function(){ busy = false; sendBtn.disabled = false; });
 }
 document.querySelectorAll('.demo-rubro').forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.key, true); }); });

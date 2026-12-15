@@ -20,7 +20,7 @@ export const DEMO_DAILY_GLOBAL = 1500;
 export const DEMO_WHATSAPP_DAILY_PER_NUMBER = 40;
 const WHATSAPP_DEMO_TTL_SECONDS = 24 * 60 * 60;
 
-export const DEMO_LIMIT_REPLY = 'Por hoy se acabaron los mensajes de prueba de la demo. Puedes agendar una demo de 20 minutos con el equipo y te mostramos el asistente con la información de tu negocio.';
+export const DEMO_LIMIT_REPLY = 'Por hoy se acabaron los mensajes de prueba de la demo. Puedes agendar una llamada de 20 minutos con el equipo y te mostramos el asistente con la información de tu negocio.';
 
 /**
  * Deja solo turnos user/assistant con texto, recortados, los últimos
@@ -61,7 +61,7 @@ export async function demoReply(env, key, channel, turns, now = Date.now()) {
 const exitReply = () => ({
   bubbles: [
     'Listo, terminó la demo. Volviste con Dominga, la asistente de IA de Atiéndeme la Pyme.',
-    '¿Te gustaría tener algo así en tu negocio? Te cuento planes y precios, o agendamos una demo de 20 minutos con el equipo.'
+    '¿Te gustaría tener algo así en tu negocio? Te cuento planes y precios, o agendamos una llamada de 20 minutos con el equipo.'
   ],
   options: ['Ver planes', 'Agendar demo', 'Otra demo']
 });

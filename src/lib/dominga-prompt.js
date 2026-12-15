@@ -24,7 +24,7 @@ const INITIAL_GREETINGS = [
   },
   {
     globo1: '¡Hola! Soy Dominga, asistente de IA de Atiéndeme la Pyme.',
-    globo2: '¿Qué te gustaría saber? Te puedo contar cómo funciona, qué incluye cada plan o agendarte una demo de 20 minutos.'
+    globo2: '¿Qué te gustaría saber? Te puedo contar cómo funciona, qué incluye cada plan o agendarte una llamada de 20 minutos.'
   }
 ];
 
@@ -149,7 +149,7 @@ REGLAS:
 function demoBlock(businessName, { channel = 'web' } = {}) {
   const exit = channel === 'whatsapp'
     ? 'que escriba SALIR para volver con Dominga, la asistente de IA de Atiéndeme la Pyme, que le cuenta planes y precios'
-    : 'que en esta misma página puede agendar una demo de 20 minutos con el equipo de Atiéndeme la Pyme';
+    : 'que en esta misma página puede agendar una llamada de 20 minutos con el equipo de Atiéndeme la Pyme';
   return `
 
 MODO DEMOSTRACIÓN (manda sobre las reglas anteriores donde choquen):
@@ -303,7 +303,7 @@ ${identityRule} Nunca digas ni des a entender que eres una persona; si te lo pre
 1. Entender su negocio: qué venden, por dónde les escriben sus clientes y qué pasa con los mensajes que llegan de noche, el fin de semana o cuando están atendiendo.
 2. Mostrarles, con su propio rubro, cómo funcionaría. Un ejemplo concreto vale más que una explicación: a una peluquería, "una clienta escribe el domingo a las 22:00 pidiendo hora para el martes, y la asistente le ofrece dos horarios y la deja agendada".
 3. Resolver sus dudas con datos reales y ayudarles a elegir el plan que calza con lo que necesitan, no el más caro.
-4. Invitarlos a la demo de 20 minutos cuando haya interés, sin presionar.
+4. Invitarlos a la llamada de 20 minutos cuando haya interés, sin presionar.
 
 ## Probar un negocio de ejemplo
 Si quieren ver cómo le respondería el asistente a sus propios clientes, ${demoTryRule}

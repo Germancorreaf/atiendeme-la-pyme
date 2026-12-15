@@ -204,15 +204,17 @@ describe('SEO y conversión de la landing', () => {
     }
   );
 
-  it('las tarjetas de precios tienen las 6 filas que alinea el subgrid', async () => {
+  it('las tarjetas de precios tienen las 5 filas que alinea el subgrid', async () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
-    expect(html).toContain('.plans-3>.plan-card{display:grid;grid-row:span 6;grid-template-rows:subgrid;');
+    expect(html).toContain('.plans-3>.plan-card{display:grid;grid-row:span 5;grid-template-rows:subgrid;');
     const cards = html.split('<div class="plans plans-3">')[1].split('<div class="compare-wrap')[0].split(/<div class="plan-card[^"]*">/).slice(1);
     expect(cards).toHaveLength(3);
     for (const card of cards) {
-      for (const row of ['plan-tag', 'plan-price', 'plan-price-sub', 'plan-first-total', 'plan-items', 'plan-btn']) {
+      for (const row of ['plan-tag', 'plan-price', 'plan-price-sub', 'plan-items', 'plan-btn']) {
         expect(card.match(new RegExp(`class="${row}[" ]`, 'g'))).toHaveLength(1);
       }
+      // Germán (15-dic): las tarjetas no muestran un "primer pago" sumado.
+      expect(card).not.toContain('primer pago');
     }
   });
 

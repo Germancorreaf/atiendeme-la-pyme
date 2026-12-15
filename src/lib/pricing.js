@@ -5,12 +5,13 @@
 // Para cambiar un precio basta con cambiarlo acá.
 // Bajados ~7% el 11-dic-2026 (pedido de Germán), terminados en 990.
 // 14-dic-2026: Germán fija el pago único en 89.990 / 129.990 / 299.990; mensualidades sin cambio.
+// 15-dic-2026: Germán sube el pago único del Experto a 399.990.
 // Todos los montos son NETOS: se publican "+ IVA" (dicho por Germán, 11-dic-2026).
 
 export const PLANS = {
   basico: { name: 'Básico', once: 89990, monthly: 45990 },
   recomendado: { name: 'Recomendado', once: 129990, monthly: 92990 },
-  experto: { name: 'Experto', once: 299990, monthly: 166990 }
+  experto: { name: 'Experto', once: 399990, monthly: 166990 }
 };
 
 // Landing page profesional: adicional para cualquier plan.

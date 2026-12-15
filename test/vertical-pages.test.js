@@ -55,7 +55,7 @@ describe('páginas por rubro (SEO)', () => {
     const prompt = buildSystemPrompt();
     for (const slug of VERTICAL_SLUGS) {
       const text = visibleText(await page(`/${slug}`));
-      for (const price of ['$89.990', '$45.990', '$129.990', '$92.990', '$399.990', '$166.990']) {
+      for (const price of ['$89.990', '$45.990', '$129.990', '$99.990', '$399.990', '$166.990']) {
         expect(text).toContain(price);
         expect(prompt).toContain(price);
       }

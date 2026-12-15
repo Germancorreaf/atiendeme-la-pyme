@@ -29,7 +29,7 @@ describe('lib/pricing', () => {
     for (const p of Object.values(PLANS)) {
       expect(html).toContain(`<span class="num">${clp(p.once)}</span>`);
       expect(html).toContain(`+ ${clp(p.monthly)}/mes`);
-      expect(html).toContain(`primer pago: ${clp(firstPayment(p))} + IVA (${clp(withIva(firstPayment(p)))} con IVA)`);
+      expect(html).not.toContain(clp(firstPayment(p)));
       expect(html).toContain(`"price":"${p.once}"`);
     }
     expect(html).toContain(`<span class="num">${clp(LANDING_ADDON.once)}</span>`);
@@ -44,18 +44,19 @@ describe('lib/pricing', () => {
     for (const p of Object.values(PLANS)) {
       expect(vertical).toContain(clp(p.once));
       expect(vertical).toContain(clp(p.monthly));
-      expect(prompt).toContain(`${clp(p.once)} pago único + ${clp(p.monthly)}/mes (primer pago ${clp(firstPayment(p))})`);
+      expect(prompt).toContain(`${clp(p.once)} pago único + ${clp(p.monthly)}/mes.`);
+      expect(prompt).not.toContain(clp(firstPayment(p)));
     }
     expect(prompt).toContain(`${clp(LANDING_ADDON.once)} pago único`);
     expect(prompt).toMatch(/\+ IVA/);
     expect(prompt).toContain(clp(withIva(PLANS.experto.monthly)));
     expect(prompt).toContain('en 2 cuotas');
-    // Dominga da el primer pago (único + primera mensualidad), también con IVA,
-    // igual que la landing, y no solo el pago único.
+    // Germán (15-dic): no se publica un "primer pago" sumado; Dominga da el pago
+    // único y la mensualidad por separado, igual que la landing.
     for (const p of Object.values(PLANS)) {
-      expect(prompt).toContain(clp(withIva(firstPayment(p))));
+      expect(prompt).not.toContain(clp(withIva(firstPayment(p))));
     }
-    expect(prompt).toMatch(/primer pago al contratar es el pago único más la primera mensualidad/);
+    expect(prompt).toMatch(/no sumes los dos montos/);
     expect(vertical).toContain('en 2 cuotas');
     expect(vertical).toContain('(+ IVA)');
   });

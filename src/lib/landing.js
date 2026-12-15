@@ -53,55 +53,56 @@ ${THEME_CSS}
 .tabs button{min-height:44px;padding:6px 14px;border-radius:999px;border:3px solid var(--ink);background:var(--blanco);font:800 15px var(--texto);cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--am)}
 /* 3 iPhones en HTML/CSS: todo en em, 1em = ancho del contenedor / 67 → nítido a cualquier tamaño */
-.hp-stage{font-size:calc(100cqw / 67);width:100%;display:flex;align-items:center;justify-content:center;gap:2em;padding-bottom:.6em;}
+.hp-stage{font-size:calc(100cqw / 67);width:100%;display:flex;align-items:center;justify-content:center;gap:2em;padding-bottom:3em;}
 .hp-stage svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .hp-stage svg.fill,.hp-stage .hp-sys{fill:currentColor;stroke:none;}
-.hp-phone{width:20em;flex-shrink:0;position:relative;padding:.7em;border-radius:3.3em !important;background:linear-gradient(155deg,#5c5c5f,#1d1d1f 42%,#060606);box-shadow:.6em .6em 0 var(--ink),inset 0 0 0 .14em rgba(255,255,255,.1);}
+.hp-phone{width:20em;flex-shrink:0;position:relative;padding:.55em;border-radius:3.3em !important;background:var(--ink);border:.2em solid var(--ink);box-shadow:.75em .75em 0 var(--rojo);}
+.hp-phone.hp-main{box-shadow:.75em .75em 0 var(--ink);}
+/* rótulo del canal al pie de cada teléfono */
+.hp-phone::after{position:absolute;left:50%;bottom:-2.6em;transform:translateX(-50%) rotate(-2deg);background:var(--ink);color:var(--blanco);font:800 1.05em/1 var(--texto);text-transform:uppercase;letter-spacing:.04em;padding:.45em .8em;white-space:nowrap}
+.hp-phone[data-hp="0"]::after{content:"Instagram"}.hp-phone[data-hp="1"]::after{content:"WhatsApp"}.hp-phone[data-hp="2"]::after{content:"Llamada"}
 .hp-phone.hp-main{width:22em;}
-.hp-screen{position:relative;height:41em;border-radius:2.65em !important;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+.hp-screen{position:relative;height:41em;border-radius:2.65em !important;overflow:hidden;display:flex;flex-direction:column;background:var(--blanco);color:var(--ink);font-family:var(--texto);}
 .hp-main .hp-screen{height:46em;}
 .hp-island{position:absolute;top:.8em;left:50%;transform:translateX(-50%);width:5.4em;height:1.7em;background:#000;border-radius:1em !important;z-index:2;}
 .hp-status{display:flex;justify-content:space-between;align-items:center;height:3.5em;padding:0 1.5em 0 2.1em;font-size:1em;font-weight:600;flex-shrink:0;}
 .hp-status span{font-size:1.15em;}
 .hp-sys{width:3.7em;height:.8em;}
-.hp-head{display:flex;align-items:center;gap:.7em;padding:.5em 1em .8em;border-bottom:.08em solid #ececec;flex-shrink:0;}
-.hp-av{width:2.7em;height:2.7em;border-radius:50% !important;background:#4a4f55;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1em;flex-shrink:0;}
-.hp-av-ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF);}
+.hp-head{display:flex;align-items:center;gap:.7em;padding:.5em 1em .8em;border-bottom:.08em solid var(--linea);flex-shrink:0;}
+.hp-av{width:2.7em;height:2.7em;border-radius:50% !important;background:var(--ink);color:var(--am);display:flex;align-items:center;justify-content:center;font-size:1.1em;flex-shrink:0;}
 .hp-who{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25;}
 .hp-who b{font-size:1.15em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.hp-who small{font-size:.9em;color:#6b6b6b;white-space:nowrap;}
-.hp-ico{width:1.8em;height:1.8em;color:#0a84ff;flex-shrink:0;}
+.hp-who small{font-size:.9em;color:var(--suave);white-space:nowrap;}
+.hp-ico{width:1.8em;height:1.8em;color:var(--rojo);flex-shrink:0;}
 .hp-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:.55em;padding:.8em .8em 1em;overflow:hidden;}
-.hp-msg{max-width:84%;font-size:1.12em;line-height:1.32;padding:.6em .85em;border-radius:1.25em !important;}
-.hp-ig-body .hp-msg.in{align-self:flex-start;background:#efefef;}
-.hp-ig-body .hp-msg.out{align-self:flex-end;background:#1D6FD0;color:#fff;}
-.hp-wa-head{background:#f7f7f7;}
-.hp-wa .hp-status{background:#f7f7f7;}
-.hp-wa-body{background:#efeae2;}
+.hp-msg{max-width:84%;font-size:1.12em;line-height:1.32;font-weight:600;padding:.6em .85em;border-radius:1.25em !important;}
+.hp-ig-body{background:var(--gris);}
+.hp-ig-body .hp-msg.in{align-self:flex-start;background:var(--blanco);border:.1em solid var(--ink);}
+.hp-ig-body .hp-msg.out{align-self:flex-end;background:var(--ink);color:var(--blanco);}
+.hp-wa-body{background:var(--gris);}
 .hp-wa-body .hp-msg{max-width:88%;border-radius:.7em !important;padding:.5em .7em .35em;}
-.hp-wa-body .hp-msg.in{align-self:flex-start;background:#fff;border-top-left-radius:.15em !important;}
-.hp-wa-body .hp-msg.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:.15em !important;}
-.hp-msg i{display:flex;justify-content:flex-end;align-items:center;gap:.25em;font-style:normal;font-size:.68em;color:#4f5d65;margin-top:.15em;}
-.hp-msg i svg{width:1.45em;height:.9em;color:#53bdeb;}
-.hp-input{display:flex;align-items:center;gap:.6em;height:4.6em;padding:0 1em 1.2em;flex-shrink:0;border-top:.08em solid #ececec;}
-.hp-wa .hp-input{background:#f7f7f7;}
-.hp-circle{width:1.9em;height:1.9em;border-radius:50% !important;border:.12em solid #111;display:flex;align-items:center;justify-content:center;font-size:.95em;line-height:1;flex-shrink:0;}
-.hp-field{flex:1;height:2.5em;display:flex;align-items:center;padding:0 .9em;border:.08em solid #dcdcdc;border-radius:1.25em !important;background:#fff;color:#6b6b6b;font-size:.95em;}
-.hp-mic{width:2.5em;height:2.5em;border-radius:50% !important;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hp-wa-body .hp-msg.in{align-self:flex-start;background:var(--blanco);border:.1em solid var(--ink);border-top-left-radius:.15em !important;}
+.hp-wa-body .hp-msg.out{align-self:flex-end;background:var(--ink);color:var(--blanco);border-top-right-radius:.15em !important;}
+.hp-msg i{display:flex;justify-content:flex-end;align-items:center;gap:.25em;font-style:normal;font-size:.68em;color:inherit;opacity:.75;margin-top:.15em;}
+.hp-msg i svg{width:1.45em;height:.9em;color:var(--am);}
+.hp-input{display:flex;align-items:center;gap:.6em;height:4.6em;padding:0 1em 1.2em;flex-shrink:0;border-top:.08em solid var(--linea);}
+.hp-circle{width:1.9em;height:1.9em;border-radius:50% !important;border:.12em solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:.95em;line-height:1;flex-shrink:0;}
+.hp-field{flex:1;height:2.5em;display:flex;align-items:center;padding:0 .9em;border:.08em solid var(--linea);border-radius:1.25em !important;background:var(--blanco);color:var(--suave);font-size:.95em;}
+.hp-mic{width:2.5em;height:2.5em;border-radius:50% !important;background:var(--rojo);color:var(--blanco);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .hp-mic svg{width:1.3em;height:1.3em;}
-.hp-call{align-items:center;background:#f5f5f7;}
+.hp-call{align-items:center;background:var(--gris);}
 .hp-call .hp-status{align-self:stretch;}
 .hp-call-top{display:flex;flex-direction:column;align-items:center;gap:.35em;margin-top:2.2em;}
 .hp-av-lg{width:5.4em;height:5.4em;font-size:1.4em;margin-bottom:.4em;}
 .hp-call-top b{font-size:1.5em;font-weight:600;letter-spacing:-.01em;}
-.hp-call-top small{font-size:.95em;color:#636366;}
+.hp-call-top small{font-size:.95em;color:var(--suave);}
 .hp-call-grid{display:grid;grid-template-columns:repeat(3,4.4em);gap:1.3em 1.5em;margin-top:2.8em;}
-.hp-call-grid span{width:4.4em;height:4.4em;border-radius:50% !important;background:#e3e3e8;color:#1c1c1e;display:flex;align-items:center;justify-content:center;}
-.hp-call-grid span.on{background:#1c1c1e;color:#fff;}
+.hp-call-grid span{width:4.4em;height:4.4em;border-radius:50% !important;background:var(--blanco);border:.1em solid var(--ink);color:var(--ink);display:flex;align-items:center;justify-content:center;}
+.hp-call-grid span.on{background:var(--ink);color:var(--am);}
 .hp-call-grid svg{width:1.8em;height:1.8em;}
-.hp-end{width:4.4em;height:4.4em;border-radius:50% !important;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:2.4em;}
+.hp-end{width:4.4em;height:4.4em;border-radius:50% !important;background:var(--rojo);color:var(--blanco);display:flex;align-items:center;justify-content:center;margin-top:2.4em;}
 .hp-end svg{width:2em;height:2em;}
-.hp-home{position:absolute;bottom:.55em;left:50%;transform:translateX(-50%);width:8.5em;height:.32em;background:#111;border-radius:.2em !important;}
+.hp-home{position:absolute;bottom:.55em;left:50%;transform:translateX(-50%);width:8.5em;height:.32em;background:var(--ink);border-radius:.2em !important;}
 .lado .tabs{display:none}
 .hp-cap{margin-top:22px;text-align:center;font-size:14px;color:var(--ink);font-weight:600}
 .hp-cap a{color:var(--ink);font-weight:800}
@@ -115,11 +116,11 @@ ${THEME_CSS}
 .llamada .colgar{width:56px;height:56px;margin:14px auto 0;border-radius:50%;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;font-size:24px}
 .llamada .colgar .ico{transform:rotate(135deg)}
 .horario-nota{border-top:2px solid var(--ink);padding-top:12px}
-.nota small{display:block;margin-top:10px;font-size:13px;color:var(--suave);font-weight:600}
+.nota small{display:block;margin-top:10px;font-size:14px;color:var(--suave);font-weight:600}
 .nota small a{color:var(--ink);font-weight:800}
 
 /* cinta que corre */
-.cinta{background:var(--ink);color:var(--am);font-family:var(--cartel);font-size:clamp(22px,3vw,34px);text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:12px 0;margin:0 -20px}
+.cinta{background:var(--ink);color:var(--am);font-family:var(--cartel);font-weight:400;font-size:clamp(22px,3vw,34px);text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:12px 0;margin:0 -20px}
 .cinta span{display:inline-block;padding-left:100%;animation:correr 26s linear infinite}
 @keyframes correr{to{transform:translateX(-100%)}}
 .cinta-wrap{position:relative;transform:rotate(-1.5deg)}
@@ -130,28 +131,26 @@ ${THEME_CSS}
 .pausa .ico{stroke-width:2}
 
 /* rubros */
-.rubros{margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.rubro{display:flex;align-items:center;gap:12px;min-height:76px;background:var(--blanco);border:3px solid var(--ink);border-radius:10px;padding:14px 16px;text-decoration:none;font:800 18px/1.15 var(--texto);transition:transform 120ms ease,background 120ms ease}
+.rubros{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.rubro{display:flex;align-items:center;gap:12px;min-height:76px;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:16px;text-decoration:none;font:800 18px/1.15 var(--texto);transition:transform 120ms ease,background 120ms ease}
 .rubro:hover{background:var(--ink);color:var(--am)}
-.rubro .ico{font-size:28px;color:var(--rojo)}
+.rubro .ico{font-size:28px;color:var(--ink)}
 .rubro:hover .ico{color:var(--am)}
 .wa{margin-top:28px;font-size:17px}
 
 /* pasos/papeles con borde rasgado */
 .papeles{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
-.papel{position:relative;background:var(--blanco);border:3px solid var(--ink);padding:30px 22px 24px;border-radius:4px}
+.papel{position:relative;background:var(--blanco);border:3px solid var(--ink);padding:28px 24px 24px;border-radius:6px}
 .papel::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 6px 0,transparent 6px,var(--blanco) 6.5px) 0 0/12px 10px repeat-x}
-.papel .n{position:absolute;top:-24px;right:16px;width:54px;height:54px;border-radius:50%;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;border:3px solid var(--ink);font-size:24px}
 .papel h3{font-family:var(--cartel);font-size:28px;text-transform:uppercase;line-height:1;margin:0 0 10px}
 .papel p{font-size:16px}
 
 /* banda negra: canales y horario */
 .negra{background:var(--ink);color:var(--blanco)}
 .negra h2{color:var(--blanco)}
-.negra h2 .red-am{color:var(--am)}
 .negra .lead{color:var(--suave-osc)}
 .dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
-.canales{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.canales{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
 .canales span{display:inline-flex;align-items:center;gap:8px;background:var(--am);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:16px}
 .negra .nota{color:var(--ink);box-shadow:10px 10px 0 var(--rojo)}
 .nota.horario{padding:26px 26px 22px}
@@ -164,24 +163,25 @@ ${THEME_CSS}
 .negra .btns .btn{border-color:var(--am)}
 
 /* precios */
-.planes{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
+.planes{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
 .plan{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 24px 24px;display:flex;flex-direction:column}
 .plan.dest{background:var(--ink);color:var(--blanco);box-shadow:10px 10px 0 var(--rojo)}
 .plan h3{font-family:var(--cartel);font-size:40px;text-transform:uppercase;line-height:1}
-.plan .desc{margin-top:6px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
+.plan .plan-name{font-weight:400}
+.plan .desc{margin-top:6px;min-height:2.8em;font-size:15px;line-height:1.4;font-weight:600;color:var(--suave)}
 .plan.dest .desc{color:var(--suave-osc)}
-.plan .precio{margin-top:18px;font-family:var(--cartel);font-size:clamp(50px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.plan .precio{margin-top:18px;font-family:var(--cartel);font-weight:400;font-size:clamp(50px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
 .plan.dest .precio{color:var(--am)}
-.plan .iva{font-size:15px;font-weight:800}
+.plan .iva{font-size:14px;font-weight:800}
 .plan .mes{margin-top:8px;display:inline-block;align-self:flex-start;background:var(--am);color:var(--ink);padding:3px 10px;font-weight:800;font-size:16px}
 .plan details{margin-top:16px;border-top:3px solid currentColor}
 .plan summary{list-style:none;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:space-between;font-weight:800}
 .plan summary::-webkit-details-marker{display:none}
 .plan summary .ico,.faq summary .ico,.comparar summary .ico{transition:transform .2s;font-size:22px}
 details[open]>summary .ico{transform:rotate(180deg)}
-.plan ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px;font-size:15.5px;line-height:1.4}
+.plan ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px;font-size:16px;line-height:1.4}
 .plan li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
-.plan li .ico{color:var(--rojo);margin-top:2px;font-size:18px;stroke-width:3}
+.plan li .ico{color:var(--ink);margin-top:2px;font-size:18px;stroke-width:3}
 .plan.dest li .ico{color:var(--am)}
 .plan .btn{margin-top:16px;width:100%}
 .plan.dest .btn{border-color:var(--am)}
@@ -198,21 +198,24 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .extra{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center;background:var(--rojo);color:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:30px clamp(22px,4vw,44px);box-shadow:10px 10px 0 var(--ink)}
 .extra h3{font-family:var(--cartel);font-size:clamp(30px,3.4vw,44px);text-transform:uppercase;line-height:1}
 .extra ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:14px 0 0;font-weight:800;font-size:15px}
-.extra .precio{font-family:var(--cartel);font-size:58px;line-height:1}
+.extra .precio{font-family:var(--cartel);font-weight:400;font-size:58px;line-height:1}
 .extra .iva{font-size:14px;font-weight:800;margin:4px 0 12px}
 .extra-linea{margin-top:40px;font-size:17px;text-align:center}
 .extra-linea .link{white-space:nowrap}
 #canales .lead{max-width:52ch}
-@media (min-width:901px){section{padding:104px 0}}
+@media (min-width:901px){#canales .lead{margin-top:0}#canales .canales{margin-top:28px}}
+@media (min-width:901px){section{padding:88px 0}}
+/* dos secciones seguidas sobre el mismo fondo comparten un solo espacio */
+section:not(.negra)+section:not(.negra){padding-top:0}
 .contacto.solo{grid-template-columns:minmax(0,1fr)}
 
 /* preguntas */
-.faq{margin-top:36px}
+.faq{margin-top:40px}
 .faq details{border-top:2px dashed var(--linea)}
 .faq details:first-of-type{border-top:0}
 .faq summary{list-style:none;cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:800 19px/1.3 var(--texto);padding:8px 0}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary .ico{color:var(--rojo)}
+.faq summary .ico{color:var(--ink)}
 .faq details p{padding:0 0 18px;max-width:66ch;font-size:17px}
 
 /* contacto */
@@ -227,20 +230,21 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 #atp-chat-panel.open{display:flex}
 #atp-chat-header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--blanco);padding:10px 10px 10px 18px}
 #atp-chat-title{font-family:var(--cartel);font-size:24px;text-transform:uppercase;color:var(--am);font-weight:400}
-#atp-chat-subtitle{display:block;font-size:13px;color:var(--suave-osc)}
+#atp-chat-subtitle{display:block;font-size:14px;color:var(--suave-osc)}
 #atp-chat-close{width:44px;height:44px;border:0;background:transparent;color:var(--blanco);display:grid;place-items:center;cursor:pointer}
 #atp-chat-close .ico{font-size:22px}
 .atp-canales{padding:16px;display:flex;flex-direction:column;gap:10px}
 .atp-canales .msg{max-width:94%}
 .canal-opciones{display:grid;gap:10px}
-.canal{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:3px solid var(--ink);border-radius:12px;text-decoration:none;font:800 17px/1.15 var(--texto);background:var(--blanco);color:var(--ink);transition:transform 120ms ease}
-.canal:hover{transform:rotate(-1deg) scale(1.02)}
+.canal{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:3px solid var(--ink);border-radius:12px;text-decoration:none;font:800 17px/1.15 var(--texto);background:var(--blanco);color:var(--ink);transition:background-color 120ms ease}
+.canal:hover{background:var(--gris)}
+.canal.web:hover{background:color-mix(in srgb,var(--ink) 88%,var(--blanco))}
 .canal .ico{font-size:26px;flex:none}
-.canal small{display:block;font-weight:600;font-size:13px;color:var(--suave)}
+.canal small{display:block;font-weight:600;font-size:14px;color:var(--suave)}
 .canal.c-wa .ico{color:#128C4A}.canal.c-fb .ico{color:#1565D8}.canal.c-ig .ico{color:#C1357B}
 button.canal{width:100%;text-align:left;cursor:pointer}
 .canal.web{background:var(--ink);color:var(--blanco)}.canal.web small{color:var(--suave-osc)}.canal.web .ico{color:var(--am)}
-.canal-nota{font-size:13px;color:var(--suave);font-weight:600}
+.canal-nota{font-size:14px;color:var(--suave);font-weight:600}
 
 /* chat real (mismo script de siempre): primero se elige el canal */
 #atp-chat-title{display:block;line-height:1}
@@ -257,7 +261,7 @@ button.canal{width:100%;text-align:left;cursor:pointer}
 .atp-msg.human{align-self:flex-start;background:var(--am);border:2px solid var(--ink);border-bottom-left-radius:4px}
 .atp-msg.atp-system{align-self:center;max-width:100%;background:none;padding:2px;font-size:13px;color:var(--suave);text-align:center}
 .atp-retry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
-.atp-retry button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--am);font:800 15px var(--texto);cursor:pointer;color:var(--ink)}
+.atp-retry button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:var(--am);font:800 15px var(--texto);cursor:pointer;color:var(--ink)}
 .atp-retry a{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 #atp-chat-input-wrap{padding:0 16px 16px}
 #atp-chat-input-row{display:flex;gap:8px;align-items:center}
@@ -265,8 +269,8 @@ button.canal{width:100%;text-align:left;cursor:pointer}
 #atp-chat-input:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
 #atp-chat-send{width:52px;height:52px;flex:none;border-radius:12px;border:3px solid var(--ink);background:var(--rojo);color:var(--blanco);display:grid;place-items:center;cursor:pointer;font-size:22px}
 #atp-chat-send[disabled]{opacity:.55;cursor:progress}
-@keyframes attnPulse{0%{box-shadow:4px 4px 0 var(--ink),0 0 0 0 color-mix(in srgb,var(--rojo) 55%,transparent)}70%{box-shadow:4px 4px 0 var(--ink),0 0 0 14px transparent}100%{box-shadow:4px 4px 0 var(--ink),0 0 0 0 transparent}}
-#atp-chat-btn.attn{animation:attnPulse 1.6s ease 2}
+@keyframes attnHop{50%{transform:translateY(-6px)}}
+#atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}
 h2{font-size:clamp(40px,6vw,76px)}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;padding-bottom:48px}
@@ -336,7 +340,7 @@ ${siteHeader({ home: true })}
           <div class="hp-phone" data-hp="0" aria-hidden="true"><div class="hp-screen">
             <div class="hp-island"></div>
             <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-head hp-ig-head"><span class="hp-av hp-av-ig">+</span><span class="hp-who"><b>centromedico.andes</b><small>Activo hace 5 min</small></span></div>
+            <div class="hp-head hp-ig-head"><span class="hp-av hp-av-ig">CM</span><span class="hp-who"><b>centromedico.andes</b><small>Activo hace 5 min</small></span></div>
             <div class="hp-body hp-ig-body">
               <div class="hp-msg in">Vi el post de chequeos 👀 ¿hacen control general?</div>
               <div class="hp-msg out">Hola, soy la asistente de IA del centro 😊 Sí: presión, glicemia y médico general, desde $25.000. ¿Te agendo?</div>
@@ -350,7 +354,7 @@ ${siteHeader({ home: true })}
           <div class="hp-phone hp-main is-active" data-hp="1" aria-hidden="true"><div class="hp-screen hp-wa">
             <div class="hp-island"></div>
             <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-head hp-wa-head"><svg class="hp-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="hp-av">+</span><span class="hp-who"><b>Centro Médico</b><small>en línea</small></span><svg class="hp-ico" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.5a11 11 0 006.4 6.4l1.5-2.3 4.6 1.8V19a2 2 0 01-2 2A17.5 17.5 0 013 5.5a2 2 0 012-2z"/></svg></div>
+            <div class="hp-head hp-wa-head"><svg class="hp-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="hp-av">CM</span><span class="hp-who"><b>Centro Médico</b><small>en línea</small></span><svg class="hp-ico" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.5a11 11 0 006.4 6.4l1.5-2.3 4.6 1.8V19a2 2 0 01-2 2A17.5 17.5 0 013 5.5a2 2 0 012-2z"/></svg></div>
             <div class="hp-body hp-wa-body">
               <div class="hp-msg in">Hola, ¿tienen hora con médico general esta semana?<i>10:19</i></div>
               <div class="hp-msg out">Hola, soy la asistente de IA del centro 😊 Hay hora jueves 11:00 o viernes 16:30. ¿Cuál prefieres?<i>10:20 <svg><use href="#hp-ticks"/></svg></i></div>
@@ -364,7 +368,7 @@ ${siteHeader({ home: true })}
           <div class="hp-phone" data-hp="2" aria-hidden="true"><div class="hp-screen hp-call">
             <div class="hp-island"></div>
             <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-call-top"><span class="hp-av hp-av-lg">+</span><b>Centro Médico</b><small>llamada · 03:45</small></div>
+            <div class="hp-call-top"><span class="hp-av hp-av-lg">CM</span><b>Centro Médico</b><small>llamada · 03:45</small></div>
             <div class="hp-call-grid">
               <span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 4l16 16"/></svg></span>
               <span class="on"><svg viewBox="0 0 24 24" class="fill"><circle cx="6" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="18" cy="5" r="1.7"/><circle cx="6" cy="11" r="1.7"/><circle cx="12" cy="11" r="1.7"/><circle cx="18" cy="11" r="1.7"/><circle cx="6" cy="17" r="1.7"/><circle cx="12" cy="17" r="1.7"/><circle cx="18" cy="17" r="1.7"/><circle cx="12" cy="22" r="1.7"/></svg></span>
@@ -389,27 +393,27 @@ ${siteHeader({ home: true })}
 
 <section id="probar" aria-labelledby="t-probar">
   <div class="in">
-    <h2 id="t-probar">Prueba un negocio <span class="red">como el tuyo</span></h2>
+    <h2 id="t-probar">Prueba un negocio como el tuyo</h2>
     <p class="lead">Elige tu rubro y escríbele como si fueras su cliente. Gratis y sin registro.</p>
-    <div class="rubros"><a class="rubro" href="/demo?rubro=peluqueria" data-cta="home_demo_peluqueria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Peluquería</a><a class="rubro" href="/demo?rubro=dental" data-cta="home_demo_dental"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>Clínica dental</a><a class="rubro" href="/demo?rubro=medico" data-cta="home_demo_medico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg>Centro médico</a><a class="rubro" href="/demo?rubro=estetica" data-cta="home_demo_estetica"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></svg>Centro estético</a><a class="rubro" href="/demo?rubro=veterinaria" data-cta="home_demo_veterinaria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg>Veterinaria</a><a class="rubro" href="/demo?rubro=kine" data-cta="home_demo_kine"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" /> <path d="m9 20 3-6 3 6" /> <path d="m6 8 6 2 6-2" /> <path d="M12 10v4" /></svg>Kinesiología</a><a class="rubro" href="/demo?rubro=psicologo" data-cta="home_demo_psicologo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /> <path d="M3.477 10.896a4 4 0 0 1 .585-.396" /> <path d="M19.938 10.5a4 4 0 0 1 .585.396" /> <path d="M6 18a4 4 0 0 1-1.967-.516" /> <path d="M19.967 17.484A4 4 0 0 1 18 18" /></svg>Psicología</a><a class="rubro" href="/demo?rubro=spa" data-cta="home_demo_spa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg>Spa y masajes</a></div>
+    <div class="rubros"><a class="rubro" href="/demo?rubro=peluqueria" data-cta="home_demo_peluqueria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Peluquería</a><a class="rubro" href="/demo?rubro=dental" data-cta="home_demo_dental"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>Clínica dental</a><a class="rubro" href="/demo?rubro=medico" data-cta="home_demo_medico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg>Centro médico</a><a class="rubro" href="/demo?rubro=estetica" data-cta="home_demo_estetica"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 10 3 3" /> <path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" /> <path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" /></svg>Centro estético</a><a class="rubro" href="/demo?rubro=veterinaria" data-cta="home_demo_veterinaria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg>Veterinaria</a><a class="rubro" href="/demo?rubro=kine" data-cta="home_demo_kine"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" /> <path d="m9 20 3-6 3 6" /> <path d="m6 8 6 2 6-2" /> <path d="M12 10v4" /></svg>Kinesiología</a><a class="rubro" href="/demo?rubro=psicologo" data-cta="home_demo_psicologo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /> <path d="M3.477 10.896a4 4 0 0 1 .585-.396" /> <path d="M19.938 10.5a4 4 0 0 1 .585.396" /> <path d="M6 18a4 4 0 0 1-1.967-.516" /> <path d="M19.967 17.484A4 4 0 0 1 18 18" /></svg>Psicología</a><a class="rubro" href="/demo?rubro=spa" data-cta="home_demo_spa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg>Spa y masajes</a></div>
   </div>
 </section>
 
 <section id="solucion" aria-labelledby="t-sol">
   <div class="in">
-    <h2 id="t-sol">Responde, agenda<br>y te avisa <span class="red">cuando te necesitan</span></h2>
+    <h2 id="t-sol">Responde, agenda<br>y te avisa cuando te necesitan</h2>
     <ul class="papeles">
-      <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></span><h3>Respuestas con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio, y anota el contacto de quien escribe.</p></li>
-      <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /> <path d="M4 2C2.8 3.7 2 5.7 2 8" /> <path d="M22 8c0-2.3-.8-4.3-2-6" /></svg></span><h3>Te avisa cuando piden a una persona</h3><p>Si alguien pide hablar con una persona, te llega un aviso con la conversación completa para que la retomes sin perder el hilo.</p></li>
-      <li class="papel"><span class="n"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="m9 16 2 2 4-4" /></svg></span><h3>Calendario integrado</h3><p>Agenda directo en tu Google Calendar, solo en horas que tu calendario confirma libres.</p></li>
+      <li class="papel"><h3>Respuestas con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio, y anota el contacto de quien escribe.</p></li>
+      <li class="papel"><h3>Te avisa cuando piden a una persona</h3><p>Si alguien pide hablar con una persona, te llega un aviso con la conversación completa para que la retomes sin perder el hilo.</p></li>
+      <li class="papel"><h3>Calendario integrado</h3><p>Agenda directo en tu Google Calendar, solo en horas que tu calendario confirma libres.</p></li>
     </ul>
   </div>
 </section>
 
 <section id="canales" class="negra" aria-labelledby="t-can">
-  <div class="in">
+  <div class="in dos">
+    <h2 id="t-can">De la consulta a la cita, sin mover un dedo.</h2>
     <div>
-      <h2 id="t-can">De la consulta a la cita, <span class="red-am">sin mover un dedo.</span></h2>
       <p class="lead">Un mismo asistente atiende tu web, WhatsApp, Instagram y Facebook, en segundos y con el tono de tu marca.</p>
       <div class="canales"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> Sitio web</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg> Facebook</span></div>
     </div>
@@ -427,7 +431,7 @@ ${siteHeader({ home: true })}
 
 <section id="faq" aria-labelledby="t-faq">
   <div class="in">
-    <h2 id="t-faq">Preguntas <span class="red">frecuentes</span></h2>
+    <h2 id="t-faq">Preguntas frecuentes</h2>
     <div class="nota faq"><details><summary>¿Necesito conocimientos técnicos?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio.</p></details><details><summary>¿Cuánto tarda la implementación?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo.</p></details><details><summary>¿Hay costos adicionales?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar.</p></details><details><summary>¿Qué pasa con los datos de mis clientes?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Tratamos tus datos según nuestra <a class="link" href="/privacidad">Política de Privacidad</a>, que explica qué guardamos, para qué y cómo pedir su eliminación.</p></details></div>
   </div>
 </section>
@@ -435,7 +439,7 @@ ${siteHeader({ home: true })}
 <section id="contacto" aria-labelledby="t-con">
   <div class="in contacto solo">
     <div>
-      <h2 id="t-con">Veámoslo <span class="red">en tu negocio</span></h2>
+      <h2 id="t-con">Veámoslo en tu negocio</h2>
       <p class="lead">En una llamada de 20 minutos revisamos las consultas que más recibes y te mostramos cómo las respondería tu asistente.</p>
       <p class="mano mano-contacto">sin costo, sin compromiso</p>
       <div class="btns"><a class="btn solid" href="#contacto" id="cta-final-agendar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Agendar llamada gratis</a></div>

@@ -178,6 +178,76 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
     const home = await page('/');
     expect(home).toContain('.lado{position:relative;align-self:start;');
     expect(home).toContain('@media (min-width:901px){.hero h1{height:3.6em}}');
-    expect(home).toContain('background:#1D6FD0;color:#fff');
+    // El globo de salida ahora es tinta sobre papel (ver iPhones integrados, Unslop).
+    expect(home).toContain('.hp-ig-body .hp-msg.out{align-self:flex-end;background:var(--ink);color:var(--blanco);}');
+  });
+});
+
+describe('auditoría Unslop (15-dic-2026)', () => {
+  it('Anton no recibe negrita falsa: solo existe en peso 400', async () => {
+    const html = await page('/');
+    expect(html).toContain('font:500 17px/1.55 var(--texto);font-synthesis:none;');
+    expect(html).toContain('family=Archivo:wght@400;500;600;800');
+    expect(html).toContain('.logo{font-family:var(--cartel);font-weight:400;');
+    expect(html).toContain('.plan .plan-name{font-weight:400}');
+    expect(html).toContain('.plan .precio{margin-top:18px;font-family:var(--cartel);font-weight:400;');
+  });
+
+  it('la descripción de cada plan va sin mayúsculas espaciadas y con alto fijo para alinear los precios', async () => {
+    const html = await page('/');
+    expect(html).toContain('.plan .desc{margin-top:6px;min-height:2.8em;');
+    expect(html).not.toMatch(/\.plan \.desc\{[^}]*text-transform:uppercase/);
+  });
+
+  it('el rojo marca solo el h1, el título de precios y las acciones; los demás títulos e íconos van en tinta', async () => {
+    const html = await page('/');
+    const h2s = html.match(/<h2 id="t-[a-z]+">.*?<\/h2>/g);
+    expect(h2s.filter((h) => h.includes('class="red')).map((h) => h.slice(8, 15))).toEqual(['t-pre">']);
+    expect(html).toContain('.rubro .ico{font-size:28px;color:var(--ink)}');
+    expect(html).toContain('.faq summary .ico{color:var(--ink)}');
+  });
+
+  it('ningún rubro usa el ícono de destellos, la señal más típica de "hecho con IA"', async () => {
+    const html = await page('/');
+    expect(html).not.toContain('M9.937 15.5A2');
+  });
+
+  it('un solo ritmo: secciones de 88 px, sin doble espacio entre secciones del mismo fondo y 40 px del título al contenido', async () => {
+    const html = await page('/');
+    expect(html).toContain('@media (min-width:901px){section{padding:88px 0}}');
+    expect(html).toContain('section:not(.negra)+section:not(.negra){padding-top:0}');
+    for (const sel of ['.rubros{margin-top:40px;', '.planes{margin-top:40px;', '.faq{margin-top:40px}']) expect(html).toContain(sel);
+  });
+
+  it('botones con un solo radio: el de la demo es igual en el menú y en la portada', async () => {
+    const html = await page('/');
+    expect(html).toMatch(/\.btn\{[^}]*border-radius:12px/);
+    expect(html).toMatch(/\.top nav \.cta\{[^}]*border-radius:12px/);
+    expect(html).not.toMatch(/\.top nav \.cta\{[^}]*border-radius:999px/);
+  });
+
+  it('sin hover que gira o crece, sin halo que late y sin decoraciones vacías', async () => {
+    const html = await page('/');
+    expect(html).not.toContain('rotate(-1.5deg) scale(1.03)');
+    expect(html).not.toContain('scale(1.02)');
+    expect(html).toContain('.btn:hover{background:var(--ink);color:var(--am)}');
+    expect(html).not.toContain('attnPulse');
+    expect(html).toContain('#atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}');
+    expect(html).not.toContain('<span class="n">');
+    expect(html).not.toMatch(/<span class="hp-av[^"]*">\+<\/span>/);
+  });
+
+  it('la banda de canales usa las dos columnas en escritorio', async () => {
+    const html = await page('/');
+    expect(html).toMatch(/<section id="canales" class="negra"[^>]*>\s*<div class="in dos">\s*<h2 id="t-can">/);
+  });
+
+  it('los iPhones del inicio usan el marco, la sombra dura, la tipografía y la paleta del sitio, con un rótulo por canal', async () => {
+    const html = await page('/');
+    const css = html.slice(html.indexOf('/* 3 iPhones'), html.indexOf('.lado .tabs{display:none}'));
+    expect(css).toContain('background:var(--ink);border:.2em solid var(--ink);box-shadow:.75em .75em 0 var(--rojo);');
+    expect(css).toContain('font-family:var(--texto);');
+    expect(css).not.toMatch(/linear-gradient|#1D6FD0|#d9fdd3|#00a884|#ff3b30/);
+    for (const label of ['Instagram', 'WhatsApp', 'Llamada']) expect(css).toContain(`::after{content:"${label}"}`);
   });
 });

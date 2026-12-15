@@ -139,9 +139,8 @@ describe('landing con menos ruido (15-dic-2026)', () => {
 });
 
 describe('landing más despejada (15-dic-2026, segunda vuelta)', () => {
-  it('sin cinta en movimiento, tabla comparativa ni bloque de horario; 4 preguntas visibles y en el JSON-LD', async () => {
+  it('sin tabla comparativa ni bloque de horario; 4 preguntas visibles y en el JSON-LD', async () => {
     const html = await page('/');
-    expect(html).not.toContain('class="cinta-wrap"');
     expect(html).not.toContain('class="comparar"');
     expect(html).not.toContain('class="nota horario"');
     const visibles = html.split('<div class="nota faq">')[1].split('</div>')[0].match(/<details>/g);
@@ -149,4 +148,11 @@ describe('landing más despejada (15-dic-2026, segunda vuelta)', () => {
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage".*?)<\/script>/)[1]);
     expect(ld.mainEntity).toHaveLength(4);
   });
+});
+
+it('la cinta en movimiento se puede pausar con un botón discreto (WCAG 2.2.2)', async () => {
+  const html = await page('/');
+  expect(html).toContain('<button type="button" class="pausa" aria-pressed="false" aria-label="Pausar la cinta en movimiento">');
+  expect(html).toMatch(/\.pausa\{[^}]*border:0;[^}]*font-size:14px/);
+  expect(html).toContain('.pausa:hover,.pausa:focus-visible{color:var(--am)}');
 });

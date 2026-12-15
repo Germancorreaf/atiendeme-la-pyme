@@ -118,13 +118,15 @@ ${THEME_CSS}
 .nota small a{color:var(--ink);font-weight:800}
 
 /* cinta que corre */
-.cinta{background:var(--ink);color:var(--am);font-family:var(--cartel);font-size:clamp(22px,3vw,34px);text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:12px 0;transform:rotate(-1.5deg);margin:0 -20px}
+.cinta{background:var(--ink);color:var(--am);font-family:var(--cartel);font-size:clamp(22px,3vw,34px);text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:12px 0;margin:0 -20px}
 .cinta span{display:inline-block;padding-left:100%;animation:correr 26s linear infinite}
 @keyframes correr{to{transform:translateX(-100%)}}
-.cinta-wrap{position:relative}
+.cinta-wrap{position:relative;transform:rotate(-1.5deg)}
+.cinta-wrap::after{content:"";position:absolute;top:0;bottom:0;right:-20px;width:110px;background:linear-gradient(to right,transparent,var(--ink) 55%);pointer-events:none}
 .cinta:hover span,.cinta-wrap.quieta .cinta span{animation-play-state:paused}
-.pausa{position:absolute;right:14px;top:50%;z-index:2;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--am);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:18px}
-.pausa .ico{stroke-width:2.6}
+.pausa{position:absolute;right:10px;top:50%;z-index:2;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:color-mix(in srgb,var(--am) 60%,transparent);display:grid;place-items:center;cursor:pointer;font-size:14px;transition:color 150ms ease}
+.pausa:hover,.pausa:focus-visible{color:var(--am)}
+.pausa .ico{stroke-width:2}
 
 /* rubros */
 .rubros{margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
@@ -382,6 +384,8 @@ ${siteHeader({ home: true })}
 </div>
 
 
+<div class="cinta-wrap"><button type="button" class="pausa" aria-pressed="false" aria-label="Pausar la cinta en movimiento"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1" /> <rect x="6" y="4" width="4" height="16" rx="1" /></svg></button><div class="cinta" aria-hidden="true"><span>Responde · Agenda · Te avisa · WhatsApp · Instagram · Facebook · Tu web · Responde · Agenda · Te avisa · WhatsApp · Instagram · Facebook · Tu web ·</span></div></div>
+
 <section id="probar" aria-labelledby="t-probar">
   <div class="in">
     <h2 id="t-probar">Prueba un negocio <span class="red">como el tuyo</span></h2>
@@ -471,6 +475,18 @@ document.querySelectorAll('.lado .tabs button').forEach((b, _, all) => b.addEven
   all.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
   document.querySelectorAll('.hp-phone').forEach((p) => p.classList.toggle('is-active', p.dataset.hp === b.dataset.hp));
 }));
+/* ---------- cinta: se puede pausar (WCAG 2.2.2) ---------- */
+(function(){
+  const pausa = document.querySelector('.pausa'), wrap = document.querySelector('.cinta-wrap');
+  if (!pausa || !wrap) return;
+  const icoPausa = pausa.innerHTML, icoPlay = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3" /></svg>';
+  pausa.addEventListener('click', () => {
+    const q = wrap.classList.toggle('quieta');
+    pausa.setAttribute('aria-pressed', String(q));
+    pausa.setAttribute('aria-label', q ? 'Reanudar la cinta' : 'Pausar la cinta en movimiento');
+    pausa.innerHTML = q ? icoPlay : icoPausa;
+  });
+})();
 /* ---------- móvil: botón "Probar demo gratis" fijo después de la portada, hasta el contacto ---------- */
 (function(){
   const heroCta = document.querySelector('.hero .btns');

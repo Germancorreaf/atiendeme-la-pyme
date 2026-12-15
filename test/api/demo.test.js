@@ -233,10 +233,11 @@ describe('página /demo y llamados a probar', () => {
     expect(await page('/llms.txt')).not.toMatch(/contestan llamadas/);
   });
 
-  it('el inicio no muestra una llamada de ejemplo y el voicebot del Plan Experto queda a pedido', async () => {
+  it('el inicio muestra la llamada de ejemplo y el voicebot del Plan Experto queda a pedido', async () => {
     const html = await page('/');
-    expect(html).not.toContain('data-hp="2"');
-    expect(html).not.toMatch(/>Llamada</);
+    expect(html).toContain('<div class="hp-phone" data-hp="2"');
+    expect(html).toMatch(/data-hp="2" aria-pressed="false">Llamada</);
+    expect(html).toContain('voicebot del Plan Experto');
     expect(html).toContain('Voicebot para llamadas a pedido: se arma y activa al contratar');
     expect(html).toContain('Llamadas (a pedido)');
     expect(html).not.toContain('Messenger y llamadas</span>');

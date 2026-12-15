@@ -81,8 +81,7 @@ section[id]{scroll-margin-top:90px}
 .pie .contacto-pie a{display:flex;align-items:center;gap:10px}
 .pie .contacto-pie .ico{font-size:20px;color:var(--blanco)}
 .pie .pie-fin{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-top:56px;padding-top:24px;border-top:1px solid var(--suave-osc);font-size:14px;color:var(--suave-osc)}
-@media (max-width:1000px){.pie .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}.pie .marca{grid-column:1/-1}}
-@media (max-width:460px){.pie .cols{grid-template-columns:1fr}}
+@media (max-width:1000px){.pie .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}.pie .marca{grid-column:1/-1}.pie .marca{order:0}.pie .col:nth-of-type(2){order:1}.pie .col:nth-of-type(4){order:2}.pie .col:nth-of-type(3),.pie .col:nth-of-type(5){grid-column:1/-1}.pie .col:nth-of-type(3){order:3}.pie .col:nth-of-type(5){order:4}.pie .pie-rubros ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}.pie .col-t{margin-bottom:14px}.pie .marca p{margin-top:16px}.pie .redes{margin-top:18px}.pie .pie-fin{margin-top:36px}}
 @media (max-width:900px){.top nav{display:none}.menu{display:block}}
 @media (max-width:640px){.in{padding:0 18px}section{padding:56px 0}body{font-size:16px}.logo{font-size:22px}.btn{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}`;

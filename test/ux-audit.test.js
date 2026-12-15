@@ -156,3 +156,12 @@ it('la cinta en movimiento se puede pausar con un botón discreto (WCAG 2.2.2)',
   expect(html).toMatch(/\.pausa\{[^}]*border:0;[^}]*font-size:14px/);
   expect(html).toContain('.pausa:hover,.pausa:focus-visible{color:var(--am)}');
 });
+
+describe('onboarding: contraste y avisos (15-dic-2026)', () => {
+  it('el enlace de ayuda va en tinta (el rojo sobre mostaza no llega a 4,5:1) y los avisos no son una barra lateral', async () => {
+    const html = await page('/onboarding');
+    expect(html).toContain('.ob-help a{color:var(--ink);font-weight:800;');
+    expect(html).not.toContain('.ob-help a{color:var(--rojo)');
+    expect(html).not.toContain('border-left-width:8px');
+  });
+});

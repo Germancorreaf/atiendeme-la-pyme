@@ -173,4 +173,11 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
     expect(await page('/demo')).toContain('id="demoInput" name="mensaje"');
     expect(CONSENT_SNIPPET).toContain('font-size:13px;line-height:1.4');
   });
+
+  it('hero estable al cargar la tipografía y globo azul del iPhone con contraste suficiente', async () => {
+    const home = await page('/');
+    expect(home).toContain('.lado{position:relative;align-self:start;');
+    expect(home).toContain('@media (min-width:901px){.hero h1{height:3.6em}}');
+    expect(home).toContain('background:#1D6FD0;color:#fff');
+  });
 });

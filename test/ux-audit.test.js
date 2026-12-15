@@ -16,8 +16,9 @@ describe('auditoría de diseño y UX', () => {
   it('con el menú cerrado sus enlaces quedan fuera del orden de tabulación en todas las plantillas', async () => {
     for (const path of ['/', '/privacidad', '/terminos', '/onboarding', '/demo', '/chatbot-ia-para-veterinarias']) {
       const html = await page(path);
-      expect(html, path).toContain('transform:translateX(105%);visibility:hidden;');
-      expect(html, path).toContain('body.menu-open .menu-panel{transform:translateX(0);visibility:visible;');
+      // El menú es un <details>: cerrado, sus enlaces no existen para el teclado ni el lector de pantalla.
+      expect(html, path).toMatch(/<details class="menu">\s*<summary>Menú/);
+      expect(html, path).not.toContain('menu-panel');
     }
   });
 
@@ -25,14 +26,14 @@ describe('auditoría de diseño y UX', () => {
     const html = await page('/');
     expect(html).toContain('<nav class="nav-links" aria-label="Secciones">');
     expect(html).toContain('<a href="#precios">Precios</a>');
-    expect(html).toContain('<a href="/demo" class="nav-cta" data-cta="nav_probar_demo">Probar demo gratis</a>');
+    expect(html).toContain('<a class="cta" href="/demo" data-cta="nav_probar_demo">Probar demo gratis</a>');
   });
 
   it('"demo" es probar uno mismo; la conversación con el equipo se llama llamada', async () => {
     const html = await page('/');
     expect(html).not.toMatch(/Agendar demo|una demo de 20 minutos/);
     expect(html).toContain('Agenda una llamada de 20 minutos');
-    expect(html).toContain('>Agendar llamada gratis</a>');
+    expect(html).toContain(' Agendar llamada gratis</a>');
   });
 
   it('el chat de la landing retiene el foco y deja reintentar si falla la respuesta', async () => {
@@ -45,7 +46,7 @@ describe('auditoría de diseño y UX', () => {
 
   it('el campo de la demo usa 16px (iPhone no hace zoom) y un error devuelve el mensaje al campo', async () => {
     const html = await page('/demo');
-    expect(html).toContain('.demo-form input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:none;padding:16px 20px;font-family:inherit;font-size:16px;}');
+    expect(html).toMatch(/\.demo-form input\{[^}]*font-size:16px;\}/);
     expect(html).toContain('function failed(text, userMsg, why){');
   });
 
@@ -56,18 +57,20 @@ describe('auditoría de diseño y UX', () => {
     expect(html.match(/<li class="check-item"><label><input type="checkbox"/g)).toHaveLength(items.length);
   });
 
-  it('la landing declara tema oscuro para los controles nativos', async () => {
-    expect(await page('/')).toContain('color-scheme:dark;');
+  it('el sitio declara tema claro para los controles nativos (diseño almacén)', async () => {
+    for (const path of ['/', '/demo', '/terminos']) expect(await page(path), path).toContain(':root{color-scheme:light;');
   });
 });
 
 describe('auditoría de diseño y UX: segunda tanda', () => {
-  it('el CSS del menú vive en un solo lugar y lo usan todas las plantillas', async () => {
-    const { NAV_CSS } = await import('../src/lib/siteNav.js');
-    for (const path of ['/', '/privacidad', '/terminos', '/onboarding', '/demo', '/chatbot-ia-para-veterinarias']) {
+  it('el diseño (y el CSS del menú) vive en un solo lugar y lo usan todas las páginas', async () => {
+    const { THEME_CSS } = await import('../src/lib/almacenTheme.js');
+    for (const path of ['/', '/privacidad', '/terminos', '/onboarding', '/demo', '/chatbot-ia-para-veterinarias', '/no-existe']) {
       const html = await page(path);
-      expect(html, path).toContain(NAV_CSS);
-      expect(html.split('.menu-panel{position:fixed').length, path).toBe(2);
+      expect(html, path).toContain(THEME_CSS);
+      expect(html.split('.menu .panel{position:absolute').length, path).toBe(2);
+      // Nada del diseño anterior (terminal negro) queda en las páginas.
+      expect(html, path).not.toMatch(/JetBrains Mono|Space Grotesk|grid-bg|class="sec-num"/);
     }
   });
 
@@ -92,4 +95,34 @@ describe('auditoría de diseño y UX: segunda tanda', () => {
 
 it('la tarjeta Recomendado no repite "RECOMENDADO" en una etiqueta encima de su nombre', async () => {
   expect(await page('/')).not.toContain('<div class="plan-badge">');
+});
+
+describe('diseño almacén en todo el sitio (15-dic-2026)', () => {
+  it('el chat de la landing parte eligiendo canal: aquí, WhatsApp, Facebook o Instagram', async () => {
+    const html = await page('/');
+    expect(html).toMatch(/<div id="atp-chat-panel" class="elige"/);
+    expect(html).toContain('id="atp-chat-aqui"');
+    expect(html).toContain('href="https://wa.me/56922053594?text=');
+    expect(html).toContain('href="https://m.me/atiendemelapyme"');
+    expect(html).toContain('href="https://ig.me/m/atiendemelapyme"');
+    // Los planes y "Agendar llamada" saltan directo al chat de la página.
+    expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan], #cta-final-agendar')");
+  });
+
+  it('el pie es el mismo en todas las páginas, sin razón social ni RUT, y deja cambiar las cookies', async () => {
+    for (const path of ['/', '/demo', '/chatbot-ia-para-veterinarias']) {
+      const html = await page(path);
+      const pie = html.slice(html.indexOf('<footer class="pie">'));
+      expect(pie, path).toContain('class="cookie-settings"');
+      expect(pie, path).not.toMatch(/HIGH LIFE|RUT/i);
+    }
+  });
+
+  it('las páginas ya no dicen Messenger en sus textos de canales', async () => {
+    for (const path of ['/', '/chatbot-ia-para-veterinarias']) {
+      const html = await page(path);
+      expect(html, path).toContain('Instagram y Facebook');
+      expect(html, path).not.toMatch(/Instagram y Messenger|\+ Messenger/);
+    }
+  });
 });

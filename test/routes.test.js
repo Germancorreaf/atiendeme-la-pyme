@@ -37,7 +37,7 @@ describe('static/public routes', () => {
       expect(await res.text()).toContain('https://www.clarity.ms/tag/yu5gw10tb4');
     }
     const html = await (await SELF.fetch('https://example.com/')).text();
-    expect(html).toContain('id="atp-chat-panel" data-clarity-mask="true"');
+    expect(html).toMatch(/id="atp-chat-panel"[^>]* data-clarity-mask="true"/);
     const privacy = await (await SELF.fetch('https://example.com/privacidad')).text();
     expect(privacy).toContain('Microsoft Clarity');
   });
@@ -47,8 +47,8 @@ describe('static/public routes', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('Términos y condiciones');
-    expect(html).toContain('nav-header');
-    expect(html).toContain('<footer>');
+    expect(html).toContain('<header class="top">');
+    expect(html).toContain('<footer class="pie">');
   });
 
   it('serves /privacidad with the design-system nav and footer', async () => {
@@ -56,8 +56,8 @@ describe('static/public routes', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('Política de privacidad');
-    expect(html).toContain('nav-header');
-    expect(html).toContain('<footer>');
+    expect(html).toContain('<header class="top">');
+    expect(html).toContain('<footer class="pie">');
   });
 
   it('serves robots.txt as plain text', async () => {
@@ -116,16 +116,17 @@ describe('SEO y conversión de la landing', () => {
 
   it('los botones de agendar abren el chat antes de que los capture la regla genérica', async () => {
     const html = await home();
-    const openChat = html.indexOf("el.id === 'cta-final-agendar' || el.id === 'cta-card-demo'");
-    const generic = html.indexOf("el.classList.contains('btn-primary') && href === '#contacto'");
+    const openChat = html.indexOf("if (el.id === 'cta-final-agendar') {");
+    const generic = html.indexOf("else if (href.indexOf('https://wa.me/') === 0)");
     expect(openChat).toBeGreaterThan(-1);
     expect(openChat).toBeLessThan(generic);
+    expect(html).toContain('<a class="btn solid" href="#contacto" id="cta-final-agendar">');
   });
 
   it('el hero y los precios invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
-    expect(html).toContain(`href="${wa}" class="btn-outline" data-cta="hero_probar_whatsapp"`);
+    expect(html).toContain(`href="${wa}" data-cta="hero_probar_whatsapp"`);
     expect(html).toContain('>Pruébala en WhatsApp</a>');
     expect(html).toContain(`href="${wa}" data-cta="precios_probar_whatsapp"`);
     expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
@@ -133,7 +134,7 @@ describe('SEO y conversión de la landing', () => {
 
   it('cada botón de plan abre el chat con el plan escrito', async () => {
     const html = await home();
-    const plans = [...html.matchAll(/class="plan-btn[^"]*" data-plan="([^"]+)"/g)].map((m) => m[1]);
+    const plans = [...html.matchAll(/class="[^"]*\bplan-btn" href="#contacto" data-plan="([^"]+)"/g)].map((m) => m[1]);
     expect(plans).toEqual(['Básico', 'Recomendado (IA + Agenda + RRSS)', 'Experto (con voicebot)', 'Landing page profesional']);
     expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan]')");
     expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
@@ -142,9 +143,9 @@ describe('SEO y conversión de la landing', () => {
   it('las tarjetas de contacto son enlaces (WhatsApp y correo; la demo es el botón principal)', async () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
-    expect(html).toContain(`<a href="${wa}" class="cta-card" data-cta="contacto_probar_whatsapp"`);
-    expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl" class="cta-card">');
-    expect(html).not.toContain('<div class="cta-card">');
+    expect(html).toContain(`<a class="tarjeta" href="${wa}" data-cta="contacto_probar_whatsapp"`);
+    expect(html).toContain('<a class="tarjeta" href="mailto:hola@atiendemelapyme.cl">');
+    expect(html).not.toContain('<div class="tarjeta">');
   });
 
   it('la analítica solo se carga desde el banner de consentimiento', async () => {
@@ -204,15 +205,15 @@ describe('SEO y conversión de la landing', () => {
     }
   );
 
-  it('las tarjetas de precios tienen las 5 filas que alinea el subgrid', async () => {
+  it('las 3 tarjetas de precios tienen nombre, precio, mensualidad, lo que incluye y botón', async () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
-    expect(html).toContain('.plans-3>.plan-card{display:grid;grid-row:span 5;grid-template-rows:subgrid;');
-    const cards = html.split('<div class="plans plans-3">')[1].split('<div class="compare-wrap')[0].split(/<div class="plan-card[^"]*">/).slice(1);
+    const cards = html.split('<div class="planes">')[1].split('</div>')[0].split(/<article class="plan[^"]*">/).slice(1);
     expect(cards).toHaveLength(3);
     for (const card of cards) {
-      for (const row of ['plan-tag', 'plan-price', 'plan-price-sub', 'plan-items', 'plan-btn']) {
-        expect(card.match(new RegExp(`class="${row}[" ]`, 'g'))).toHaveLength(1);
+      for (const row of ['plan-tag', 'precio', 'mes', 'plan-btn']) {
+        expect(card.match(new RegExp(`class="([^"]* )?${row}[" ]`, 'g'))).toHaveLength(1);
       }
+      expect(card.match(/<details>/g)).toHaveLength(1);
       // Germán (15-dic): las tarjetas no muestran un "primer pago" sumado.
       expect(card).not.toContain('primer pago');
     }
@@ -227,16 +228,14 @@ describe('SEO y conversión de la landing', () => {
 
   it('en móvil el detalle de precios queda detrás de un toque, sin perderse del HTML', async () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
-    // Cada plan pliega su lista con un botón propio y la tabla comparativa también.
-    const folds = [...html.matchAll(/<button type="button" class="m-more[^"]*" aria-expanded="false">([^<]+)<\/button>\s*<div class="([^"]+)"/g)];
-    expect(folds.map((m) => m[1])).toEqual(['Ver qué incluye', 'Ver qué incluye', 'Ver qué incluye', 'Comparar los 3 planes']);
-    for (const m of folds) expect(m[2]).toMatch(/\bm-fold\b/);
-    // Solo se pliega con JS (si no, nadie podría abrirlo) y solo bajo 640px.
-    expect(html).toContain("document.documentElement.classList.add('js')");
-    expect(html).toMatch(/@media \(max-width:640px\)\{[\s\S]*?\.js \.m-fold:not\(\.is-open\)\{display:none;\}/);
+    // Cada plan pliega su lista en un <details> (funciona sin JS) y la tabla comparativa también.
+    const folds = [...html.matchAll(/<details( class="comparar")?>\s*<summary>(Ver qué incluye|Comparar los 3 planes)/g)].map((m) => m[2]);
+    expect(folds).toEqual(['Ver qué incluye', 'Ver qué incluye', 'Ver qué incluye', 'Comparar los 3 planes']);
+    // En escritorio las listas de los planes se abren solas.
+    expect(html).toContain("matchMedia('(min-width:901px)')");
     // Los precios y lo que incluye cada plan siguen en la página.
     expect(html).toContain('Listo en 2 semanas');
-    expect(html).toMatch(/class="btn-primary m-cta"/);
+    expect(html).toMatch(/class="btn solid m-cta"/);
   });
 
   it.each([

@@ -27,12 +27,12 @@ describe('lib/pricing', () => {
     const html = await SELF.fetch('https://example.com/').then((r) => r.text());
     expect(html).not.toMatch(/\{\{\w+\.\w+\}\}/);
     for (const p of Object.values(PLANS)) {
-      expect(html).toContain(`<span class="num">${clp(p.once)}</span>`);
+      expect(html).toContain(`<p class="precio">${clp(p.once)}</p>`);
       expect(html).toContain(`+ ${clp(p.monthly)}/mes`);
       expect(html).not.toContain(clp(firstPayment(p)));
       expect(html).toContain(`"price":"${p.once}"`);
     }
-    expect(html).toContain(`<span class="num">${clp(LANDING_ADDON.once)}</span>`);
+    expect(html).toContain(`<p class="precio">${clp(LANDING_ADDON.once)}</p>`);
     expect(html).toContain('pago único + IVA');
     expect(html).toContain('"valueAddedTaxIncluded":false');
     expect(html).toContain('se paga al contratar, en 1 o 2 cuotas');

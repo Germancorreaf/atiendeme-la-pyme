@@ -21,7 +21,9 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   `ALLOW_DIRTY_DEPLOY=1` salta el guardia: úsalo solo a conciencia.
 
 ## Mapa
-- `src/index.js` — landing (HTML en strings, incluye imágenes en base64) y enrutador. Es enorme: no lo
+- `src/index.js` — enrutador y páginas legales/onboarding/404 (HTML en strings, incluye imágenes en base64). La landing
+  vive en `src/lib/landing.js` y el diseño común de todas las páginas públicas ("almacén": colores, fuentes, encabezado,
+  pie y menú) en `src/lib/almacenTheme.js`. Es enorme: no lo
   reformatees ni lo muevas de sitio sin un motivo concreto.
 - `src/api/` — `chat.js` (web), `meta-webhook.js` (Messenger + Instagram), `whatsapp.js`, `meta-connect.js` y
   `whatsapp-connect.js` (conexión de cuentas), `admin.js` (panel, incluye el simulador `/admin/clientes/probar`),

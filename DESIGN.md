@@ -96,6 +96,14 @@ components:
     textColor: "{colors.paper-white}"
 ---
 
+> **Diciembre 2026: el sitio público usa el diseño "almacén".** Todo lo de abajo (fondo negro de terminal,
+> Space Grotesk y JetBrains Mono) es el diseño anterior y queda como historial. La fuente de verdad ahora es
+> `src/lib/almacenTheme.js`: fondo mostaza `--am #E2BF5E`, tinta `--ink #211D18`, acento `--rojo #A8432B`,
+> papel `--blanco #FBF7EE`; títulos en Anton en mayúsculas (`--cartel`), texto en Archivo (`--texto`) y notas a
+> mano en Caveat (`--mano`); tarjetas blancas con borde de 3px y sombra dura, botones redondeados. Cambiar de
+> paleta es cambiar esas variables. La landing está en `src/lib/landing.js`.
+
+
 # Design System: Atiéndeme la Pyme
 
 ## Overview

@@ -217,16 +217,16 @@ describe('página /demo y llamados a probar', () => {
       const html = await page(`/${DEMO_BUSINESSES[key].slug}`);
       expect(html).toContain(`href="/demo?rubro=${key}" class="btn-primary"`);
       expect(html).toContain(`href="${demoWhatsappLink(key)}"`);
-      expect(html).toContain('href="/demo" class="menu-link">Probar demo</a>');
+      expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
     }
   });
 
   it('el inicio lleva a la demo desde el hero, la sección de rubros, los precios y el menú', async () => {
     const html = await page('/');
-    expect(html).toContain('<a href="/demo" class="btn-primary" data-cta="hero_probar_demo">Probar demo gratis</a>');
+    expect(html).toContain('<a class="btn solid" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>');
     for (const key of DEMO_KEYS) expect(html).toContain(`href="/demo?rubro=${key}"`);
     expect(html).toContain('data-cta="precios_probar_demo"');
-    expect(html).toContain('<a href="/demo" class="menu-link">Probar demo</a>');
+    expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
   });
 
   it('llms.txt ya no promete asistentes de voz que contestan llamadas', async () => {
@@ -236,10 +236,10 @@ describe('página /demo y llamados a probar', () => {
   it('el inicio muestra la llamada de ejemplo y el voicebot del Plan Experto queda a pedido', async () => {
     const html = await page('/');
     expect(html).toContain('<div class="hp-phone" data-hp="2"');
-    expect(html).toMatch(/data-hp="2" aria-pressed="false">Llamada</);
+    expect(html).toMatch(/data-hp="2" aria-pressed="false"><svg[^]*?<\/svg> Llamada</);
     expect(html).toContain('voicebot del Plan Experto');
     expect(html).toContain('Voicebot para llamadas a pedido: se arma y activa al contratar');
-    expect(html).toContain('Llamadas (a pedido)');
+    expect(html).toContain('llamadas (a pedido)');
     expect(html).not.toContain('Messenger y llamadas</span>');
     expect(await page('/llms.txt')).toContain('llamadas con voicebot a pedido');
   });
@@ -248,7 +248,7 @@ describe('página /demo y llamados a probar', () => {
     const html = await page('/');
     expect(html.match(/<span>Atención personalizada directa con nuestro equipo<\/span>/g)).toHaveLength(2);
     const row = html.slice(html.indexOf('Atención personalizada de nuestro equipo</th>')).split('</tr>')[0];
-    expect(row.match(/<td class="no">—<\/td>/g)).toHaveLength(1);
+    expect(row.match(/aria-label="No">—/g)).toHaveLength(1);
     expect(row.match(/✓/g)).toHaveLength(2);
   });
 });

@@ -32,7 +32,7 @@ describe('lib/pricing', () => {
       expect(html).not.toContain(clp(firstPayment(p)));
       expect(html).toContain(`"price":"${p.once}"`);
     }
-    expect(html).toContain(`<p class="precio">${clp(LANDING_ADDON.once)}</p>`);
+    expect(html).toContain(`<b>${clp(LANDING_ADDON.once)}</b> + IVA`);
     expect(html).toContain('pago único + IVA');
     expect(html).toContain('"valueAddedTaxIncluded":false');
     expect(html).toContain('se paga al contratar, en 1 o 2 cuotas');

@@ -137,3 +137,16 @@ describe('landing con menos ruido (15-dic-2026)', () => {
     expect(html).not.toMatch(/\.(rubro|papel|plan):nth-child\(\d\)\{transform:rotate/);
   });
 });
+
+describe('landing más despejada (15-dic-2026, segunda vuelta)', () => {
+  it('sin cinta en movimiento, tabla comparativa ni bloque de horario; 4 preguntas visibles y en el JSON-LD', async () => {
+    const html = await page('/');
+    expect(html).not.toContain('class="cinta-wrap"');
+    expect(html).not.toContain('class="comparar"');
+    expect(html).not.toContain('class="nota horario"');
+    const visibles = html.split('<div class="nota faq">')[1].split('</div>')[0].match(/<details>/g);
+    expect(visibles).toHaveLength(4);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage".*?)<\/script>/)[1]);
+    expect(ld.mainEntity).toHaveLength(4);
+  });
+});

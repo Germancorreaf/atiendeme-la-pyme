@@ -227,13 +227,12 @@ describe('SEO y conversión de la landing', () => {
     for (const reply of firstReplies) expect(reply).toMatch(/asistente de IA/);
   });
 
-  it('en móvil el detalle de precios queda detrás de un toque, sin perderse del HTML', async () => {
+  it('el detalle de precios queda detrás de un toque, sin perderse del HTML', async () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
-    // Cada plan pliega su lista en un <details> (funciona sin JS) y la tabla comparativa también.
-    const folds = [...html.matchAll(/<details( class="comparar")?>\s*<summary>(Ver qué incluye|Comparar los 3 planes)/g)].map((m) => m[2]);
-    expect(folds).toEqual(['Ver qué incluye', 'Ver qué incluye', 'Ver qué incluye', 'Comparar los 3 planes']);
-    // En escritorio las listas de los planes se abren solas.
-    expect(html).toContain("matchMedia('(min-width:901px)')");
+    // Cada plan pliega su lista en un <details> cerrado (funciona sin JS), también en escritorio: menos ruido.
+    const folds = [...html.matchAll(/<details>\s*<summary>(Ver qué incluye)/g)].map((m) => m[1]);
+    expect(folds).toEqual(['Ver qué incluye', 'Ver qué incluye', 'Ver qué incluye']);
+    expect(html).not.toContain('<details open>');
     // Los precios y lo que incluye cada plan siguen en la página.
     expect(html).toContain('Listo en 2 semanas');
     expect(html).toMatch(/class="btn solid m-cta"/);

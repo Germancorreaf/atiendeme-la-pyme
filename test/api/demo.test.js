@@ -239,7 +239,7 @@ describe('página /demo y llamados a probar', () => {
     expect(html).toMatch(/data-hp="2" aria-pressed="false"><svg[^]*?<\/svg> Llamada</);
     expect(html).toContain('voicebot del Plan Experto');
     expect(html).toContain('Voicebot para llamadas a pedido: se arma y activa al contratar');
-    expect(html).toContain('llamadas (a pedido)');
+    expect(html).toContain('Voicebot para llamadas a pedido');
     expect(html).not.toContain('Messenger y llamadas</span>');
     expect(await page('/llms.txt')).toContain('llamadas con voicebot a pedido');
   });
@@ -247,8 +247,8 @@ describe('página /demo y llamados a probar', () => {
   it('Recomendado y Experto incluyen atención personalizada directa con nuestro equipo; el Básico no', async () => {
     const html = await page('/');
     expect(html.match(/<span>Atención personalizada directa con nuestro equipo<\/span>/g)).toHaveLength(2);
-    const row = html.slice(html.indexOf('Atención personalizada de nuestro equipo</th>')).split('</tr>')[0];
-    expect(row.match(/aria-label="No">—/g)).toHaveLength(1);
-    expect(row.match(/✓/g)).toHaveLength(2);
+    // El Básico no la incluye.
+    const basico = html.slice(html.indexOf('<b class="plan-name">Básico</b>'), html.indexOf('<b class="plan-name">Recomendado</b>'));
+    expect(basico).not.toContain('Atención personalizada');
   });
 });

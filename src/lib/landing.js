@@ -129,8 +129,7 @@ ${THEME_CSS}
 /* rubros */
 .rubros{margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .rubro{display:flex;align-items:center;gap:12px;min-height:76px;background:var(--blanco);border:3px solid var(--ink);border-radius:10px;padding:14px 16px;text-decoration:none;font:800 18px/1.15 var(--texto);transition:transform 120ms ease,background 120ms ease}
-.rubro:nth-child(odd){transform:rotate(-.8deg)}.rubro:nth-child(even){transform:rotate(.7deg)}
-.rubro:hover{background:var(--ink);color:var(--am);transform:rotate(-2deg) scale(1.03)}
+.rubro:hover{background:var(--ink);color:var(--am)}
 .rubro .ico{font-size:28px;color:var(--rojo)}
 .rubro:hover .ico{color:var(--am)}
 .wa{margin-top:28px;font-size:17px}
@@ -138,7 +137,6 @@ ${THEME_CSS}
 /* pasos/papeles con borde rasgado */
 .papeles{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 .papel{position:relative;background:var(--blanco);border:3px solid var(--ink);padding:30px 22px 24px;border-radius:4px}
-.papel:nth-child(1){transform:rotate(-1.2deg)}.papel:nth-child(2){transform:rotate(.8deg)}.papel:nth-child(3){transform:rotate(-.6deg)}
 .papel::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 6px 0,transparent 6px,var(--blanco) 6.5px) 0 0/12px 10px repeat-x}
 .papel .n{position:absolute;top:-24px;right:16px;width:54px;height:54px;border-radius:50%;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;border:3px solid var(--ink);font-size:24px}
 .papel h3{font-family:var(--cartel);font-size:28px;text-transform:uppercase;line-height:1;margin:0 0 10px}
@@ -165,15 +163,14 @@ ${THEME_CSS}
 /* precios */
 .planes{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
 .plan{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 24px 24px;display:flex;flex-direction:column}
-.plan:nth-child(1){transform:rotate(-1deg)}.plan:nth-child(3){transform:rotate(.9deg)}
-.plan.dest{background:var(--ink);color:var(--blanco);box-shadow:10px 10px 0 var(--rojo);transform:rotate(-.4deg)}
+.plan.dest{background:var(--ink);color:var(--blanco);box-shadow:10px 10px 0 var(--rojo)}
 .plan h3{font-family:var(--cartel);font-size:40px;text-transform:uppercase;line-height:1}
 .plan .desc{margin-top:6px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
 .plan.dest .desc{color:var(--suave-osc)}
 .plan .precio{margin-top:18px;font-family:var(--cartel);font-size:clamp(50px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
 .plan.dest .precio{color:var(--am)}
 .plan .iva{font-size:15px;font-weight:800}
-.plan .mes{margin-top:8px;display:inline-block;align-self:flex-start;background:var(--am);color:var(--ink);padding:3px 10px;font-weight:800;font-size:16px;transform:rotate(-1.5deg)}
+.plan .mes{margin-top:8px;display:inline-block;align-self:flex-start;background:var(--am);color:var(--ink);padding:3px 10px;font-weight:800;font-size:16px}
 .plan details{margin-top:16px;border-top:3px solid currentColor}
 .plan summary{list-style:none;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:space-between;font-weight:800}
 .plan summary::-webkit-details-marker{display:none}
@@ -185,8 +182,6 @@ details[open]>summary .ico{transform:rotate(180deg)}
 .plan.dest li .ico{color:var(--am)}
 .plan .btn{margin-top:16px;width:100%}
 .plan.dest .btn{border-color:var(--am)}
-.plan .tip{position:absolute;top:-34px;right:10px;transform:rotate(5deg)}
-.pie-precios{margin-top:34px;text-align:center;font-size:17px}
 .comparar{margin-top:36px;background:var(--blanco);border:3px solid var(--ink);border-radius:6px}
 .comparar summary{list-style:none;cursor:pointer;min-height:60px;display:flex;align-items:center;justify-content:space-between;padding:6px 20px;font-family:var(--cartel);font-size:26px;text-transform:uppercase}
 .comparar summary::-webkit-details-marker{display:none}
@@ -197,12 +192,13 @@ th[scope=row]{text-align:left}
 thead th{font-family:var(--cartel);font-size:22px;font-weight:400;text-transform:uppercase;border-top:0}
 td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 .col-dest{background:var(--am)}
-.extra{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center;background:var(--rojo);color:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:30px clamp(22px,4vw,44px);box-shadow:10px 10px 0 var(--ink);transform:rotate(-.6deg)}
+.extra{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center;background:var(--rojo);color:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:30px clamp(22px,4vw,44px);box-shadow:10px 10px 0 var(--ink)}
 .extra h3{font-family:var(--cartel);font-size:clamp(30px,3.4vw,44px);text-transform:uppercase;line-height:1}
 .extra ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:14px 0 0;font-weight:800;font-size:15px}
 .extra .precio{font-family:var(--cartel);font-size:58px;line-height:1}
 .extra .iva{font-size:14px;font-weight:800;margin:4px 0 12px}
-.extra-nota{margin-top:22px;text-align:center;font-size:16px}
+.extra-sub{margin-top:10px;font-weight:600;font-size:17px}
+.contacto.solo{grid-template-columns:minmax(0,1fr)}
 
 /* preguntas */
 .faq{margin-top:36px}
@@ -215,13 +211,6 @@ td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
 
 /* contacto */
 .contacto{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
-.contacto .tarjetas{display:grid;gap:22px}
-.tarjeta{display:flex;gap:16px;align-items:flex-start;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:22px;text-decoration:none;transition:transform 120ms ease}
-.tarjeta:nth-child(1){transform:rotate(1deg)}.tarjeta:nth-child(2){transform:rotate(-1deg)}
-.tarjeta:hover{transform:rotate(0) scale(1.02)}
-.tarjeta .circ{width:52px;height:52px;border-radius:50%;background:var(--rojo);color:var(--blanco);border:3px solid var(--ink);display:grid;place-items:center;font-size:24px;flex:none}
-.tarjeta strong{display:block;font-family:var(--cartel);font-size:26px;text-transform:uppercase;line-height:1.05}
-.tarjeta span{font-size:16px}
 
 /* chat flotante */
 .flotante{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:10px;align-items:center}
@@ -319,12 +308,11 @@ ${siteHeader({ home: true })}
     <div>
       <span class="kicker">Chatbot con IA para pymes en Chile</span>
       <h1><span>Tu equipo </span><span>se fue a casa. </span><span class="red">Tu IA, <span class="box">no.</span></span></h1>
-      <p class="sub">Las consultas que llegan de noche o el fin de semana ya no quedan esperando: tu asistente de IA las responde y agenda la hora en tu calendario. <b>Tú ves cada conversación en tu panel</b> y puedes tomarla cuando quieras.</p>
+      <p class="sub">Tu asistente de IA responde y agenda las consultas de noche y el fin de semana. <b>Tú ves cada conversación en tu panel.</b></p>
       <div class="btns">
         <a class="btn solid" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>
         <a class="btn" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="hero_probar_whatsapp" target="_blank" rel="noopener">Pruébala en WhatsApp</a>
       </div>
-      <p class="alt">¿Prefieres verlo con tu caso? <a href="#contacto" data-cta="hero_agendar_demo">Agenda una llamada de 20 minutos</a>, sin costo.</p>
     </div>
     <div class="lado">
       <div class="hp-wrap">
@@ -395,7 +383,7 @@ ${siteHeader({ home: true })}
 <section id="probar" aria-labelledby="t-probar">
   <div class="in">
     <h2 id="t-probar">Prueba un negocio <span class="red">como el tuyo</span></h2>
-    <p class="lead">Elige tu rubro y escríbele como si fueras su cliente: pregunta precios, horarios o pide una hora. Es un negocio de ejemplo, sin registro y gratis.</p>
+    <p class="lead">Elige tu rubro y escríbele como si fueras su cliente. Gratis y sin registro.</p>
     <div class="rubros"><a class="rubro" href="/demo?rubro=peluqueria" data-cta="home_demo_peluqueria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Peluquería</a><a class="rubro" href="/demo?rubro=dental" data-cta="home_demo_dental"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>Clínica dental</a><a class="rubro" href="/demo?rubro=medico" data-cta="home_demo_medico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg>Centro médico</a><a class="rubro" href="/demo?rubro=estetica" data-cta="home_demo_estetica"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></svg>Centro estético</a><a class="rubro" href="/demo?rubro=veterinaria" data-cta="home_demo_veterinaria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg>Veterinaria</a><a class="rubro" href="/demo?rubro=kine" data-cta="home_demo_kine"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" /> <path d="m9 20 3-6 3 6" /> <path d="m6 8 6 2 6-2" /> <path d="M12 10v4" /></svg>Kinesiología</a><a class="rubro" href="/demo?rubro=psicologo" data-cta="home_demo_psicologo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /> <path d="M3.477 10.896a4 4 0 0 1 .585-.396" /> <path d="M19.938 10.5a4 4 0 0 1 .585.396" /> <path d="M6 18a4 4 0 0 1-1.967-.516" /> <path d="M19.967 17.484A4 4 0 0 1 18 18" /></svg>Psicología</a><a class="rubro" href="/demo?rubro=spa" data-cta="home_demo_spa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg>Spa y masajes</a></div>
     <p class="wa">¿Lo prefieres en WhatsApp? Escribe <b>demo</b> y tu rubro a <a class="link" href="https://wa.me/56922053594?text=Quiero%20probar%20una%20demo" data-cta="home_demo_whatsapp" target="_blank" rel="noopener">nuestro WhatsApp</a>, por ejemplo “demo peluquería”.</p>
   </div>
@@ -416,7 +404,7 @@ ${siteHeader({ home: true })}
   <div class="in dos">
     <div>
       <h2 id="t-can">De la consulta a la cita, <span class="red-am">sin mover un dedo.</span></h2>
-      <p class="lead">Un mismo asistente atiende tu sitio web, WhatsApp, Instagram y Facebook. Responde en segundos y con el tono de tu marca, esté donde esté tu cliente.</p>
+      <p class="lead">Un mismo asistente atiende tu web, WhatsApp, Instagram y Facebook, en segundos y con el tono de tu marca.</p>
       <div class="canales"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> Sitio web</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg> Facebook</span></div>
     </div>
     <div class="nota horario">
@@ -434,9 +422,8 @@ ${siteHeader({ home: true })}
 <section id="precios" aria-labelledby="t-pre">
   <div class="in">
     <h2 id="t-pre">Precios <span class="red">a la vista</span></h2>
-    <p class="lead">El <b>pago único</b> se paga al contratar, en 1 o 2 cuotas, y después solo la mensualidad mientras uses el servicio. Precios en pesos chilenos, <b>+ IVA</b>. Sin contratos largos. Si usas WhatsApp, Meta cobra aparte los mensajes sobre 1.000 al mes por número (lo explicamos en las preguntas).</p>
+    <p class="lead">El pago único se paga al contratar, en 1 o 2 cuotas; después, solo la mensualidad. Precios <b>+ IVA</b>, sin contratos largos.</p>
     <div class="planes"><article class="plan"><h3 class="plan-tag"><b class="plan-name">Básico</b></h3><p class="desc">Chatbot web IA básico</p><p class="precio">{{basico.unico}}</p><p class="iva">pago único + IVA</p><p class="mes">+ {{basico.mes}}/mes + IVA</p><details><summary>Ver qué incluye <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Chatbot IA entrenado con la información de tu negocio</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Instalado en tu sitio web</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Transferencia a un humano cuando no puede resolver</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Panel de control: conversaciones, leads y citas en un solo lugar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Capacitación de tu equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Primeros 30 días de soporte</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Listo en 1 semana</span></li></ul></details><a class="btn solid plan-btn" href="#contacto" data-plan="Básico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Contratar Básico</a></article><article class="plan dest"><h3 class="plan-tag"><b class="plan-name">Recomendado</b></h3><p class="desc">Chatbot IA + agenda + redes sociales</p><p class="precio">{{recomendado.unico}}</p><p class="iva">pago único + IVA</p><p class="mes">+ {{recomendado.mes}}/mes + IVA</p><details><summary>Ver qué incluye <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Chatbot IA entrenado con la información de tu negocio</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Instalado en tu sitio web, WhatsApp, Instagram y Facebook</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Agenda automática (Google Calendar o Agenda Pro)</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Transferencia a un humano cuando no puede resolver</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Panel de control: conversaciones, leads y citas en un solo lugar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Capacitación de tu equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Atención personalizada directa con nuestro equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Listo en 2 semanas</span></li></ul></details><a class="btn rojo plan-btn" href="#contacto" data-plan="Recomendado (IA + Agenda + RRSS)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Contratar Recomendado</a></article><article class="plan"><h3 class="plan-tag"><b class="plan-name">Experto</b></h3><p class="desc">Chatbot IA experto + redes sociales + voicebot</p><p class="precio">{{experto.unico}}</p><p class="iva">pago único + IVA</p><p class="mes">+ {{experto.mes}}/mes + IVA</p><details><summary>Ver qué incluye <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Chatbot IA entrenado con la información de tu negocio</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Instalado en sitio web, WhatsApp, Instagram y Facebook</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Voicebot para llamadas a pedido: se arma y activa al contratar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Agenda automática (Google Calendar o Agenda Pro)</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Transferencia a un humano cuando no puede resolver</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Panel de control: conversaciones, leads y citas en un solo lugar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Capacitación de tu equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Atención personalizada directa con nuestro equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Listo en 3 semanas</span></li></ul></details><a class="btn solid plan-btn" href="#contacto" data-plan="Experto (con voicebot)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Contratar Experto</a></article></div>
-    <p class="pie-precios">¿Quieres verla funcionando antes de decidir? <a class="link" href="/demo" data-cta="precios_probar_demo">Prueba la demo de tu rubro</a> o <a class="link" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="precios_probar_whatsapp" target="_blank" rel="noopener">escríbele a Dominga por WhatsApp</a>.</p>
     <details class="comparar">
       <summary>Comparar los 3 planes <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
       <div class="scroll"><table>
@@ -447,7 +434,7 @@ ${siteHeader({ home: true })}
     <div class="extra">
       <div>
         <h3>¿Necesitas también una página web?</h3>
-        <ul><li>Diseño mobile-first con tu marca</li><li>SEO básico configurado</li><li>Conectada con tu asistente de IA</li><li>Google Analytics configurado</li><li>Entrega en 1 semana</li></ul>
+        <p class="extra-sub">Con tu marca, lista en 1 semana y conectada a tu asistente.</p>
       </div>
       <div>
         <p class="precio">{{landing.unico}}</p>
@@ -455,7 +442,6 @@ ${siteHeader({ home: true })}
         <a class="btn solid plan-btn" href="#contacto" data-plan="Landing page profesional"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Pedir mi página web</a>
       </div>
     </div>
-    <p class="extra-nota">¿Contratas landing + cualquier plan de chatbot juntos? Escríbenos y te armamos un precio combinado.</p>
   </div>
 </section>
 
@@ -467,16 +453,12 @@ ${siteHeader({ home: true })}
 </section>
 
 <section id="contacto" aria-labelledby="t-con">
-  <div class="in contacto">
+  <div class="in contacto solo">
     <div>
       <h2 id="t-con">Veámoslo <span class="red">en tu negocio</span></h2>
       <p class="lead">En una llamada de 20 minutos revisamos las consultas que más recibes y te mostramos cómo las respondería tu asistente.</p>
       <p class="mano mano-contacto">sin costo, sin compromiso</p>
       <div class="btns"><a class="btn solid" href="#contacto" id="cta-final-agendar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Agendar llamada gratis</a></div>
-    </div>
-    <div class="tarjetas">
-      <a class="tarjeta" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="contacto_probar_whatsapp" target="_blank" rel="noopener"><span class="circ"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></span><div><strong>Pruébala en WhatsApp</strong><span>Escríbele a Dominga y mira cómo responde, a cualquier hora.</span></div></a>
-      <a class="tarjeta" href="mailto:hola@atiendemelapyme.cl"><span class="circ"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg></span><div><strong>Escríbenos</strong><span>hola@atiendemelapyme.cl. Respondemos el mismo día.</span></div></a>
     </div>
   </div>
 </section>

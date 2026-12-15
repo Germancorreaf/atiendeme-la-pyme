@@ -32,7 +32,7 @@ describe('auditoría de diseño y UX', () => {
   it('"demo" es probar uno mismo; la conversación con el equipo se llama llamada', async () => {
     const html = await page('/');
     expect(html).not.toMatch(/Agendar demo|una demo de 20 minutos/);
-    expect(html).toContain('Agenda una llamada de 20 minutos');
+    expect(html).toContain('En una llamada de 20 minutos');
     expect(html).toContain(' Agendar llamada gratis</a>');
   });
 
@@ -124,5 +124,16 @@ describe('diseño almacén en todo el sitio (15-dic-2026)', () => {
       expect(html, path).toContain('Instagram y Facebook');
       expect(html, path).not.toMatch(/Instagram y Messenger|\+ Messenger/);
     }
+  });
+});
+
+describe('landing con menos ruido (15-dic-2026)', () => {
+  it('sin textos repetidos ni tarjetas inclinadas', async () => {
+    const html = await page('/');
+    expect(html).not.toContain('class="pie-precios"');
+    expect(html).not.toContain('class="extra-nota"');
+    expect(html).not.toContain('class="tarjeta"');
+    expect(html).not.toContain('¿Prefieres verlo con tu caso?');
+    expect(html).not.toMatch(/\.(rubro|papel|plan):nth-child\(\d\)\{transform:rotate/);
   });
 });

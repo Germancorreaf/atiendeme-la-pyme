@@ -168,6 +168,8 @@ describe('SEO y conversión de la landing', () => {
       // Dentro del script del banner, no como <img> suelta que se cargaría sin permiso.
       expect(html.indexOf('id="cookie-banner"')).toBeLessThan(html.indexOf(pixel));
       expect(html).not.toMatch(/<img[^>]+tracker\.metricool\.com/);
+      // El banner que pide el permiso nombra a Metricool.
+      expect(html).toMatch(/Usamos [^<]*Metricool/);
     }
     // Páginas sin banner: solo si la persona ya aceptó en otra página.
     for (const path of ['/privacidad', '/terminos', '/no-existe']) {

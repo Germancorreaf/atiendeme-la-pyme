@@ -59,6 +59,14 @@ describe('prompt de Dominga', () => {
     expect(web).toMatch(/no inventes/i);
   });
 
+  it('lo que dice del producto coincide con lo que hace: recordatorio por correo y Básico sin agenda', () => {
+    for (const p of [web, messaging]) {
+      expect(p).not.toContain('No envía recordatorios a los clientes del negocio');
+      expect(p).toContain('le llega un recordatorio por correo el día antes');
+      expect(p).toContain('el Básico no agenda');
+    }
+  });
+
   it('pide texto plano: el chat web y WhatsApp muestran los ** y # tal cual', () => {
     for (const p of [web, messaging]) expect(p).toMatch(/texto plano/i);
   });

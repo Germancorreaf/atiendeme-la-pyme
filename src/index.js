@@ -244,7 +244,7 @@ ${siteHeader()}
 <main id="contenido" class="wrap">
 
   <section class="legal-hero">
-    <span class="sign-badge"><span class="dot"></span>Última actualización: 10 de diciembre de 2026</span>
+    <span class="sign-badge"><span class="dot"></span>Última actualización: 15 de diciembre de 2026</span>
     <h1>Política de privacidad</h1>
     <p class="sub">Qué datos recopilamos cuando interactúas con nuestros agentes de IA, para qué los usamos y cómo puedes ejercer tus derechos conforme a la normativa chilena.</p>
   </section>
@@ -267,7 +267,7 @@ ${siteHeader()}
         <li>Nombre de contacto y datos que el usuario decida entregar voluntariamente (ej. email, teléfono) para agendar una cita</li>
         <li>Marca de tiempo de la conversación</li>
       </ul>
-      <p>Además, cuando navegas por nuestro sitio web usamos herramientas de analítica (Google Analytics y Microsoft Clarity) que registran datos de uso: páginas visitadas, clics, desplazamiento, tipo de dispositivo y ubicación aproximada. Microsoft Clarity genera mapas de calor y grabaciones de la sesión de navegación; el contenido del chat con nuestro asistente se enmascara y no queda en esas grabaciones. Estas herramientas solo se activan si las aceptas en el aviso de cookies, y puedes cambiar tu decisión cuando quieras con el enlace "Cookies" al pie de la página principal.</p>
+      <p>Además, cuando navegas por nuestro sitio web usamos herramientas de analítica (Google Analytics, Microsoft Clarity y Metricool) que registran datos de uso: páginas visitadas, clics, desplazamiento, tipo de dispositivo y ubicación aproximada. Microsoft Clarity genera mapas de calor y grabaciones de la sesión de navegación; el contenido del chat con nuestro asistente se enmascara y no queda en esas grabaciones. Estas herramientas solo se activan si las aceptas en el aviso de cookies, y puedes cambiar tu decisión cuando quieras con el enlace "Cookies" al pie de la página principal.</p>
       <p>Los asistentes no están diseñados para pedir contraseñas ni datos financieros. Si una persona escribe por su cuenta información de salud u otros datos sensibles en una conversación, esa información queda guardada junto con el resto del historial.</p>
     </div>
 
@@ -293,6 +293,7 @@ ${siteHeader()}
         <li><strong>Cloudflare</strong> (infraestructura/hosting y transcripción de notas de voz de WhatsApp con Workers AI)</li>
         <li><strong>Google</strong> (Google Analytics, analítica del sitio web; y Google Calendar, donde se registran las citas que se agendan, con el nombre y el dato de contacto de quien agenda)</li>
         <li><strong>Microsoft</strong> (Clarity, mapas de calor y grabaciones de sesión del sitio web)</li>
+        <li><strong>Metricool</strong> (estadísticas de visitas del sitio web, para medir el resultado de nuestras publicaciones en redes sociales)</li>
         <li><strong>Resend</strong> (envío de correos de aviso, confirmación y resumen)</li>
       </ul>
       <p>No vendemos ni compartimos datos personales con terceros para marketing ajeno.</p>

@@ -123,12 +123,12 @@ describe('SEO y conversión de la landing', () => {
     expect(html).toContain('<a class="btn solid" href="#contacto" id="cta-final-agendar">');
   });
 
-  it('el hero y los precios invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
+  it('el hero y el chat invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
     expect(html).toContain(`href="${wa}" data-cta="hero_probar_whatsapp"`);
     expect(html).toContain('>Pruébala en WhatsApp</a>');
-    expect(html).toContain(`href="${wa}" data-cta="precios_probar_whatsapp"`);
+    expect(html).toContain(`href="${wa}" data-cta="chat_canal_whatsapp"`);
     expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
   });
 
@@ -140,12 +140,13 @@ describe('SEO y conversión de la landing', () => {
     expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
   });
 
-  it('las tarjetas de contacto son enlaces (WhatsApp y correo; la demo es el botón principal)', async () => {
+  it('el contacto tiene una sola acción; WhatsApp y el correo siguen a un toque en el chat y el pie', async () => {
     const html = await home();
-    const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
-    expect(html).toContain(`<a class="tarjeta" href="${wa}" data-cta="contacto_probar_whatsapp"`);
-    expect(html).toContain('<a class="tarjeta" href="mailto:hola@atiendemelapyme.cl">');
-    expect(html).not.toContain('<div class="tarjeta">');
+    const contacto = html.slice(html.indexOf('<section id="contacto"'), html.indexOf('</section>', html.indexOf('<section id="contacto"')));
+    expect(contacto.match(/<a /g)).toHaveLength(1);
+    expect(contacto).toContain('id="cta-final-agendar"');
+    expect(html).toContain('data-cta="chat_canal_whatsapp"');
+    expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl">Contacto</a>');
   });
 
   it('la analítica solo se carga desde el banner de consentimiento', async () => {

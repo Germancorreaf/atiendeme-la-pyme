@@ -221,11 +221,11 @@ describe('página /demo y llamados a probar', () => {
     }
   });
 
-  it('el inicio lleva a la demo desde el hero, la sección de rubros, los precios y el menú', async () => {
+  it('el inicio lleva a la demo desde el encabezado, el hero, la sección de rubros y el menú', async () => {
     const html = await page('/');
     expect(html).toContain('<a class="btn solid" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>');
     for (const key of DEMO_KEYS) expect(html).toContain(`href="/demo?rubro=${key}"`);
-    expect(html).toContain('data-cta="precios_probar_demo"');
+    expect(html).toContain('data-cta="nav_probar_demo"');
     expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
   });
 

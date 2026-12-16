@@ -36,6 +36,8 @@ El chatbot opera en varios canales: sitio web, WhatsApp Cloud API directo (`src/
 
 Nombre del producto: **Atiéndeme la Pyme**. Nombre del asistente de IA: **Dominga**. Voz confirmada (definida en el prompt del producto, `src/lib/dominga-prompt.js`; actualizada el 2026-10-20 a pedido de Germán): español de Chile, **ni coloquial ni formal** — cálida, clara y profesional, como la mejor recepcionista de una pyme chilena, para que ningún cliente se sienta incómodo. Sin modismos marcados ("al tiro", "cachai", "po") ni fórmulas rígidas ("estimado/a", "usted"). Trato de "tú". Como máximo 1 emoji por mensaje. Cero robótico.
 
+**Prueba gratis (Germán, 2026-12-14/15):** existe una prueba de 14 días con una versión rápida del asistente, pero Germán la ofrece solo en conversación directa: no va en el sitio, en Dominga ni en las redes. Tampoco va nada de clientes fundadores (cupos, precio fundador). No existe garantía ni devolución.
+
 ## Evidence on Hand
 
 A la fecha (2026-08-28): **cero clientes pagando confirmados.** Dos pilotos en curso, ninguno con compromiso de pago cerrado todavía:

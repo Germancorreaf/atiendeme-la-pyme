@@ -67,6 +67,13 @@ describe('prompt de Dominga', () => {
     }
   });
 
+  it('el Básico es solo web y el Recomendado incluye Facebook, como dice la landing', () => {
+    for (const p of [web, messaging]) {
+      expect(p).toContain('Es SOLO para el sitio web');
+      expect(p).toContain('WhatsApp, Instagram y Facebook, más agenda');
+    }
+  });
+
   it('pide texto plano: el chat web y WhatsApp muestran los ** y # tal cual', () => {
     for (const p of [web, messaging]) expect(p).toMatch(/texto plano/i);
   });

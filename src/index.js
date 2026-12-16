@@ -843,7 +843,7 @@ ${siteHeader()}
       <p class="note" id="obSent" aria-live="polite"></p>
     </div>
 
-    <h3 class="sub" data-generic><b>//</b> cómo nos lo envías</h3>
+    <h3 class="sub" data-generic>Cómo nos lo envías</h3>
     <p class="note" style="margin-top:0;" data-generic>Tus respuestas están guardadas solo en este navegador, así que hay que enviárnoslas: presiona copiar y pégalas en un correo o WhatsApp.</p>
     <div class="ob-actions">
       <button class="btn-primary" id="exportBtn">Copiar mis respuestas</button>
@@ -855,7 +855,7 @@ ${siteHeader()}
     <h3 class="sub">qué pasa después</h3>
     <ol class="steps">
       <li><span class="n">01</span><span>Revisamos todo y te decimos si falta algo.</span></li>
-      <li><span class="n">02</span><span>Construimos el sitio, entrenamos a tu asistente y conectamos tus redes.</span></li>
+      <li><span class="n">02</span><span>Entrenamos a tu asistente, lo instalamos en tu sitio y conectamos tus redes (y armamos tu página web, si la contrataste).</span></li>
       <li><span class="n">03</span><span>Te mostramos avances antes de publicar nada.</span></li>
       <li><span class="n">04</span><span>Coordinamos contigo la fecha de lanzamiento.</span></li>
     </ol>

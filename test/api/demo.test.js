@@ -225,8 +225,6 @@ describe('página /demo y llamados a probar', () => {
     expect(slash.status).toBe(301);
   });
 
-  const page = async (path) => (await SELF.fetch(`https://example.com${path}`)).text();
-
   it('la demo de cada rubro no contradice la conversación de ejemplo de su página (precio y Fonasa)', async () => {
     expect(await page('/chatbot-ia-para-clinicas-dentales')).toContain('La limpieza dental cuesta $35.000.');
     expect(DEMO_BUSINESSES.dental.info).toContain('Limpieza (destartraje y pulido): $35.000');

@@ -49,7 +49,7 @@ Prestaciones y precios particulares:
 - Evaluación de ortodoncia: $20.000
 - Urgencia dental (dolor, pieza rota): se atiende el mismo día si hay cupo; valor desde $25.000
 Horario: lunes a viernes de 9:00 a 19:00 y sábado de 9:00 a 13:00.
-Previsión: atención particular; entregamos boleta para pedir reembolso a tu Isapre o seguro.
+Previsión: atención particular; no atendemos con bono Fonasa. Entregamos boleta para pedir reembolso a tu Isapre o seguro.
 Pagos: débito, crédito (hasta 6 cuotas sin interés en tratamientos sobre $200.000) y transferencia.
 No damos diagnósticos por chat: eso lo hace el odontólogo en la evaluación.`
   },
@@ -123,7 +123,7 @@ Prestaciones y precios:
 - Sesión de kinesiterapia: $22.000 (45 min)
 - Pack de 10 sesiones: $190.000
 - Rehabilitación deportiva y de lesiones de rodilla, hombro y columna. Kinesiología respiratoria infantil.
-Orden médica: no es obligatoria para atenderte, pero sí la necesitas si quieres pedir reembolso a tu Isapre o seguro. Entregamos boleta. No atendemos con bono Fonasa.
+Fonasa e Isapres: atendemos con bono Fonasa (modalidad libre elección) y entregamos boleta para pedir reembolso a tu Isapre o seguro. Para el bono Fonasa o el reembolso necesitas orden médica; si pagas particular, no es obligatoria.
 Horario: lunes a viernes de 8:00 a 20:00 y sábado de 9:00 a 13:00.
 Pagos: débito, crédito y transferencia.
 Qué traer: ropa cómoda y exámenes previos si los tienes (resonancia, radiografía).`
@@ -197,6 +197,17 @@ export function demoBot(key, channel = 'web') {
 // Tiene que empezar así: "quiero agendar una demo para mi peluquería" es una
 // demo con el equipo, no esta, y sigue con Dominga.
 const DEMO_TRIGGER_RE = /^\s*(?:hola[,!.]?\s*)?(?:(?:quiero|quisiera)\s+)?(?:probar|prueba|pruebo)\s+(?:la|el|una|un)\s+demo\b(.*)$|^\s*demo\s+(.+)$/i;
+
+/**
+ * "Quiero probar una demo" sin rubro (o con uno que no tenemos), como el botón
+ * "Probar en WhatsApp" de /demo: se responde con la lista de rubros en vez de
+ * pasárselo a Dominga, que podría tomarlo como la llamada con el equipo.
+ * Solo la forma "probar … demo": "demo …" a secas sigue con Dominga.
+ */
+export function isGenericDemoRequest(text) {
+  const m = DEMO_TRIGGER_RE.exec(String(text || '').split('\n')[0]);
+  return Boolean(m && m[1] !== undefined && !parseDemoTrigger(text));
+}
 
 /** Clave del rubro si el mensaje pide empezar una demo, o null. */
 export function parseDemoTrigger(text) {

@@ -3,7 +3,7 @@ import { env as workerEnv, SELF } from 'cloudflare:test';
 import { onRequestPostDemo, DEMO_DAILY_PER_IP } from '../../src/api/demo.js';
 import { onRequestPost as whatsappPost } from '../../src/api/whatsapp.js';
 import { computeHmacSha256Hex } from '../../src/lib/metaSignature.js';
-import { DEMO_BUSINESSES, DEMO_KEYS, parseDemoTrigger, isDemoExit, demoBot, demoWelcome, demoWhatsappLink } from '../../src/lib/demo-businesses.js';
+import { DEMO_BUSINESSES, DEMO_KEYS, parseDemoTrigger, isDemoExit, isGenericDemoRequest, demoBot, demoWelcome, demoWhatsappLink } from '../../src/lib/demo-businesses.js';
 import { buildClientPrompt, buildSystemPrompt, hasAiDisclosure } from '../../src/lib/dominga-prompt.js';
 
 // Demo pública: negocios de ejemplo por rubro, en /demo y por el WhatsApp de
@@ -49,6 +49,12 @@ describe('negocios de ejemplo', () => {
     expect(parseDemoTrigger('Hola Dominga, quiero probar cómo atiendes')).toBeNull();
     expect(parseDemoTrigger('Quiero probar una demo')).toBeNull();
     expect(parseDemoTrigger('demo restaurante')).toBeNull();
+    // Sin rubro (botón "Probar en WhatsApp" de /demo): lista de rubros, no Dominga.
+    expect(isGenericDemoRequest('Quiero probar una demo')).toBe(true);
+    expect(isGenericDemoRequest('quiero probar la demo de restorán')).toBe(true);
+    expect(isGenericDemoRequest('Quiero probar la demo de clínica dental')).toBe(false);
+    expect(isGenericDemoRequest('quiero agendar una demo')).toBe(false);
+    expect(isGenericDemoRequest('demo de 20 minutos')).toBe(false);
     expect(isDemoExit('SALIR')).toBe(true);
     expect(isDemoExit('salir de la demo.')).toBe(true);
     expect(isDemoExit('quiero salir el sábado')).toBe(false);
@@ -186,6 +192,13 @@ describe('demo por WhatsApp (número de Atiéndeme la Pyme)', () => {
     expect(out.system.at(-1)).toContain('Eres Dominga');
   });
 
+  it('"Quiero probar una demo" sin rubro responde con la lista de rubros, sin IA', async () => {
+    const out = stubWhatsapp();
+    await deliver('56955550003', 'Quiero probar una demo');
+    expect(out.system).toHaveLength(0);
+    expect(out.sent.at(-1)).toMatch(/De qué rubro quieres probar la demo/);
+  });
+
   it('en el número de un cliente, "demo peluquería" lo responde su propio bot', async () => {
     const out = stubWhatsapp({ connection: { phone_number_id: 'PNDEMO', access_token: 'tok', bot_prompt: 'Panadería: marraqueta $2.000 el kilo', business_name: 'Panadería Sol' } });
     await deliver('56955550002', 'demo peluquería');
@@ -210,6 +223,24 @@ describe('página /demo y llamados a probar', () => {
     expect(await page('/llms.txt')).toContain('https://atiendemelapyme.cl/demo');
     const slash = await SELF.fetch('https://example.com/demo/', { redirect: 'manual' });
     expect(slash.status).toBe(301);
+  });
+
+  const page = async (path) => (await SELF.fetch(`https://example.com${path}`)).text();
+
+  it('la demo de cada rubro no contradice la conversación de ejemplo de su página (precio y Fonasa)', async () => {
+    expect(await page('/chatbot-ia-para-clinicas-dentales')).toContain('La limpieza dental cuesta $35.000.');
+    expect(DEMO_BUSINESSES.dental.info).toContain('Limpieza (destartraje y pulido): $35.000');
+    expect(DEMO_BUSINESSES.dental.info).toContain('no atendemos con bono Fonasa');
+    expect(await page('/chatbot-ia-para-kinesiologos')).toContain('Sí, atendemos con bono Fonasa');
+    expect(DEMO_BUSINESSES.kine.info).toContain('atendemos con bono Fonasa');
+    expect(DEMO_BUSINESSES.kine.info).not.toContain('No atendemos con bono Fonasa');
+  });
+
+  it('"Agendar llamada" del menú, del pie y desde otras páginas (/#contacto) abre el chat en el inicio', async () => {
+    const html = await page('/');
+    expect(html).toContain('a[href="#contacto"]:not(.plan-btn):not(#cta-final-agendar), a[href="/#contacto"]');
+    expect(html).toContain("if (location.hash === '#contacto') window.addEventListener('load', () => agendar.click());");
+    expect(await page('/chatbot-ia-para-kinesiologos')).toContain('href="/#contacto"');
   });
 
   it('cada rubro invita a probar su demo en la web y por WhatsApp', async () => {

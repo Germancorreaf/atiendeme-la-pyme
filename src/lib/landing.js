@@ -838,6 +838,13 @@ document.addEventListener('click', function(e){
   btn.addEventListener('click', () => { setTimeout(() => { if (panel.classList.contains('elige')) aqui.focus(); }, 260); });
   /* Los planes y "Agendar llamada" van directo al chat de esta página. */
   document.querySelectorAll('.plan-btn[data-plan], #cta-final-agendar').forEach((el) => el.addEventListener('click', () => web(true)));
+  /* "Agendar llamada" del menú y del pie, y quien llega desde otra página a /#contacto:
+     abren el mismo chat que el botón final, sin tener que tocar un segundo botón. */
+  const agendar = document.getElementById('cta-final-agendar');
+  if (agendar) {
+    document.querySelectorAll('a[href="#contacto"]:not(.plan-btn):not(#cta-final-agendar), a[href="/#contacto"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); agendar.click(); }));
+    if (location.hash === '#contacto') window.addEventListener('load', () => agendar.click());
+  }
   new MutationObserver(() => btn.setAttribute('aria-expanded', String(panel.classList.contains('open')))).observe(panel, { attributes: true, attributeFilter: ['class'] });
 })();
 ${MENU_JS}

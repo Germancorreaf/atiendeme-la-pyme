@@ -370,6 +370,27 @@ export async function respondToWhatsapp(env, { phoneNumberId, from, contactName,
   });
 }
 
+/**
+ * Mensaje de plantilla aprobada por Meta (sirve fuera de la ventana de 24 h,
+ * como el recordatorio del día antes). Solo se envía desde un número
+ * conectado: nunca con el token propio, para que un negocio no escriba desde
+ * el número de Atiéndeme la Pyme. `params` llena {{1}}, {{2}}… del cuerpo.
+ */
+export async function sendTemplateToWhatsapp(env, phoneNumberId, to, { name, language = 'es', params = [] }, connection = null) {
+  const conn = connection || await getConnectionByPhoneNumberId(phoneNumberId, env);
+  if (!conn?.access_token) return false;
+  return postToWhatsapp({
+    messaging_product: 'whatsapp',
+    to,
+    type: 'template',
+    template: {
+      name,
+      language: { code: language },
+      ...(params.length && { components: [{ type: 'body', parameters: params.map((text) => ({ type: 'text', text: String(text) })) }] })
+    }
+  }, phoneNumberId, conn.access_token, env.RATE_LIMIT_KV);
+}
+
 /** Envío de un borrador aprobado (o vencido): texto simple, con el token de la conexión. */
 export async function sendTextToWhatsapp(env, phoneNumberId, to, text) {
   const connection = await getConnectionByPhoneNumberId(phoneNumberId, env);

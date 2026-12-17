@@ -190,7 +190,8 @@ export async function replyToMessage({ sessionId, userMessage, connection, chann
   const cliente = connection?.cliente_id ? await getCliente(env, connection.cliente_id) : null;
   const booking = hasBooking(cliente);
   const bot = botFor(connection, cliente, { booking });
-  const runTool = booking ? bookingRunner(cliente, env, { sessionId, contact: notifyContact || leadContact, channel }) : null;
+  const whatsapp = draftTarget?.kind === 'whatsapp' ? { phoneNumberId: draftTarget.accountId, to: draftTarget.recipient } : null;
+  const runTool = booking ? bookingRunner(cliente, env, { sessionId, contact: notifyContact || leadContact, channel, whatsapp }) : null;
   const notes = [returningNote(fullHistory), profileNameNote(senderName || storedName)].filter(Boolean);
   const systemPrompt = notes.length ? `${bot.systemPrompt}
 

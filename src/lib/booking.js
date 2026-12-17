@@ -58,6 +58,15 @@ const SLOT_LOCK_MS = 2 * 60 * 1000;
 // dueño mueve o borra el evento, el recordatorio sigue al calendario).
 export const REMINDER_PREFIX = 'Recordatorio por correo: ';
 export const NAME_PREFIX = 'Nombre: ';
+// Reserva hecha por WhatsApp en un negocio que tiene plantilla de recordatorio
+// aprobada por Meta: el recordatorio del día antes sale por WhatsApp, desde el
+// número del negocio. Formato: "Recordatorio por WhatsApp: +56911112222 · <phone_number_id>".
+export const WHATSAPP_REMINDER_PREFIX = 'Recordatorio por WhatsApp: ';
+
+/** ¿El cliente tiene una plantilla de recordatorio de WhatsApp configurada? */
+export function hasWhatsappReminder(cliente) {
+  return /^[a-z0-9_]{1,512}$/.test(String(cliente?.whatsapp_recordatorio_plantilla || ''));
+}
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 export const validReminderEmail = (v) => {
   const email = String(v || '').trim().toLowerCase();
@@ -91,10 +100,11 @@ export function hasBooking(cliente) {
  * Ejecutor de las herramientas para una conversación.
  * @param {object} cliente - fila de `clientes` (calendar_id, horario, slot_minutes, nombre)
  * @param {object} env
- * @param {object} who - { sessionId, contact, channel } de quien escribe
+ * @param {object} who - { sessionId, contact, channel, whatsapp } de quien escribe;
+ *   whatsapp = { phoneNumberId, to } cuando la conversación es por WhatsApp
  * @returns {(name: string, input: object) => Promise<object>}
  */
-export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
+export function bookingRunner(cliente, env, { sessionId, contact, channel, whatsapp = null }) {
   const slotMinutes = Number(cliente.slot_minutes) || 60;
 
   // Marca en la descripción del evento: así se reconocen las reservas de esta
@@ -151,6 +161,11 @@ export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
         throw new Error('Esta persona ya agendó varias horas hoy. Ofrécele que el equipo la contacte.');
       }
 
+      const waTo = String(whatsapp?.to || '').replace(/\D/g, '');
+      const waReminder = hasWhatsappReminder(cliente) && /^\d{8,15}$/.test(waTo) && /^\d+$/.test(String(whatsapp?.phoneNumberId || ''))
+        ? `${WHATSAPP_REMINDER_PREFIX}+${waTo} · ${whatsapp.phoneNumberId}`
+        : null;
+
       const titulo = `${motivo ? `${String(motivo).slice(0, 60)} — ` : ''}${nombre}`;
       try {
         await createCalendarEvent({
@@ -165,6 +180,7 @@ export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
             `${NAME_PREFIX}${nombre.replace(/\s+/g, ' ')}`,
             `Contacto: ${contact || 'no informado'}`,
             ...(correo ? [`${REMINDER_PREFIX}${correo}`] : []),
+            ...(waReminder ? [waReminder] : []),
             marker
           ].join('\n')
         }, { env });
@@ -175,7 +191,11 @@ export function bookingRunner(cliente, env, { sessionId, contact, channel }) {
       }
       // Con el evento creado, el calendario ya muestra la hora ocupada.
       await lock.release();
-      return { ok: true, fecha, dia: dia(fecha), hora, nombre, ...(correo && { recordatorio_por_correo: correo }) };
+      return {
+        ok: true, fecha, dia: dia(fecha), hora, nombre,
+        ...(correo && { recordatorio_por_correo: correo }),
+        ...(waReminder && { recordatorio_por_whatsapp: 'Le llegará un recordatorio por este WhatsApp el día antes.' })
+      };
     }
 
     throw new Error(`Herramienta desconocida: ${name}`);

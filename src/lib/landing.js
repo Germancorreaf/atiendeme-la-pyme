@@ -293,6 +293,12 @@ h2{font-size:clamp(40px,6vw,76px)}
   .rubro{font-size:16px;min-height:66px;padding:12px}
   .rubro .ico{font-size:24px}
   body.m-cta-on .flotante .m-cta{display:inline-flex!important;flex:none}
+  /* Chat abierto en el celular: hoja de pantalla completa, sin la barra ni el botón flotante encima. */
+  #atp-chat-panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:100dvh;height:100dvh;border-width:0;border-radius:0;box-shadow:none}
+  #atp-chat-panel #atp-chat-messages{flex:1;max-height:none}
+  #atp-chat-panel #atp-chat-input-wrap{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  body.chat-abierto .flotante{display:none}
+  body.chat-abierto{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.cinta span{animation:none;padding-left:20px}}
 .mano-contacto{margin-top:14px}
@@ -845,7 +851,11 @@ document.addEventListener('click', function(e){
     document.querySelectorAll('a[href="#contacto"]:not(.plan-btn):not(#cta-final-agendar), a[href="/#contacto"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); agendar.click(); }));
     if (location.hash === '#contacto') window.addEventListener('load', () => agendar.click());
   }
-  new MutationObserver(() => btn.setAttribute('aria-expanded', String(panel.classList.contains('open')))).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => {
+    const abierto = panel.classList.contains('open');
+    btn.setAttribute('aria-expanded', String(abierto));
+    document.body.classList.toggle('chat-abierto', abierto);
+  }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 })();
 ${MENU_JS}
 </script>

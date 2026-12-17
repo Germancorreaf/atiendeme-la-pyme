@@ -259,6 +259,19 @@ describe('auditoría Unslop (15-dic-2026)', () => {
   });
 });
 
+describe('sin prueba gratis ni clientes fundadores en el sitio (Germán, 15-dic-2026)', () => {
+  it('la prueba de 14 días la ofrece Germán en conversación directa: no aparece en la landing ni en las páginas por rubro', async () => {
+    // "Prueba gratis" sí puede aparecer: es la demo sin registro de /demo, no la prueba de 14 días.
+    const sitemap = await page('/sitemap.xml');
+    const paths = [...sitemap.matchAll(/<loc>https:\/\/atiendemelapyme\.cl([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
+    expect(paths.length).toBeGreaterThan(3);
+    for (const path of paths) {
+      const html = await page(path);
+      expect(html).not.toMatch(/fundador|primeros 5 clientes|14 d[ií]as gratis|probarlo antes de pagar/i);
+    }
+  });
+});
+
 describe('prueba como cliente (16-dic-2026)', () => {
   it('en el celular el chat abierto ocupa la pantalla y esconde la barra y el botón flotante', async () => {
     const html = await page('/');

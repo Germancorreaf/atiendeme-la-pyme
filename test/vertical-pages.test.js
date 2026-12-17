@@ -35,6 +35,10 @@ describe('páginas por rubro (SEO)', () => {
     expect(text).toMatch(/Ejemplo ilustrativo: no es un cliente real/);
     // Tono chileno neutro, sin modismos ni fórmulas formales.
     expect(text).not.toMatch(/al tiro|altiro|al toque|cachai|estimado|usted/i);
+    // El asistente del negocio no es Dominga: se presenta como asistente del negocio.
+    expect(text).not.toContain('Dominga');
+    // "Fuera de horario" ya lo dice la página: no se repite como punto de la lista.
+    expect(text.match(/Responde fuera de horario/g)).toBeNull();
     // Nada de clientes ni resultados inventados.
     expect(text).not.toMatch(/clientes satisfechos|casos de éxito|\d+\s?% (más|menos)/i);
     // El asistente del cliente lleva el nombre de su negocio, no el de Dominga
@@ -51,7 +55,7 @@ describe('páginas por rubro (SEO)', () => {
     const prompt = buildSystemPrompt();
     for (const slug of VERTICAL_SLUGS) {
       const text = visibleText(await page(`/${slug}`));
-      for (const price of ['$138.990', '$45.990', '$231.990', '$92.990', '$417.990', '$166.990']) {
+      for (const price of ['$89.990', '$45.990', '$129.990', '$99.990', '$399.990', '$166.990']) {
         expect(text).toContain(price);
         expect(prompt).toContain(price);
       }

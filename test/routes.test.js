@@ -37,7 +37,7 @@ describe('static/public routes', () => {
       expect(await res.text()).toContain('https://www.clarity.ms/tag/yu5gw10tb4');
     }
     const html = await (await SELF.fetch('https://example.com/')).text();
-    expect(html).toContain('id="atp-chat-panel" data-clarity-mask="true"');
+    expect(html).toMatch(/id="atp-chat-panel"[^>]* data-clarity-mask="true"/);
     const privacy = await (await SELF.fetch('https://example.com/privacidad')).text();
     expect(privacy).toContain('Microsoft Clarity');
   });
@@ -47,8 +47,8 @@ describe('static/public routes', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('Términos y condiciones');
-    expect(html).toContain('nav-header');
-    expect(html).toContain('<footer>');
+    expect(html).toContain('<header class="top">');
+    expect(html).toContain('<footer class="pie">');
   });
 
   it('serves /privacidad with the design-system nav and footer', async () => {
@@ -56,8 +56,8 @@ describe('static/public routes', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('Política de privacidad');
-    expect(html).toContain('nav-header');
-    expect(html).toContain('<footer>');
+    expect(html).toContain('<header class="top">');
+    expect(html).toContain('<footer class="pie">');
   });
 
   it('serves robots.txt as plain text', async () => {
@@ -116,34 +116,37 @@ describe('SEO y conversión de la landing', () => {
 
   it('los botones de agendar abren el chat antes de que los capture la regla genérica', async () => {
     const html = await home();
-    const openChat = html.indexOf("el.id === 'cta-final-agendar' || el.id === 'cta-card-demo'");
-    const generic = html.indexOf("el.classList.contains('btn-primary') && href === '#contacto'");
+    const openChat = html.indexOf("if (el.id === 'cta-final-agendar') {");
+    const generic = html.indexOf("else if (href.indexOf('https://wa.me/') === 0)");
     expect(openChat).toBeGreaterThan(-1);
     expect(openChat).toBeLessThan(generic);
+    expect(html).toContain('<a class="btn solid" href="#contacto" id="cta-final-agendar">');
   });
 
-  it('el hero y los precios invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
+  it('el hero y el chat invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
-    expect(html).toContain(`href="${wa}" class="btn-outline" data-cta="hero_probar_whatsapp"`);
+    expect(html).toContain(`href="${wa}" data-cta="hero_probar_whatsapp"`);
     expect(html).toContain('>Pruébala en WhatsApp</a>');
-    expect(html).toContain(`href="${wa}" data-cta="precios_probar_whatsapp"`);
+    expect(html).toContain(`href="${wa}" data-cta="chat_canal_whatsapp"`);
     expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
   });
 
   it('cada botón de plan abre el chat con el plan escrito', async () => {
     const html = await home();
-    const plans = [...html.matchAll(/class="plan-btn[^"]*" data-plan="([^"]+)"/g)].map((m) => m[1]);
+    const plans = [...html.matchAll(/class="[^"]*\bplan-btn" href="#contacto" data-plan="([^"]+)"/g)].map((m) => m[1]);
     expect(plans).toEqual(['Básico', 'Recomendado (IA + Agenda + RRSS)', 'Experto (con voicebot)', 'Landing page profesional']);
     expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan]')");
     expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
   });
 
-  it('las tarjetas de contacto son enlaces', async () => {
+  it('el contacto tiene una sola acción; WhatsApp y el correo siguen a un toque en el chat y el pie', async () => {
     const html = await home();
-    expect(html).toContain('<a href="#contacto" id="cta-card-demo" class="cta-card">');
-    expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl" class="cta-card">');
-    expect(html).not.toContain('<div class="cta-card">');
+    const contacto = html.slice(html.indexOf('<section id="contacto"'), html.indexOf('</section>', html.indexOf('<section id="contacto"')));
+    expect(contacto.match(/<a /g)).toHaveLength(1);
+    expect(contacto).toContain('id="cta-final-agendar"');
+    expect(html).toContain('data-cta="chat_canal_whatsapp"');
+    expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl">');
   });
 
   it('la analítica solo se carga desde el banner de consentimiento', async () => {
@@ -155,13 +158,38 @@ describe('SEO y conversión de la landing', () => {
     }
   });
 
+  it('el pixel de Metricool sale solo con consentimiento en las páginas públicas, no en el panel', async () => {
+    const pixel = 'https://tracker.metricool.com/c3po.jpg?hash=c8e2fbc647cccc7b784335665292209d';
+    for (const path of ['/', '/chatbot-ia-para-veterinarias', '/chatbot-whatsapp-para-pymes', '/demo']) {
+      const res = await SELF.fetch('https://example.com' + path);
+      expect(res.headers.get('Content-Security-Policy')).toMatch(/img-src [^;]*https:/);
+      const html = await res.text();
+      expect(html.split(pixel).length).toBe(2);
+      // Dentro del script del banner, no como <img> suelta que se cargaría sin permiso.
+      expect(html.indexOf('id="cookie-banner"')).toBeLessThan(html.indexOf(pixel));
+      expect(html).not.toMatch(/<img[^>]+tracker\.metricool\.com/);
+      // El banner que pide el permiso nombra a Metricool.
+      expect(html).toMatch(/Usamos [^<]*Metricool/);
+    }
+    // Páginas sin banner: solo si la persona ya aceptó en otra página.
+    for (const path of ['/privacidad', '/terminos', '/no-existe']) {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      expect(html).toContain(pixel);
+      expect(html).toContain("localStorage.getItem('atp_analytics_consent') !== 'granted'");
+    }
+    for (const path of ['/admin', '/onboarding']) {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      expect(html).not.toContain('metricool');
+    }
+  });
+
   it('la landing y los rubros declaran los mismos precios en JSON-LD', async () => {
     const offers = async (path) => {
       const html = await (await SELF.fetch('https://example.com' + path)).text();
       const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1]));
       return blocks.find((b) => b['@type'] === 'Service').offers.map((o) => [o.price, o.priceSpecification.map((s) => s.price)]);
     };
-    const expected = [['138990', ['138990', '45990']], ['231990', ['231990', '92990']], ['417990', ['417990', '166990']]];
+    const expected = [['89990', ['89990', '45990']], ['129990', ['129990', '99990']], ['399990', ['399990', '166990']]];
     expect(await offers('/')).toEqual(expected);
     expect(await offers('/chatbot-ia-para-veterinarias')).toEqual(expected);
   });
@@ -180,15 +208,17 @@ describe('SEO y conversión de la landing', () => {
     }
   );
 
-  it('las tarjetas de precios tienen las 6 filas que alinea el subgrid', async () => {
+  it('las 3 tarjetas de precios tienen nombre, precio, mensualidad, lo que incluye y botón', async () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
-    expect(html).toContain('.plans-3>.plan-card{display:grid;grid-row:span 6;grid-template-rows:subgrid;');
-    const cards = html.split('<div class="plans plans-3">')[1].split('<div class="compare-wrap">')[0].split(/<div class="plan-card[^"]*">/).slice(1);
+    const cards = html.split('<div class="planes">')[1].split('</div>')[0].split(/<article class="plan[^"]*">/).slice(1);
     expect(cards).toHaveLength(3);
     for (const card of cards) {
-      for (const row of ['plan-tag', 'plan-price', 'plan-price-sub', 'plan-first-total', 'plan-items', 'plan-btn']) {
-        expect(card.match(new RegExp(`class="${row}[" ]`, 'g'))).toHaveLength(1);
+      for (const row of ['plan-tag', 'precio', 'mes', 'plan-btn']) {
+        expect(card.match(new RegExp(`class="([^"]* )?${row}[" ]`, 'g'))).toHaveLength(1);
       }
+      expect(card.match(/<details>/g)).toHaveLength(1);
+      // Germán (15-dic): las tarjetas no muestran un "primer pago" sumado.
+      expect(card).not.toContain('primer pago');
     }
   });
 
@@ -197,6 +227,17 @@ describe('SEO y conversión de la landing', () => {
     const firstReplies = [...html.matchAll(/<div class="hp-body[^"]*">\s*<div class="hp-msg in">[\s\S]*?<\/div>\s*<div class="hp-msg out">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
     expect(firstReplies.length).toBe(2);
     for (const reply of firstReplies) expect(reply).toMatch(/asistente de IA/);
+  });
+
+  it('el detalle de precios queda detrás de un toque, sin perderse del HTML', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    // Cada plan pliega su lista en un <details> cerrado (funciona sin JS), también en escritorio: menos ruido.
+    const folds = [...html.matchAll(/<details>\s*<summary>(Ver qué incluye)/g)].map((m) => m[1]);
+    expect(folds).toEqual(['Ver qué incluye', 'Ver qué incluye', 'Ver qué incluye']);
+    expect(html).not.toContain('<details open>');
+    // Los precios y lo que incluye cada plan siguen en la página.
+    expect(html).toContain('Listo en 2 semanas');
+    expect(html).toMatch(/class="btn solid m-cta"/);
   });
 
   it.each([

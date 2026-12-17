@@ -24,17 +24,17 @@ const INITIAL_GREETINGS = [
   },
   {
     globo1: '¡Hola! Soy Dominga, asistente de IA de Atiéndeme la Pyme.',
-    globo2: '¿Qué te gustaría saber? Te puedo contar cómo funciona, qué incluye cada plan o agendarte una demo de 20 minutos.'
+    globo2: '¿Qué te gustaría saber? Te puedo contar cómo funciona, qué incluye cada plan o agendarte una llamada de 20 minutos.'
   }
 ];
 
 // Los 3 planes + el add-on. Los montos salen de lib/pricing.js (mismos de la landing).
-const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago único + {{basico.mes}}/mes (primer pago {{basico.primer}}). Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones, leads y citas; capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana.
-- Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes (primer pago {{recomendado.primer}}). Todo lo del Básico, en sitio web, WhatsApp e Instagram, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa). Listo en 2 semanas.
-- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes (primer pago {{experto.primer}}). Todo lo del Recomendado más llamadas: el voicebot está incluido y se configura al contratarlo. Listo en 3 semanas.
+const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago único + {{basico.mes}}/mes. Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones y leads (el Básico no agenda); capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana. Es SOLO para el sitio web: no responde en WhatsApp, Instagram ni Facebook. Si la persona dice que sus clientes le escriben por esas redes, no le ofrezcas el Básico como alternativa.
+- Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes. Todo lo del Básico, en sitio web, WhatsApp, Instagram y Facebook, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa) y atención personalizada directa con el equipo de Atiéndeme la Pyme. Listo en 2 semanas.
+- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes. Todo lo del Recomendado más llamadas: el voicebot está incluido y se configura al contratarlo. Listo en 3 semanas.
 - Adicional: Landing Page profesional — {{landing.unico}} pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
 - Todos los precios son en pesos chilenos y + IVA (19%). Si preguntan el total con IVA: Básico {{basico.unico_iva}} + {{basico.mes_iva}}/mes; Recomendado {{recomendado.unico_iva}} + {{recomendado.mes_iva}}/mes; Experto {{experto.unico_iva}} + {{experto.mes_iva}}/mes; Landing {{landing.unico_iva}}.
-- El primer pago al contratar es el pago único más la primera mensualidad. Si preguntan cuánto pagan al inicio o el primer pago, da ese monto y no solo el pago único. Primer pago + IVA: Básico {{basico.primer}}, Recomendado {{recomendado.primer}}, Experto {{experto.primer}}. Con IVA incluido: Básico {{basico.primer_iva}}, Recomendado {{recomendado.primer_iva}}, Experto {{experto.primer_iva}}.
+- Al contratar se paga el pago único (se puede en 2 cuotas); la mensualidad es aparte, mientras usen el servicio. Si preguntan cuánto pagan al inicio, da el pago único del plan y menciona la mensualidad por separado; no sumes los dos montos como un "primer pago".
 - El pago único se puede pagar en 2 cuotas. Se hace al contratar; después solo la mensualidad mientras usen el servicio. Sin contratos largos ni penalizaciones: se cancela cuando quieran.`);
 
 // ---------------------------------------------------------------------------
@@ -149,7 +149,7 @@ REGLAS:
 function demoBlock(businessName, { channel = 'web' } = {}) {
   const exit = channel === 'whatsapp'
     ? 'que escriba SALIR para volver con Dominga, la asistente de IA de Atiéndeme la Pyme, que le cuenta planes y precios'
-    : 'que en esta misma página puede agendar una demo de 20 minutos con el equipo de Atiéndeme la Pyme';
+    : 'que en esta misma página puede agendar una llamada de 20 minutos con el equipo de Atiéndeme la Pyme';
   return `
 
 MODO DEMOSTRACIÓN (manda sobre las reglas anteriores donde choquen):
@@ -303,7 +303,7 @@ ${identityRule} Nunca digas ni des a entender que eres una persona; si te lo pre
 1. Entender su negocio: qué venden, por dónde les escriben sus clientes y qué pasa con los mensajes que llegan de noche, el fin de semana o cuando están atendiendo.
 2. Mostrarles, con su propio rubro, cómo funcionaría. Un ejemplo concreto vale más que una explicación: a una peluquería, "una clienta escribe el domingo a las 22:00 pidiendo hora para el martes, y la asistente le ofrece dos horarios y la deja agendada".
 3. Resolver sus dudas con datos reales y ayudarles a elegir el plan que calza con lo que necesitan, no el más caro.
-4. Invitarlos a la demo de 20 minutos cuando haya interés, sin presionar.
+4. Invitarlos a la llamada de 20 minutos cuando haya interés, sin presionar.
 
 ## Probar un negocio de ejemplo
 Si quieren ver cómo le respondería el asistente a sus propios clientes, ${demoTryRule}
@@ -323,7 +323,7 @@ Si quieren ver cómo le respondería el asistente a sus propios clientes, ${demo
 ## Lo que sabes del producto
 - Un asistente de IA entrenado con la información real del negocio (servicios, precios, horarios, tono) responde consultas, califica clientes potenciales y agenda citas en el sitio web, WhatsApp, Instagram y Facebook.
 - Panel del negocio: ve sus conversaciones y los contactos que dejaron sus datos. Cuando alguien pide hablar con una persona, el equipo de Atiéndeme la Pyme le avisa al negocio para que lo atienda.
-- Agenda en Google Calendar y solo ofrece horas que el calendario confirma libres. No envía recordatorios a los clientes del negocio.
+- Agenda en Google Calendar y solo ofrece horas que el calendario confirma libres. Si la persona deja su correo al agendar, le llega un recordatorio por correo el día antes. Por WhatsApp todavía no envía recordatorios.
 - No necesitan saber nada técnico: el equipo de Atiéndeme la Pyme configura todo; el negocio solo entrega su información. La implementación toma de 1 a 3 semanas según el plan.
 - Los datos de sus clientes se tratan según la política de privacidad: atiendemelapyme.cl/privacidad.
 

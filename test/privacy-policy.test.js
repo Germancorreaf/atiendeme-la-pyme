@@ -6,7 +6,7 @@ import { SELF } from 'cloudflare:test';
 describe('política de privacidad publicada', () => {
   it('lista los proveedores y usos que el sistema tiene hoy', async () => {
     const html = await (await SELF.fetch('https://example.com/privacidad')).text();
-    for (const text of ['Instagram, Facebook Messenger y WhatsApp', 'Resend', 'Google Calendar', 'panel de solo lectura', 'fuera de Chile', 'Ley N.° 21.719', '15 de octubre de 2027', 'Última actualización: 10 de diciembre de 2026']) {
+    for (const text of ['Instagram, Facebook Messenger y WhatsApp', 'Resend', 'Google Calendar', 'panel de solo lectura', 'fuera de Chile', 'Ley N.° 21.719', '15 de octubre de 2027', 'Última actualización: 15 de diciembre de 2026']) {
       expect(html).toContain(text);
     }
   });
@@ -15,5 +15,11 @@ describe('política de privacidad publicada', () => {
     const html = await (await SELF.fetch('https://example.com/privacidad')).text();
     expect(html).not.toContain('ni información sensible de salud');
     expect(html).toContain('no están diseñados para pedir contraseñas');
+  });
+
+  it('nombra a Metricool, cuyo pixel se carga con el consentimiento de cookies', async () => {
+    const html = await (await SELF.fetch('https://example.com/privacidad')).text();
+    expect(html).toContain('<strong>Metricool</strong>');
+    expect(html).toContain('Google Analytics, Microsoft Clarity y Metricool');
   });
 });

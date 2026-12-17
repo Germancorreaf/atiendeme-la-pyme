@@ -4,175 +4,87 @@
 // reales del producto — nada de casos de éxito o cifras inventadas, ya que
 // todavía no hay clientes pagando confirmados.
 //
-// El shell (fuentes, variables, nav, footer, JS de menú) es una copia del
-// mismo bloque que usa la landing (HTML_CONTENT en index.js), recortado a
-// lo que aplica a una página de contenido simple (sin las secciones de
-// demo interactiva de la home). Si se rediseña la landing, este archivo
-// puede quedar desalineado — no hay una única fuente compartida todavía.
+// El diseño (colores, fuentes, encabezado, pie y menú) viene de
+// lib/almacenTheme.js, el mismo que usa la landing y el resto del sitio.
+// Aquí solo está el CSS propio de las páginas de contenido y de /demo.
 
 import { CONSENT_SNIPPET } from './consent.js';
+import { THEME_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS } from './almacenTheme.js';
 import { PLANS as PRICES, clp } from './pricing.js';
 import { ATIENDEME_WHATSAPP, DEMO_BUSINESSES, DEMO_KEYS, demoWhatsappLink } from './demo-businesses.js';
 
-const SHARED_HEAD_STYLE = `@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj4PVnskPMA.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-:root{--bg:#0A0A0A;--panel:#0F0F0F;--line:#242424;--line-hard:#EDEDE8;--text:#EDEDE8;--muted:#8A8A82;--muted2:#7D7D74;--accent:#E8A33D;--ok:#43D17C;--err:#FF5F57;--ink:#0A0A0A;--ease:cubic-bezier(0.23,1,0.32,1);}
-*{box-sizing:border-box;border-radius:0 !important;}
-html{scroll-behavior:smooth;scroll-padding-top:72px;scrollbar-color:var(--accent) var(--bg);}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
-::selection{background:var(--accent);color:var(--ink);}
-a{color:var(--text);text-decoration:none;transition:color 150ms var(--ease),background 150ms var(--ease);}
-a:hover{color:var(--accent);}
-button{font-family:inherit;cursor:pointer;}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-p{text-wrap:pretty;}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}
-.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;opacity:.35;}
-@keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
-@keyframes revealFade{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
-.reveal{opacity:0;}
-.reveal.in{animation:revealFade .4s var(--ease) both;}
-.wrap{max-width:1180px;margin:0 auto;position:relative;z-index:1;border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--bg);}
-section{border-bottom:1px solid var(--line);position:relative;}
-.sec-num{position:absolute;top:0;left:0;font-size:11px;color:var(--muted2);padding:10px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);letter-spacing:.1em;user-select:none;}
-.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
-.label b{color:var(--accent);font-weight:400;}
-.nav-header{position:fixed;top:0;left:0;width:100%;z-index:50;display:flex;align-items:stretch;justify-content:space-between;background:var(--bg);border-bottom:2px solid var(--line-hard);}
-.nav-logo{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:18px 20px;display:flex;align-items:center;gap:10px;}
-.nav-logo .cursor{display:inline-block;width:9px;height:16px;background:var(--accent);animation:blink 1.1s steps(1) infinite;}
-.nav-toggle{display:inline-flex;align-items:center;gap:10px;background:var(--bg);border:none;border-left:2px solid var(--line-hard);padding:0 26px;color:var(--text);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:background 150ms var(--ease),color 150ms var(--ease);}
-.nav-toggle:hover{background:var(--accent);color:var(--ink);}
-body.menu-open .nav-toggle{background:var(--text);color:var(--ink);}
-.nav-toggle .bars{position:relative;width:14px;height:10px;flex:0 0 14px;}
-.nav-toggle .bars span{position:absolute;left:0;width:100%;height:2px;background:currentColor;transition:transform 200ms var(--ease);}
-.nav-toggle .bars span:nth-child(1){top:0;}
-.nav-toggle .bars span:nth-child(2){bottom:0;}
-body.menu-open .nav-toggle .bars span:nth-child(1){transform:translateY(4px) rotate(45deg);}
-body.menu-open .nav-toggle .bars span:nth-child(2){transform:translateY(-4px) rotate(-45deg);}
-.menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);opacity:0;pointer-events:none;transition:opacity 200ms var(--ease);z-index:39;}
-body.menu-open .menu-overlay{opacity:1;pointer-events:auto;}
-.menu-panel{position:fixed;top:0;right:0;height:100%;width:clamp(300px,36vw,420px);background:var(--bg);border-left:2px solid var(--line-hard);display:flex;flex-direction:column;padding:96px 32px 32px;overflow-y:auto;z-index:40;transform:translateX(105%);transition:transform 300ms var(--ease);}
-body.menu-open .menu-panel{transform:translateX(0);}
-.menu-list{list-style:none;margin:0 0 auto;padding:0;display:flex;flex-direction:column;counter-reset:mi;}
-.menu-list li{counter-increment:mi;border-bottom:1px solid var(--line);}
-.menu-list a{display:flex;align-items:baseline;gap:14px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.9rem;line-height:1.1;letter-spacing:-0.01em;text-transform:uppercase;padding:18px 2px;opacity:0;transform:translateX(20px);transition:opacity 250ms var(--ease),transform 250ms var(--ease),color 150ms var(--ease),padding-left 150ms var(--ease);}
-body.menu-open .menu-list a{opacity:1;transform:translateX(0);}
-.menu-list li:nth-child(1) a{transition-delay:50ms;}
-.menu-list li:nth-child(2) a{transition-delay:100ms;}
-.menu-list li:nth-child(3) a{transition-delay:150ms;}
-.menu-list li:nth-child(4) a{transition-delay:200ms;}
-.menu-list li:nth-child(5) a{transition-delay:250ms;}
-.menu-list a::before{content:'0' counter(mi);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;color:var(--accent);}
-.menu-list a:hover{color:var(--accent);padding-left:10px;}
-.menu-socials{margin-top:2.5rem;padding-top:1.5rem;border-top:2px solid var(--line-hard);display:flex;flex-direction:column;gap:.75rem;}
-.menu-socials-title{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);}
-.menu-socials-list{list-style:none;margin:0;padding:0;display:flex;gap:1.4rem;flex-wrap:wrap;}
-.menu-socials-list a{font-size:13px;color:var(--muted);display:inline-block;padding:10px 4px;}
-.menu-socials-list a:hover{color:var(--accent);}
-.hero{padding:150px 40px 90px;border-bottom:2px solid var(--line-hard);}
-.sign-badge{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text);border:1px solid var(--accent);padding:8px 14px;background:var(--bg);box-shadow:4px 4px 0 var(--accent);}
-.sign-badge .dot{width:8px;height:8px;background:var(--ok);animation:blink 1.4s steps(1) infinite;}
-.hero h1{margin:36px 0 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-0.03em;max-width:900px;text-transform:none;}
-.hero .sub{margin:28px 0 0;max-width:640px;font-size:15px;line-height:1.75;color:var(--muted);}
-.btn-row{display:flex;gap:16px;margin-top:40px;flex-wrap:wrap;}
-.btn-primary{display:inline-block;background:var(--accent);color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:16px 30px;border:2px solid var(--accent);box-shadow:5px 5px 0 var(--line-hard);transition:transform 150ms var(--ease),box-shadow 150ms var(--ease),background 150ms var(--ease);}
-.btn-primary:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--line-hard);color:var(--ink);}
-.btn-primary:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line-hard);}
-.btn-outline{display:inline-block;background:var(--bg);color:var(--text);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:16px 30px;border:2px solid var(--line-hard);box-shadow:5px 5px 0 var(--accent);transition:transform 150ms var(--ease),box-shadow 150ms var(--ease),background 150ms var(--ease),color 150ms var(--ease);}
-.btn-outline:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--accent);background:var(--text);color:var(--ink);}
-.btn-outline:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--accent);}
-.sec-head{padding:64px 40px 0;max-width:720px;}
-.sec-head h2{margin:14px 0 0;font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,3.2vw,36px);font-weight:700;letter-spacing:-0.02em;line-height:1.1;}
-.content-body{padding:24px 40px 64px;max-width:720px;}
-.content-body ul{margin:0;padding:0;list-style:none;}
-.content-body li{padding:16px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.7;}
-.content-body li:last-child{border-bottom:1px solid var(--line);}
-.content-body li b{color:var(--text);font-weight:700;}
-.content-body p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 16px;}
-footer{padding:0;display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;font-size:11px;letter-spacing:.06em;color:var(--muted2);}
-footer .cell{padding:20px 24px;display:flex;align-items:center;gap:8px;}
-footer .cell .ok-dot{width:7px;height:7px;background:var(--ok);display:inline-block;animation:blink 1.4s steps(1) infinite;}
-footer .links{display:flex;align-items:stretch;}
-footer .links a{color:var(--muted2);padding:20px 20px;display:flex;align-items:center;border-left:1px solid var(--line);text-transform:uppercase;}
-footer .links a:hover{color:var(--accent);background:var(--panel);}
-@media (max-width:1024px){.wrap{border-left:none;border-right:none;}}
-@media (max-width:768px){.hero{padding:120px 20px 60px;}.sec-head,.content-body{padding-left:20px;padding-right:20px;}.menu-list a{font-size:1.5rem;}}
-@media (max-width:480px){html{scroll-padding-top:64px;}.nav-logo{padding:14px 14px;font-size:11px;}.nav-toggle{padding:0 18px;font-size:11px;}.hero{padding:104px 16px 48px;}.hero .sub{font-size:13px;}.btn-row{flex-direction:column;gap:14px;}.btn-primary,.btn-outline{width:100%;text-align:center;}.menu-panel{width:min(100vw - 16px,320px);padding:88px 20px 20px;}.menu-list a{font-size:1.3rem;}}
-.crumbs{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin:0 0 24px;}
-.crumbs a{color:var(--muted);}
-.crumbs a:hover{color:var(--accent);}
-.content-body h3{font-family:'Space Grotesk',sans-serif;font-size:18px;margin:28px 0 8px;color:var(--text);}
-.chat-demo{border:1px solid var(--line);background:var(--panel);padding:20px;max-width:560px;display:flex;flex-direction:column;gap:10px;margin:0 0 10px;}
-.chat-demo .msg{max-width:88%;padding:10px 14px;font-size:13px;line-height:1.6;border:1px solid var(--line);color:var(--text);}
-.chat-demo .msg.cli{align-self:flex-start;background:var(--bg);}
-.chat-demo .msg.bot{align-self:flex-end;border-color:var(--accent);background:var(--bg);}
-.chat-demo .who{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px;}
-.demo-note{font-size:11px;color:var(--muted2);letter-spacing:.04em;margin:0;}
-.try-box{margin-top:32px;border:2px solid var(--line-hard);box-shadow:6px 6px 0 var(--accent);padding:24px;background:var(--bg);}
-.try-box h3{margin:0 0 8px;}
-.try-box p{margin:0;}
-.menu-list li:nth-child(6) a{transition-delay:300ms;}
-.steps{margin:0;padding:0;list-style:none;counter-reset:st;}
-.steps li{counter-increment:st;display:flex;gap:16px;}
-.steps li::before{content:'0' counter(st);color:var(--accent);font-size:12px;flex:0 0 auto;padding-top:2px;}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid var(--line);margin:0 0 16px;}
-.plan{padding:20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
-.plan h3{margin:0 0 6px;font-size:15px;}
-.plan .price{color:var(--accent);font-size:13px;margin:0 0 8px;}
-.plan p{font-size:13px;margin:0;}
-.faq details{border-top:1px solid var(--line);padding:16px 0;}
-.faq details:last-child{border-bottom:1px solid var(--line);}
-.faq summary{cursor:pointer;list-style:none;color:var(--text);font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:16px;}
-.faq summary::-webkit-details-marker{display:none;}
-.faq summary::after{content:'+';color:var(--accent);}
-.faq details[open] summary::after{content:'−';}
-.faq details p{margin:12px 0 0;}
-.related ul{display:flex;flex-wrap:wrap;gap:10px;}
-.related li{border:none !important;padding:0;}
-.related a{display:inline-block;border:1px solid var(--line);padding:10px 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
-.related a:hover{border-color:var(--accent);color:var(--accent);}
-.cta-final{padding:64px 40px;}
-.cta-final h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,3.2vw,36px);letter-spacing:-0.02em;line-height:1.1;max-width:720px;}
-.cta-final p{color:var(--muted);max-width:620px;margin:16px 0 0;}
-@media (max-width:768px){.cta-final{padding:48px 20px;}}`;
+const CONTENT_CSS = `.wrap{max-width:1180px;margin:0 auto;padding:0 28px 72px}
+.hero{padding:56px 0 48px}
+.crumbs{font-weight:800;font-size:15px;margin:0 0 22px}
+.crumbs a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;display:inline-block;padding:10px 0;margin:-10px 0}
+.crumbs a:hover{color:var(--rojo)}
+.sign-badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--blanco);font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;transform:rotate(-1deg)}
+.sign-badge .dot{display:none}
+.hero h1{margin:20px 0 0;font-family:var(--cartel);font-weight:400;font-size:clamp(44px,6.6vw,92px);line-height:.92;text-transform:uppercase;text-wrap:balance;max-width:16ch}
+.hero .sub{margin:20px 0 0;max-width:60ch;font-size:19px;line-height:1.5}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn-primary,.btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 22px;border-radius:14px;border:3px solid var(--ink);font:800 17px/1.1 var(--texto);text-decoration:none;cursor:pointer;transition:transform 120ms ease;text-align:center}
+.btn-primary{background:var(--ink);color:var(--am)}
+.btn-outline{background:var(--blanco);color:var(--ink)}
+.btn-primary:hover,.btn-outline:hover{transform:rotate(-1.5deg) scale(1.03)}
+main section{padding:56px 0;border-top:3px solid var(--ink)}
+.sec-head{max-width:900px}
+.label{display:inline-block;background:var(--ink);color:var(--blanco);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px}
+.sec-head h2{margin:16px 0 0;font-size:clamp(34px,4.6vw,60px)}
+.content-body{margin-top:28px;max-width:820px}
+.content-body p{font-size:18px;line-height:1.6;margin:0 0 16px;max-width:66ch}
+.content-body a{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.content-body ul{margin:0 0 16px;padding:6px 24px;list-style:none;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink)}
+.content-body li{padding:16px 0;border-top:2px dashed var(--linea);font-size:17px;line-height:1.6;font-weight:400}
+.content-body li:first-child{border-top:0}
+.content-body li b{font-weight:800}
+.content-body h3{font-family:var(--cartel);font-weight:400;font-size:28px;line-height:1;text-transform:uppercase;margin:0 0 10px}
+.chat-demo{background:var(--blanco);border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--ink);padding:20px;max-width:600px;display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+.chat-demo .msg{max-width:86%;padding:12px 16px;font-size:16px;line-height:1.5;font-weight:400;border:2px solid var(--ink);border-radius:16px}
+.chat-demo .msg.cli{align-self:flex-start;background:var(--gris);border-bottom-left-radius:4px}
+.chat-demo .msg.bot{align-self:flex-end;background:var(--am);border-bottom-right-radius:4px}
+.chat-demo .who{display:block;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.demo-note{font-size:15px;font-weight:400;margin:0}
+.try-box{margin-top:36px;background:var(--ink);color:var(--blanco);border-radius:6px;padding:28px 26px;box-shadow:10px 10px 0 var(--rojo);max-width:760px}
+.try-box h3{color:var(--am)}
+.try-box p{margin:0;color:var(--blanco)}
+.try-box .btn-primary{background:var(--am);color:var(--ink);border-color:var(--am)}
+.try-box .btn-outline{border-color:var(--blanco)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:16px}
+.content-body .steps{background:none;border:0;box-shadow:none;padding:0}
+.steps li{counter-increment:st;display:flex;gap:18px;align-items:flex-start;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:20px 22px;box-shadow:6px 6px 0 var(--ink)}
+.content-body .steps li{border-top:3px solid var(--ink)}
+.steps li::before{content:counter(st);flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--rojo);color:var(--blanco);font-family:var(--cartel);font-size:24px}
+.steps li p{margin:0}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin:0 0 24px}
+.plan{background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:22px;box-shadow:8px 8px 0 var(--ink)}
+.plan h3{margin:0 0 8px}
+.plan .price{color:var(--rojo);font-weight:800;font-size:17px;margin:0 0 10px}
+.plan p{font-size:16px;font-weight:400;margin:0}
+.content-body .plan .price{font-weight:800}
+.faq .content-body{display:grid;gap:12px}
+.faq details{background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:0 20px}
+.faq summary{cursor:pointer;list-style:none;font-weight:800;font-size:18px;min-height:56px;padding:14px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-family:var(--cartel);font-size:28px;color:var(--rojo);flex:none}
+.faq details[open] summary::after{content:'−'}
+.faq details p{margin:0 0 18px;font-weight:400}
+.related ul{display:flex;flex-wrap:wrap;gap:10px;background:none;border:0;box-shadow:none;padding:0}
+.related li{border:none;padding:0}
+.related a{display:inline-flex;align-items:center;min-height:44px;background:var(--blanco);border:3px solid var(--ink);border-radius:999px;padding:8px 16px;font-size:16px;text-decoration:none}
+.related a:hover{background:var(--ink);color:var(--am)}
+main section.cta-final{margin:56px 0 0;background:var(--ink);color:var(--blanco);border:0;border-radius:6px;padding:48px clamp(22px,4vw,48px);box-shadow:12px 12px 0 var(--rojo)}
+.cta-final h2{color:var(--am);max-width:20ch;font-size:clamp(34px,4.6vw,60px)}
+.cta-final p{max-width:60ch;margin:16px 0 0;font-size:18px}
+.cta-final .btn-primary{background:var(--am);color:var(--ink);border-color:var(--am)}
+.cta-final .btn-outline{border-color:var(--blanco)}
+.cta-final + section{border-top:0}
+@media (max-width:640px){.wrap{padding:0 18px 56px}.hero{padding:36px 0 36px}.hero .sub{font-size:17px}.btn-row .btn-primary,.btn-row .btn-outline{flex:1 1 100%}main section{padding:44px 0}.content-body ul{padding:4px 18px;box-shadow:6px 6px 0 var(--ink)}.chat-demo{box-shadow:6px 6px 0 var(--ink)}.try-box,main section.cta-final{box-shadow:6px 6px 0 var(--rojo)}}`;
 
-const SHARED_HEADER_NAV = `<header class="nav-header">
-  <div class="nav-logo"><svg class="brand-mark" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" focusable="false" style="flex-shrink:0"><rect width="64" height="64" fill="var(--bg)"/><text x="10" y="48" font-family="'Space Grotesk','Arial Black',sans-serif" font-weight="700" font-size="42" fill="var(--text)">a</text><rect x="40" y="16" width="13" height="34" fill="var(--accent)"/></svg>ATIÉNDEME_LA_PYME<span class="cursor"></span></div>
-  <button class="nav-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menuPanel">
-    <span class="bars"><span></span><span></span></span>
-    Menú
-  </button>
-</header>
-<div class="menu-overlay" id="menuOverlay"></div>
-<nav class="menu-panel" id="menuPanel" aria-label="Navegación principal">
-  <ul class="menu-list">
-    <li><a href="/#solucion" class="menu-link">Solución</a></li>
-    <li><a href="/#canales" class="menu-link">Canales</a></li>
-    <li><a href="/#precios" class="menu-link">Precios</a></li>
-    <li><a href="/#faq" class="menu-link">FAQ</a></li>
-    <li><a href="/demo" class="menu-link">Probar demo</a></li>
-    <li><a href="/#contacto" class="menu-link">Agendar demo</a></li>
-  </ul>
-  <div class="menu-socials">
-    <p class="menu-socials-title">Síguenos</p>
-    <div class="menu-socials-list">
-      <a href="https://instagram.com/atiendemelapyme" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://wa.me/56922053594" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="mailto:hola@atiendemelapyme.cl">Correo</a>
-    </div>
-  </div>
-</nav>`;
+const SHARED_HEAD_STYLE = `${THEME_CSS}
+${CONTENT_CSS}`;
 
-const SHARED_FOOTER = `<footer>
-    <span class="cell"><span class="ok-dot"></span>SYS.OK — © 2026 ATIÉNDEME LA PYME · HIGH LIFE SPA · RUT 77.794.178-K</span>
-    <div class="links">
-      <a href="/terminos">Términos</a>
-      <a href="/privacidad">Privacidad</a>
-      <a href="#" class="cookie-settings">Cookies</a>
-      <a href="mailto:hola@atiendemelapyme.cl">Contacto</a>
-    </div>
-  </footer>`;
+const SHARED_FOOTER = siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' });
 
 const SHARED_SCRIPT = `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -189,31 +101,25 @@ document.addEventListener('click', (e) => {
   else if (href.indexOf('https://wa.me/') === 0) gtag('event', 'whatsapp_click', {});
   else if (href.indexOf('mailto:') === 0) gtag('event', 'email_click', {});
 });
-const menuOverlay = document.getElementById('menuOverlay');
-document.addEventListener('click', (e) => {
-  if (e.target.closest('#menuToggle')) { document.body.classList.toggle('menu-open'); syncMenu(); return; }
-  if (e.target === menuOverlay || e.target.closest('.menu-link')) { document.body.classList.remove('menu-open'); syncMenu(); }
-});
-function syncMenu(){ document.getElementById('menuToggle').setAttribute('aria-expanded', document.body.classList.contains('menu-open')); }
-document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && document.body.classList.contains('menu-open')){ document.body.classList.remove('menu-open'); syncMenu(); } });
-const io = new IntersectionObserver((entries)=>{
-  entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
-},{threshold:0.12});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));`;
+${MENU_JS}`;
+
+function pageHead({ title, desc, url, ld, extraCss = '' }) {
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="${THEME_COLOR}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">${FONT_LINKS}<script type="application/ld+json">${jsonLd(ld)}</script><style>${SHARED_HEAD_STYLE}${extraCss ? `\n${extraCss}` : ''}</style></head><body>
+${siteHeader()}`;
+}
 
 // Precios: salen de lib/pricing.js, igual que la landing y el prompt de Dominga.
 const plan = (key, what) => ({ name: PRICES[key].name, once: clp(PRICES[key].once), monthly: clp(PRICES[key].monthly), price: PRICES[key].once, priceMonthly: PRICES[key].monthly, what });
 const PLANS = [
   plan('basico', 'Chatbot de IA en tu sitio web, con derivación a una persona y panel de control. Listo en 1 semana.'),
-  plan('recomendado', 'Todo lo del Básico, más WhatsApp, Instagram y agenda automática con Google Calendar. Listo en 2 semanas.'),
+  plan('recomendado', 'Todo lo del Básico, más WhatsApp, Instagram y agenda automática con Google Calendar y atención personalizada directa con nuestro equipo. Listo en 2 semanas.'),
   plan('experto', 'Todo lo del Recomendado, más llamadas con voicebot a pedido (se arma y activa al contratarlo). Listo en 3 semanas.')
 ];
 
 // Preguntas frecuentes que aplican a todos los rubros (van después de las propias).
 const SHARED_FAQS = [
-  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas con voicebot a pedido por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas. Sin contratos largos: cancelas cuando quieras.` },
-  { q: '¿Cuánto demora tenerlo funcionando?', a: 'Entre 1 y 3 semanas según el plan. Tú nos entregas la información de tu negocio y nosotros hacemos toda la configuración: no necesitas conocimientos técnicos.' },
-  { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA. Tú ves cada conversación en tu panel.' }
+  { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas con voicebot a pedido por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas.` },
+  { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA, y si alguien prefiere hablar con una persona, deja el mensaje anotado para tu equipo.' }
 ];
 
 // Lo que se pide a cada rubro al configurar el asistente: es propio de cada página.
@@ -297,7 +203,6 @@ const VERTICALS = {
     solves: [
       { t: 'Responde consultas sobre tratamientos', d: 'precios, duración, número de sesiones y cuidados previos, con la información que tú le entregas.' },
       { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Ordena a quién responder primero', d: 'sabes qué tratamiento le interesa a cada persona y cómo contactarla.' },
       { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
     ],
@@ -327,7 +232,6 @@ const VERTICALS = {
     ],
     solves: [
       { t: 'Agenda horas en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Responde preguntas frecuentes', d: 'tratamientos, valores, convenios y horarios, con la información real de tu clínica.' },
       { t: 'Orienta en caso de urgencia', d: 'entrega las indicaciones que tú definas, como el teléfono o el horario de urgencias.' },
       { t: 'Te deja el caso ordenado', d: 'nombre, contacto, motivo de consulta y si es primera vez o control.' }
@@ -360,7 +264,6 @@ const VERTICALS = {
       { t: 'Agenda controles, vacunas y peluquería', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'valores, servicios, horarios y medios de pago, con la información real de tu veterinaria.' },
       { t: 'Orienta en caso de urgencia', d: 'entrega las indicaciones que tú definas, como la dirección o el teléfono de urgencias.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja el caso ordenado', d: 'especie, motivo de consulta y datos de contacto del tutor.' }
     ],
     faqs: [
@@ -390,7 +293,6 @@ const VERTICALS = {
     solves: [
       { t: 'Agenda por especialidad o profesional', d: 'según cómo organizas hoy la agenda de tu centro, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'especialidades, valores, convenios, bonos e indicaciones de preparación para exámenes que tú definas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Orienta en caso de urgencia', d: 'indica acudir a un servicio de urgencia o llamar al 131 (SAMU), según lo que definas.' },
       { t: 'Alivia a tu recepción', d: 'resuelve lo repetitivo y deja anotado lo que necesita a una persona.' }
     ],
@@ -422,7 +324,6 @@ const VERTICALS = {
       { t: 'Agenda horas por WhatsApp e Instagram', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde precios y servicios', d: 'cortes, color, barba, tratamientos y duración, con tu información.' },
       { t: 'Agenda con el profesional que elijan', d: 'si le entregas la disponibilidad de cada uno.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja todo ordenado', d: 'ves en el panel quién escribió, qué pidió y qué hora tomó.' }
     ],
     faqs: [
@@ -452,7 +353,6 @@ const VERTICALS = {
     solves: [
       { t: 'Agenda sesiones en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Responde preguntas frecuentes', d: 'valores, bonos, reembolsos, documentos necesarios y atención a domicilio.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja el caso ordenado', d: 'motivo de consulta, si tiene orden médica y datos de contacto.' },
       { t: 'Te avisa cuando hace falta tu criterio', d: 'deja anotadas las consultas que requieren tu evaluación.' }
     ],
@@ -483,7 +383,6 @@ const VERTICALS = {
     solves: [
       { t: 'Responde lo administrativo', d: 'valores, modalidad online o presencial, duración, reembolsos y boletas.' },
       { t: 'Agenda la primera sesión y las siguientes', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Cuida la privacidad', d: 'pide solo lo necesario para agendar y no pregunta por el motivo de consulta.' },
       { t: 'Deriva lo que necesita tu criterio', d: 'deja anotadas las consultas que debes responder tú.' }
     ],
@@ -515,7 +414,6 @@ const VERTICALS = {
       { t: 'Responde sobre masajes y tratamientos', d: 'duración, precios, beneficios y recomendaciones previas que tú definas.' },
       { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
       { t: 'Informa sobre gift cards y packs', d: 'cómo comprarlas y qué incluyen, con tu información.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
     ],
     faqs: [
@@ -557,7 +455,6 @@ const TOPIC_PAGES = {
       { t: 'Responde con tu información', d: 'servicios, precios, horarios, despacho y preguntas frecuentes, en el tono con que tú le hablas a tus clientes.' },
       { t: 'Entiende notas de voz', d: 'transcribe el audio a texto para responder, sin guardar la grabación.' },
       { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
-      { t: 'Responde fuera de horario', d: 'de noche, el fin de semana y en feriados, cuando nadie de tu equipo alcanza a contestar.' },
       { t: 'Te deja responder a ti', d: 'si escribes tú en una conversación, el asistente no se mete en ella, para que no se pisen los mensajes.' },
       { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
     ],
@@ -669,33 +566,28 @@ function renderVerticalPage(v) {
           <a href="${demoWa}" class="btn-outline" target="_blank" rel="noopener">Probar en WhatsApp</a>
         </div>
       </div>`;
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${v.metaTitle}</title><meta name="description" content="${v.metaDesc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${v.metaTitle}"><meta property="og:description" content="${v.metaDesc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(structuredData(v, faqs))}</script><style>${SHARED_HEAD_STYLE}</style></head><body>
-<div class="grid-bg"></div>
-${SHARED_HEADER_NAV}
-<main class="wrap">
+  return `${pageHead({ title: v.metaTitle, desc: v.metaDesc, url, ld: structuredData(v, faqs) })}
+<main id="contenido" class="wrap">
   <section class="hero reveal">
-    <span class="sec-num">01</span>
     <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / ${v.crumb || shortName(v)}</nav>
     <span class="sign-badge"><span class="dot"></span>${v.badge || `asistente de IA para ${v.rubro}`}</span>
     <h1>${v.h1}</h1>
     <p class="sub">${v.sub}</p>
     <div class="btn-row">
       <a href="${demoHref}" class="btn-primary">Pruébalo ahora</a>
-      <a href="/#contacto" class="btn-outline">Agendar demo gratuita</a>
+      <a href="/#contacto" class="btn-outline">Agendar llamada gratis</a>
     </div>
   </section>
   <section class="reveal">
-    <span class="sec-num">02</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>el problema</span>
-      <h2>${v.problemTitle || 'Las consultas que llegan fuera de horario'}</h2>
+      <span class="label">el problema</span>
+      <h2>${v.problemTitle || 'Las consultas que se quedan sin respuesta'}</h2>
     </div>
     <div class="content-body">${intro}</div>
   </section>
   <section class="reveal">
-    <span class="sec-num">03</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>así se ve</span>
+      <span class="label">así se ve</span>
       <h2>Una conversación de ejemplo</h2>
     </div>
     <div class="content-body">
@@ -705,17 +597,15 @@ ${SHARED_HEADER_NAV}
     </div>
   </section>
   <section class="reveal">
-    <span class="sec-num">04</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>qué resuelve</span>
+      <span class="label">qué resuelve</span>
       <h2>Qué hace por ${v.singular}</h2>
     </div>
     <div class="content-body"><ul>${solves}</ul></div>
   </section>
   <section class="reveal">
-    <span class="sec-num">05</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>qué necesita saber</span>
+      <span class="label">qué necesita saber</span>
       <h2>La información que cargamos para ${v.singular}</h2>
     </div>
     <div class="content-body">
@@ -724,55 +614,52 @@ ${SHARED_HEADER_NAV}
     </div>
   </section>
   <section class="reveal">
-    <span class="sec-num">06</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>cómo funciona</span>
-      <h2>Listo en 1 a 3 semanas, sin conocimientos técnicos</h2>
+      <span class="label">cómo funciona</span>
+      <h2>Así funciona, sin conocimientos técnicos</h2>
     </div>
     <div class="content-body">
       <ol class="steps">
         <li><p>Nos cuentas cómo funciona ${v.singular}: servicios, precios, horarios, preguntas frecuentes y el tono con que hablas a tus clientes.</p></li>
-        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, ${whatsappLink}, Instagram y Messenger, según el plan.</p></li>
+        <li><p>Configuramos el asistente con esa información y lo conectamos a tus canales: sitio web, ${whatsappLink}, Instagram y Facebook, según el plan.</p></li>
         <li><p>El asistente responde y agenda. Tú ves cada conversación en tu panel, y te avisamos cuando alguien pide hablar con una persona.</p></li>
       </ol>
     </div>
   </section>
   <section class="reveal" id="precios">
-    <span class="sec-num">07</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>planes</span>
+      <span class="label">planes</span>
       <h2>Planes y precios</h2>
     </div>
     <div class="content-body">
       <div class="plans">${plans}</div>
-      <p>Pago único al contratar y después solo la mensualidad mientras uses el servicio. Sin contratos largos: cancelas cuando quieras. <a href="/#precios">Ver el detalle de cada plan</a>.</p>
+      <p>Pagas una vez al contratar (en 1 o 2 cuotas) y después solo la mensualidad mientras uses el servicio. Sin contratos largos: cancelas cuando quieras. <a href="/#precios">Ver el detalle de cada plan</a>.</p>
     </div>
   </section>
   <section class="reveal faq">
-    <span class="sec-num">08</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>preguntas frecuentes</span>
+      <span class="label">preguntas frecuentes</span>
       <h2>${v.faqTitle || `Preguntas frecuentes de ${v.rubro}`}</h2>
     </div>
     <div class="content-body">${faqHtml}</div>
   </section>
   <section class="reveal cta-final">
     <h2>${v.ctaTitle || `Mira cómo funcionaría en ${v.singular}`}</h2>
-    <p>En una demo de 20 minutos por videollamada vemos tu caso en vivo, sin costo ni compromiso.</p>
+    <p>En una llamada de 20 minutos por video vemos tu caso en vivo, sin costo ni compromiso.</p>
     <div class="btn-row">
-      <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
+      <a href="/#contacto" class="btn-primary">Agendar llamada gratis</a>
       <a href="mailto:hola@atiendemelapyme.cl" class="btn-outline">Escribir a hola@atiendemelapyme.cl</a>
     </div>
   </section>
   <section class="reveal related">
     <div class="sec-head">
-      <span class="label"><b>./</b>${v.relatedTitle ? 'rubros' : 'otros rubros'}</span>
+      <span class="label">${v.relatedTitle ? 'rubros' : 'otros rubros'}</span>
       <h2>${v.relatedTitle || 'También trabajamos con'}</h2>
     </div>
     <div class="content-body"><ul>${related}</ul></div>
   </section>
-  ${SHARED_FOOTER}
 </main>
+${SHARED_FOOTER}
 <script>${SHARED_SCRIPT}</script>
 ${CONSENT_SNIPPET}
 </body></html>`;
@@ -792,33 +679,34 @@ export function getVerticalPage(slug) {
 // (lib/demo-businesses.js). El chat llama a /api/demo; no guarda nada.
 // ---------------------------------------------------------------------------
 
-const DEMO_PAGE_STYLE = `.demo-wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:0;border-top:1px solid var(--line);}
-.demo-rubros{border-right:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:8px;}
-.demo-rubros p{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
-.demo-rubro{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px 14px;font-size:13px;transition:border-color 150ms var(--ease),background 150ms var(--ease);}
-.demo-rubro:hover{border-color:var(--accent);}
-.demo-rubro[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700;}
-.demo-chat{display:flex;flex-direction:column;min-height:560px;background:var(--panel);}
-.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);}
-.demo-head b{font-family:'Space Grotesk',sans-serif;font-size:16px;}
-.demo-head small{display:block;font-size:11px;color:var(--muted2);letter-spacing:.06em;}
-.demo-head a{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:8px 12px;}
-.demo-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;max-height:62vh;min-height:320px;}
-.demo-msg{max-width:84%;padding:10px 14px;font-size:13.5px;line-height:1.6;border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word;}
-.demo-msg.user{align-self:flex-end;background:var(--accent);border-color:var(--accent);color:var(--ink);}
-.demo-msg.bot{align-self:flex-start;background:var(--bg);}
-.demo-msg.note{align-self:center;max-width:100%;border:none;color:var(--muted2);font-size:12px;text-align:center;padding:4px;}
-.demo-msg.typing{color:var(--muted2);}
-.demo-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 12px;}
-.demo-chips button{background:var(--bg);color:var(--text);border:1px solid var(--accent);padding:8px 12px;font-size:12px;}
-.demo-chips button:hover{background:var(--accent);color:var(--ink);}
-.demo-form{display:flex;border-top:1px solid var(--line);}
-.demo-form input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:none;padding:16px 20px;font-family:inherit;font-size:14px;}
-.demo-form input:focus{outline:2px solid var(--accent);outline-offset:-2px;}
-.demo-form button{background:var(--accent);color:var(--ink);border:none;padding:0 24px;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;}
-.demo-form button:disabled{opacity:.5;cursor:wait;}
-.demo-foot{padding:10px 20px 14px;font-size:11px;color:var(--muted2);line-height:1.6;margin:0;border-top:1px solid var(--line);}
-@media (max-width:768px){.demo-wrap{grid-template-columns:1fr;}.demo-rubros{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;padding:16px;}.demo-rubros p{width:100%;}.demo-rubro{width:auto;padding:10px 12px;font-size:12px;}.demo-log{max-height:56vh;}}`;
+const DEMO_PAGE_STYLE = `#probar .sec-head{margin-bottom:28px}
+.demo-wrap{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px;align-items:start}
+.demo-rubros{display:flex;flex-direction:column;gap:10px}
+.demo-rubros p{margin:0 0 4px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.demo-rubro{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--blanco);color:var(--ink);border:3px solid var(--ink);border-radius:999px;min-height:48px;padding:10px 16px;font-size:16px;font-weight:800;transition:transform 120ms ease}
+.demo-rubro:hover{transform:rotate(-1deg)}
+.demo-rubro[aria-pressed="true"]{background:var(--ink);color:var(--am)}
+.demo-chat{display:flex;flex-direction:column;min-height:560px;background:var(--blanco);border:3px solid var(--ink);border-radius:18px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--ink);color:var(--blanco)}
+.demo-head b{font-family:var(--cartel);font-weight:400;font-size:24px;text-transform:uppercase;color:var(--am)}
+.demo-head small{display:block;font-size:14px;font-weight:600;color:var(--suave-osc)}
+.demo-head a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:800;color:var(--ink);background:var(--am);border-radius:999px;padding:8px 16px;text-decoration:none}
+.demo-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;max-height:62vh;min-height:320px}
+.demo-msg{max-width:84%;padding:12px 16px;font-size:16px;line-height:1.5;font-weight:400;border:2px solid var(--ink);border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+.demo-msg.user{align-self:flex-end;background:var(--am);border-bottom-right-radius:4px}
+.demo-msg.bot{align-self:flex-start;background:var(--gris);border-bottom-left-radius:4px}
+.demo-msg.note{align-self:center;max-width:100%;border:none;font-size:15px;text-align:center;padding:4px;color:var(--suave)}
+.demo-msg.typing{font-style:italic}
+.demo-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 14px}
+.demo-chips button{min-height:44px;background:var(--blanco);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:800;cursor:pointer}
+.demo-chips button:hover{background:var(--ink);color:var(--am)}
+.demo-form{display:flex;gap:10px;padding:14px 16px;border-top:3px solid var(--ink)}
+.demo-form input{flex:1;min-width:0;background:var(--blanco);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:12px 18px;font-family:inherit;font-size:16px;}
+.demo-form input:focus{outline:3px solid var(--rojo);outline-offset:2px}
+.demo-form button{background:var(--rojo);color:var(--blanco);border:3px solid var(--ink);border-radius:999px;padding:0 22px;min-height:48px;font-weight:800;font-size:16px;cursor:pointer}
+.demo-form button:disabled{opacity:.5;cursor:wait}
+.demo-foot{padding:0 20px 16px;font-size:14px;font-weight:400;line-height:1.5;margin:0}
+@media (max-width:768px){.demo-wrap{grid-template-columns:1fr}.demo-rubros{flex-direction:row;flex-wrap:wrap}.demo-rubros p{width:100%}.demo-rubro{width:auto;font-size:15px}.demo-log{max-height:56vh}.demo-chat{box-shadow:6px 6px 0 var(--ink)}}`;
 
 // El chat de la página. Sin dependencias; los rubros llegan como JSON.
 const DEMO_PAGE_SCRIPT = `(function(){
@@ -842,12 +730,19 @@ function select(key, fromUser){
   setChips(d.sugerencias);
   if (fromUser) { track('demo_rubro', { rubro: key }); try { history.replaceState(null, '', '/demo?rubro=' + key); } catch (e) {} input.focus(); }
 }
+// Si falla: el mensaje vuelve al campo (no hay que reescribirlo) y basta con tocar Enviar.
+function failed(text, userMsg, why){
+  userMsg.remove();
+  input.value = text;
+  add('note', why + ' Tu mensaje quedó en el campo: toca Enviar para reintentar.');
+  input.focus();
+}
 function send(text){
   text = String(text || '').trim();
   if (!text || busy || !current) return;
   busy = true; sendBtn.disabled = true; setChips([]);
   messages.push({ role: 'user', content: text.slice(0, 600) });
-  add('user', text); input.value = '';
+  var userMsg = add('user', text); input.value = '';
   var typing = add('bot typing', 'Escribiendo…');
   track('demo_message', { rubro: current, n: messages.length });
   fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: current, messages: messages }) })
@@ -856,7 +751,8 @@ function send(text){
       typing.remove();
       if (!res.ok) {
         messages.pop();
-        add('note', res.status === 429 && res.j && res.j.error ? res.j.error : 'No pude responder ahora. Intenta de nuevo en un momento.');
+        if (res.status === 429 && res.j && res.j.error) { add('note', res.j.error); return; }
+        failed(text, userMsg, 'No pude responder ahora.');
         return;
       }
       var bubbles = res.j.bubbles || [];
@@ -864,7 +760,7 @@ function send(text){
       messages.push({ role: 'assistant', content: bubbles.join('\\n\\n') + (res.j.options && res.j.options.length ? '\\nOPCIONES: ' + res.j.options.join(' | ') : '') });
       setChips(res.j.options);
     })
-    .catch(function(){ typing.remove(); messages.pop(); add('note', 'No pude responder ahora. Revisa tu conexión e intenta de nuevo.'); })
+    .catch(function(){ typing.remove(); messages.pop(); failed(text, userMsg, 'No pude conectarme. Revisa tu conexión.'); })
     .then(function(){ busy = false; sendBtn.disabled = false; });
 }
 document.querySelectorAll('.demo-rubro').forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.key, true); }); });
@@ -896,13 +792,9 @@ export function renderDemoPage() {
       { '@type': 'ListItem', position: 2, name: 'Probar demo', item: url }
     ] }
   }];
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#0A0A0A"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_CL"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script type="application/ld+json">${jsonLd(ld)}</script><style>${SHARED_HEAD_STYLE}
-${DEMO_PAGE_STYLE}</style></head><body>
-<div class="grid-bg"></div>
-${SHARED_HEADER_NAV}
-<main class="wrap">
+  return `${pageHead({ title, desc, url, ld, extraCss: DEMO_PAGE_STYLE })}
+<main id="contenido" class="wrap">
   <section class="hero reveal">
-    <span class="sec-num">01</span>
     <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / Probar demo</nav>
     <span class="sign-badge"><span class="dot"></span>demo gratis · sin registro</span>
     <h1>Prueba el asistente de IA como si fueras tu cliente</h1>
@@ -913,9 +805,8 @@ ${SHARED_HEADER_NAV}
     </div>
   </section>
   <section id="probar">
-    <span class="sec-num">02</span>
-    <div class="sec-head" style="padding-bottom:24px">
-      <span class="label"><b>./</b>pruébalo</span>
+    <div class="sec-head">
+      <span class="label">pruébalo</span>
       <h2>Elige un rubro y escríbele</h2>
     </div>
     <div class="demo-wrap">
@@ -924,15 +815,14 @@ ${SHARED_HEADER_NAV}
         <div class="demo-head"><div><b id="demoName">Negocio de ejemplo</b><small>negocio ficticio · asistente de IA</small></div><a id="demoWa" href="https://wa.me/${ATIENDEME_WHATSAPP}" target="_blank" rel="noopener">Seguir en WhatsApp</a></div>
         <div class="demo-log" id="demoLog" aria-live="polite"></div>
         <div class="demo-chips" id="demoChips"></div>
-        <form class="demo-form" id="demoForm" autocomplete="off"><label for="demoInput" class="sr-only" style="position:absolute;left:-9999px">Tu mensaje</label><input id="demoInput" maxlength="600" placeholder="Escribe como cliente, por ejemplo: ¿tienen hora mañana?" required><button id="demoSend" type="submit">Enviar</button></form>
+        <form class="demo-form" id="demoForm" autocomplete="off"><label for="demoInput" class="sr-only">Tu mensaje</label><input id="demoInput" name="mensaje" maxlength="600" placeholder="Escribe como cliente, por ejemplo: ¿tienen hora mañana?" required><button id="demoSend" type="submit">Enviar</button></form>
         <p class="demo-foot">Negocio de ejemplo: los precios y horarios son de muestra y no se reserva nada real. No guardamos esta conversación; no escribas datos personales.</p>
       </div>
     </div>
   </section>
   <section class="reveal">
-    <span class="sec-num">03</span>
     <div class="sec-head">
-      <span class="label"><b>./</b>qué estás viendo</span>
+      <span class="label">qué estás viendo</span>
       <h2>Lo mismo que tendría tu negocio</h2>
     </div>
     <div class="content-body"><ul>
@@ -944,14 +834,14 @@ ${SHARED_HEADER_NAV}
   </section>
   <section class="reveal cta-final">
     <h2>¿Te gustaría tenerlo con la información de tu negocio?</h2>
-    <p>En una demo de 20 minutos por videollamada lo vemos con tu caso, sin costo ni compromiso. También puedes revisar los planes y precios.</p>
+    <p>En una llamada de 20 minutos por video lo vemos con tu caso, sin costo ni compromiso. También puedes revisar los planes y precios.</p>
     <div class="btn-row">
-      <a href="/#contacto" class="btn-primary">Agendar demo gratuita</a>
+      <a href="/#contacto" class="btn-primary">Agendar llamada gratis</a>
       <a href="/#precios" class="btn-outline">Ver planes y precios</a>
     </div>
   </section>
-  ${SHARED_FOOTER}
 </main>
+${SHARED_FOOTER}
 <script type="application/json" id="demoData">${jsonLd(data)}</script>
 <script>${SHARED_SCRIPT}</script>
 <script>${DEMO_PAGE_SCRIPT}</script>

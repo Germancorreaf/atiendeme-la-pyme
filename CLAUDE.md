@@ -21,7 +21,9 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   `ALLOW_DIRTY_DEPLOY=1` salta el guardia: úsalo solo a conciencia.
 
 ## Mapa
-- `src/index.js` — landing (HTML en strings, incluye imágenes en base64) y enrutador. Es enorme: no lo
+- `src/index.js` — enrutador y páginas legales/onboarding/404 (HTML en strings, incluye imágenes en base64). La landing
+  vive en `src/lib/landing.js` y el diseño común de todas las páginas públicas ("almacén": colores, fuentes, encabezado,
+  pie y menú) en `src/lib/almacenTheme.js`. Es enorme: no lo
   reformatees ni lo muevas de sitio sin un motivo concreto.
 - `src/api/` — `chat.js` (web), `meta-webhook.js` (Messenger + Instagram), `whatsapp.js`, `meta-connect.js` y
   `whatsapp-connect.js` (conexión de cuentas), `admin.js` (panel, incluye el simulador `/admin/clientes/probar`),
@@ -77,8 +79,9 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
 - Los avisos de escalamiento llegan a Germán con el nombre del cliente en el asunto.
 
 ## App Review de Meta
-Instagram/Messenger: aprobado (2026-10-20). WhatsApp (Tech Provider): pendiente. Mientras la revisión de
-WhatsApp siga abierta, **no renombres los textos y botones del panel que salen en los videos** (`Conectar WhatsApp`,
+Instagram/Messenger: aprobado (2026-10-20). WhatsApp (`whatsapp_business_messaging` y
+`whatsapp_business_management`, acceso avanzado): aprobado (2026-12-11). Meta pide renovar los permisos con los
+mismos videos, así que **no renombres los textos y botones del panel que salen en ellos** (`Conectar WhatsApp`,
 `Desconectar`, tarjeta "Conexión con Meta") ni cambies `OAUTH_SCOPES` (`meta-connect.js`) ni las URLs de
 los webhooks sin avisar a Germán.
 

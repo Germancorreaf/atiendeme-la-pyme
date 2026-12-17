@@ -53,10 +53,25 @@ describe('prompt de Dominga', () => {
   });
 
   it('trae los precios reales de la landing y no inventa casos de éxito', () => {
-    for (const price of ['$138.990', '$45.990', '$231.990', '$92.990', '$417.990', '$166.990', '$185.990']) {
+    for (const price of ['$89.990', '$45.990', '$129.990', '$99.990', '$399.990', '$166.990', '$185.990']) {
       expect(web).toContain(price);
     }
     expect(web).toMatch(/no inventes/i);
+  });
+
+  it('lo que dice del producto coincide con lo que hace: recordatorio por correo y Básico sin agenda', () => {
+    for (const p of [web, messaging]) {
+      expect(p).not.toContain('No envía recordatorios a los clientes del negocio');
+      expect(p).toContain('le llega un recordatorio por correo el día antes');
+      expect(p).toContain('el Básico no agenda');
+    }
+  });
+
+  it('el Básico es solo web y el Recomendado incluye Facebook, como dice la landing', () => {
+    for (const p of [web, messaging]) {
+      expect(p).toContain('Es SOLO para el sitio web');
+      expect(p).toContain('WhatsApp, Instagram y Facebook, más agenda');
+    }
   });
 
   it('pide texto plano: el chat web y WhatsApp muestran los ** y # tal cual', () => {

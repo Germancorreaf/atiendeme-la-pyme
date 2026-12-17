@@ -226,7 +226,7 @@ const VERTICALS = {
     ],
     example: [
       ['cli', 'Hola, ¿tienen hora para limpieza esta semana? ¿Cuánto cuesta?'],
-      ['bot', 'Hola, soy la asistente de IA de la clínica. La limpieza dental cuesta $30.000. Hay hora el jueves a las 11:00 o el viernes a las 16:30, ¿cuál prefieres?'],
+      ['bot', 'Hola, soy la asistente de IA de la clínica. La limpieza dental cuesta $35.000. Hay hora el jueves a las 11:00 o el viernes a las 16:30, ¿cuál prefieres?'],
       ['cli', 'El viernes a las 16:30'],
       ['bot', 'Listo, tu hora quedó agendada para el viernes a las 16:30.']
     ],

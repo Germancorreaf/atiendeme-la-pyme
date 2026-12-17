@@ -271,3 +271,21 @@ describe('sin prueba gratis ni clientes fundadores en el sitio (Germán, 15-dic-
     }
   });
 });
+
+describe('prueba como cliente (16-dic-2026)', () => {
+  it('en el celular el chat abierto ocupa la pantalla y esconde la barra y el botón flotante', async () => {
+    const html = await page('/');
+    expect(html).toContain('body.chat-abierto .flotante{display:none}');
+    expect(html).toContain('#atp-chat-panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:100dvh;height:100dvh;');
+    expect(html).toContain("document.body.classList.toggle('chat-abierto', abierto)");
+  });
+});
+
+describe('onboarding como cliente (16-dic-2026)', () => {
+  it('no promete construir un sitio a todos ni usa "//" de terminal en los títulos', async () => {
+    const html = await page('/onboarding');
+    expect(html).not.toContain('Construimos el sitio');
+    expect(html).toContain('y armamos tu página web, si la contrataste');
+    expect(html).not.toContain('<b>//</b>');
+  });
+});

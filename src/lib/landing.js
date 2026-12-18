@@ -676,9 +676,9 @@ document.addEventListener('click', function(e){
   function hideTyping() {
     atpMessages.querySelectorAll('.bot-typing').forEach((el) => el.remove());
   }
-  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~150 palabras por minuto). */
+  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~240 palabras por minuto). */
   function typingTime(text) {
-    return Math.min(12000, 600 + text.length * 80) + Math.random() * 400;
+    return Math.min(8000, 500 + text.length * 50) + Math.random() * 300;
   }
   /* Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oración. */
   function splitParts(text) {
@@ -697,7 +697,7 @@ document.addEventListener('click', function(e){
     const parts = splitParts(text);
     const delays = parts.map((p, i) => { const t = typingTime(p); return i === 0 ? t - Math.min(elapsedMs * 0.3, t * 0.4) : t * 0.9; });
     const total = delays.reduce((x, y) => x + y, 0);
-    const scale = total > 25000 ? 25000 / total : 1;
+    const scale = total > 18000 ? 18000 / total : 1;
     for (let i = 0; i < parts.length; i++) {
       showTyping();
       await wait(delays[i] * scale);

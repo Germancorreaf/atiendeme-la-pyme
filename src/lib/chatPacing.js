@@ -12,14 +12,14 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const pacing = { disabled: false };
 const wait = (ms) => (pacing.disabled ? Promise.resolve() : sleep(ms));
 
-const BASE_MS = 600;
-const MS_PER_CHAR = 80; // ~150 palabras por minuto: algo más rápido que una persona
-const MAX_MS = 12000;
-const JITTER_MS = 400;
+const BASE_MS = 500;
+const MS_PER_CHAR = 50; // ~240 palabras por minuto: bastante más rápido que una persona, para no aburrir
+const MAX_MS = 8000;
+const JITTER_MS = 300;
 // Si pensar ya tomó tanto, el primer globo sale sin pausa: la persona ya esperó bastante.
-const SKIP_FIRST_AFTER_MS = 15000;
+const SKIP_FIRST_AFTER_MS = 12000;
 // Pausa total máxima por respuesta; si se pasa, todas las pausas se acortan en proporción.
-const TOTAL_BUDGET_MS = 20000;
+const TOTAL_BUDGET_MS = 15000;
 const CHUNK_CHARS = 140;
 const MAX_CHUNKS = 6;
 

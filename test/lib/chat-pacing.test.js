@@ -6,26 +6,26 @@ import { widgetScript } from '../../src/api/widget.js';
 const noJitter = () => 0;
 
 describe('ritmo de conversación en los canales', () => {
-  it('el tiempo de escritura es proporcional al largo del mensaje (80 ms por carácter), con techo', () => {
-    expect(typingMs('Hola', noJitter)).toBe(920);
-    expect(typingMs('x'.repeat(100), noJitter)).toBe(8600);
-    expect(typingMs('x'.repeat(1000), noJitter)).toBe(12000);
+  it('el tiempo de escritura es proporcional al largo del mensaje (50 ms por carácter), con techo', () => {
+    expect(typingMs('Hola', noJitter)).toBe(700);
+    expect(typingMs('x'.repeat(100), noJitter)).toBe(5500);
+    expect(typingMs('x'.repeat(1000), noJitter)).toBe(8000);
   });
 
   it('el primer globo descuenta una parte de lo que ya tardó en pensar, sin bajar del 60 %; si tardó mucho, sale sin pausa', () => {
-    const text = 'x'.repeat(100); // 8600 ms de escritura
-    expect(bubbleDelay(text, 0, 0, noJitter)).toBe(8600);
-    expect(bubbleDelay(text, 0, 3000, noJitter)).toBe(7700);
-    expect(bubbleDelay(text, 0, 14000, noJitter)).toBe(8600 * 0.6);
-    expect(bubbleDelay(text, 0, 20000, noJitter)).toBe(0);
-    expect(bubbleDelay(text, 1, 0, noJitter)).toBeCloseTo(7740);
+    const text = 'x'.repeat(100); // 5500 ms de escritura
+    expect(bubbleDelay(text, 0, 0, noJitter)).toBe(5500);
+    expect(bubbleDelay(text, 0, 3000, noJitter)).toBe(4600);
+    expect(bubbleDelay(text, 0, 11000, noJitter)).toBe(5500 * 0.6);
+    expect(bubbleDelay(text, 0, 13000, noJitter)).toBe(0);
+    expect(bubbleDelay(text, 1, 0, noJitter)).toBeCloseTo(4950);
   });
 
   it('un bloque largo no sale con una pausa corta: la pausa crece con el texto', () => {
     const corto = bubbleDelay('Hola, ¿cómo estás?', 0, 0, noJitter);
     const largo = bubbleDelay('x'.repeat(140), 0, 0, noJitter);
     expect(largo).toBeGreaterThan(corto * 5);
-    expect(largo).toBeGreaterThan(8000);
+    expect(largo).toBeGreaterThan(7000);
   });
 
   it('parte los bloques largos en mensajes de ~140 caracteres, donde termina una oración', () => {
@@ -51,7 +51,7 @@ describe('ritmo de conversación en los canales', () => {
       { rand: noJitter, wait: async (ms) => { events.push(`espera ${Math.round(ms)}`); } }
     );
     expect(ok).toBe(true);
-    expect(events).toEqual(['escribiendo', 'espera 920', 'envia 0', 'escribiendo', 'espera 7740', 'envia 1']);
+    expect(events).toEqual(['escribiendo', 'espera 700', 'envia 0', 'escribiendo', 'espera 4950', 'envia 1']);
   });
 
   it('corta si un envío falla y respeta el tope total de pausa', async () => {
@@ -62,8 +62,8 @@ describe('ritmo de conversación en los canales', () => {
     let total = 0;
     const largos = Array.from({ length: 4 }, () => 'x'.repeat(300));
     await sendPaced(largos, async () => {}, async () => {}, { rand: noJitter, wait: async (ms) => { total += ms; } });
-    expect(total).toBeLessThanOrEqual(20001);
-    expect(total).toBeGreaterThan(19000);
+    expect(total).toBeLessThanOrEqual(15001);
+    expect(total).toBeGreaterThan(14000);
   });
 
   it('en los tests las pausas están apagadas (setup-sin-pausas)', async () => {
@@ -77,7 +77,7 @@ describe('ritmo de conversación en los canales', () => {
     expect(js).toContain('function typingBubble()');
     expect(js).toContain('function deliver(list, elapsed)');
     expect(js).toContain('function chunk(list)');
-    expect(js).toContain('600 + String(t).length * 80');
+    expect(js).toContain('500 + String(t).length * 50');
     expect(js).toContain('prefers-reduced-motion');
     expect(js).not.toContain('escribiendo…');
   });
@@ -89,7 +89,7 @@ describe('ritmo de conversación en los canales', () => {
     expect(demo).toContain('function chunk(list)');
     expect(demo).not.toContain("add('bot typing', 'Escribiendo…')");
     const home = await (await SELF.fetch('https://example.com/')).text();
-    expect(home).toContain('600 + text.length * 80');
+    expect(home).toContain('500 + text.length * 50');
     expect(home).toContain('function splitParts(text)');
   });
 });

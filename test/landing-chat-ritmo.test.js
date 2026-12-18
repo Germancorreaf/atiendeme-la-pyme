@@ -18,7 +18,7 @@ describe('chat de la landing: ritmo de conversación', () => {
     const html = await home();
     expect(html).toContain('await deliver(displayText, Date.now() - startedAt)');
     expect(html).toContain('function typingTime(text)');
-    expect(html).toContain('600 + text.length * 80');
+    expect(html).toContain('500 + text.length * 50');
     expect(html).toContain('function splitParts(text)');
     expect(html).toContain('const typingTimer = setTimeout(showTyping, 700)');
   });

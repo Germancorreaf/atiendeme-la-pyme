@@ -287,8 +287,8 @@ export function widgetScript(config) {
      Sigue siendo un asistente de IA (lo dice el encabezado); esto solo evita que la respuesta aparezca de golpe. */
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 1500) : ms); }); }
-  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~150 palabras por minuto). */
-  function pause(t) { return Math.min(12000, 600 + String(t).length * 80) + Math.random() * 400; }
+  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~240 palabras por minuto). */
+  function pause(t) { return Math.min(8000, 500 + String(t).length * 50) + Math.random() * 300; }
   /* Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oraci\u00f3n. */
   function chunk(list) {
     var out = [];
@@ -312,7 +312,7 @@ export function widgetScript(config) {
   function deliver(list, elapsed) {
     list = chunk(list);
     var delays = list.map(function (b, i) { var t = pause(b); return i === 0 ? t - Math.min(elapsed * 0.3, t * 0.4) : t * 0.9; });
-    var total = delays.reduce(function (x, y) { return x + y; }, 0), scale = total > 25000 ? 25000 / total : 1;
+    var total = delays.reduce(function (x, y) { return x + y; }, 0), scale = total > 18000 ? 18000 / total : 1;
     var p = Promise.resolve();
     list.forEach(function (b, i) {
       p = p.then(function () {

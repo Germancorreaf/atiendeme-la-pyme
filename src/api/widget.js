@@ -286,8 +286,22 @@ export function widgetScript(config) {
   /* Ritmo de conversación: globo de tres puntos, pausa según el largo y un globo a la vez.
      Sigue siendo un asistente de IA (lo dice el encabezado); esto solo evita que la respuesta aparezca de golpe. */
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 300) : ms); }); }
-  function pause(t) { return Math.min(3500, Math.max(800, 600 + String(t).length * 20)) + Math.random() * 300; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 1500) : ms); }); }
+  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~150 palabras por minuto). */
+  function pause(t) { return Math.min(12000, 600 + String(t).length * 80) + Math.random() * 400; }
+  /* Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oraci\u00f3n. */
+  function chunk(list) {
+    var out = [];
+    list.forEach(function (part) {
+      var cur = '';
+      String(part).split(' ').forEach(function (w) {
+        var next = cur ? cur + ' ' + w : w;
+        if (cur && next.length > 140 && /[.!?:]$/.test(cur)) { out.push(cur); cur = w; } else cur = next;
+      });
+      if (cur) out.push(cur);
+    });
+    return out.length > 6 ? out.slice(0, 5).concat([out.slice(5).join(' ')]) : out;
+  }
   function typingBubble() {
     var d = bubble('', 'bot typing');
     d.setAttribute('role', 'status');
@@ -296,11 +310,14 @@ export function widgetScript(config) {
     return d;
   }
   function deliver(list, elapsed) {
+    list = chunk(list);
+    var delays = list.map(function (b, i) { var t = pause(b); return i === 0 ? t - Math.min(elapsed * 0.3, t * 0.4) : t * 0.9; });
+    var total = delays.reduce(function (x, y) { return x + y; }, 0), scale = total > 25000 ? 25000 / total : 1;
     var p = Promise.resolve();
     list.forEach(function (b, i) {
       p = p.then(function () {
         var t = typingBubble();
-        return wait(i === 0 ? Math.max(500, pause(b) - elapsed * 0.6) : pause(b) * 0.8).then(function () { t.remove(); bubble(b, 'bot'); });
+        return wait(delays[i] * scale).then(function () { t.remove(); bubble(b, 'bot'); });
       });
     });
     return p;
@@ -357,7 +374,7 @@ export function widgetScript(config) {
     btn.setAttribute('aria-expanded', 'true');
     if (!greeted) {
       greeted = true;
-      deliver(CFG.greetings, 3000);
+      deliver(CFG.greetings, 6000);
     }
     btn.classList.remove('unread');
     poll();

@@ -18,14 +18,15 @@ describe('chat de la landing: ritmo de conversación', () => {
     const html = await home();
     expect(html).toContain('await deliver(displayText, Date.now() - startedAt)');
     expect(html).toContain('function typingTime(text)');
+    expect(html).toContain('600 + text.length * 80');
     expect(html).toContain('function splitParts(text)');
     expect(html).toContain('const typingTimer = setTimeout(showTyping, 700)');
   });
 
-  it('respeta movimiento reducido: sin animación y con pausas cortas', async () => {
+  it('respeta movimiento reducido: sin animación y con pausas acotadas', async () => {
     const html = await home();
     expect(html).toContain('.atp-msg.bot-typing i{animation:none');
-    expect(html).toContain('reduceMotion ? Math.min(ms, 300) : ms');
+    expect(html).toContain('reduceMotion ? Math.min(ms, 1500) : ms');
   });
 
   it('los saludos siguen diciendo que es una asistente de IA', async () => {

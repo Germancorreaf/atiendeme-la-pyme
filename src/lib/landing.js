@@ -602,7 +602,7 @@ document.addEventListener('click', function(e){
         addBubble(rg.first, 'bot');
         await wait(500);
         showTyping();
-        await wait(typingTime(rg.second));
+        await wait(Math.min(typingTime(rg.second), 2500));
         hideTyping();
         addBubble(rg.second, 'bot');
       })();
@@ -662,7 +662,7 @@ document.addEventListener('click', function(e){
      Sigue siendo una asistente de IA (se presenta como tal); esto solo evita que
      la respuesta aparezca de golpe. Con movimiento reducido, las pausas son cortas. */
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? Math.min(ms, 300) : ms));
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? Math.min(ms, 1500) : ms));
   function showTyping() {
     hideTyping();
     const div = document.createElement('div');
@@ -676,19 +676,31 @@ document.addEventListener('click', function(e){
   function hideTyping() {
     atpMessages.querySelectorAll('.bot-typing').forEach((el) => el.remove());
   }
+  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~150 palabras por minuto). */
   function typingTime(text) {
-    return Math.min(3500, Math.max(800, 600 + text.length * 20)) + Math.random() * 300;
+    return Math.min(12000, 600 + text.length * 80) + Math.random() * 400;
   }
+  /* Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oración. */
   function splitParts(text) {
-    const parts = text.split(/\\n{2,}/).map((x) => x.trim()).filter(Boolean);
-    return parts.length > 3 ? [parts[0], parts[1], parts.slice(2).join('\\n\\n')] : parts;
+    const out = [];
+    text.split(/\\n{2,}/).map((x) => x.trim()).filter(Boolean).forEach((part) => {
+      let cur = '';
+      part.split(' ').forEach((word) => {
+        const next = cur ? cur + ' ' + word : word;
+        if (cur && next.length > 140 && /[.!?:]$/.test(cur)) { out.push(cur); cur = word; } else { cur = next; }
+      });
+      if (cur) out.push(cur);
+    });
+    return out.length > 6 ? out.slice(0, 5).concat([out.slice(5).join('\\n\\n')]) : out;
   }
   async function deliver(text, elapsedMs) {
     const parts = splitParts(text);
+    const delays = parts.map((p, i) => { const t = typingTime(p); return i === 0 ? t - Math.min(elapsedMs * 0.3, t * 0.4) : t * 0.9; });
+    const total = delays.reduce((x, y) => x + y, 0);
+    const scale = total > 25000 ? 25000 / total : 1;
     for (let i = 0; i < parts.length; i++) {
-      const t = typingTime(parts[i]);
       showTyping();
-      await wait(i === 0 ? Math.max(600, t - elapsedMs * 0.6) : t * 0.8);
+      await wait(delays[i] * scale);
       hideTyping();
       addBubble(parts[i], 'bot');
     }

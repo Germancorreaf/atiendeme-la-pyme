@@ -19,7 +19,7 @@ import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { alreadyProcessed } from '../lib/dedup.js';
 import { appendChatMessages, joinReply, replyToMessage } from '../lib/chatSessions.js';
 import { handleWhatsappDemo } from '../lib/demoChat.js';
-import { sendPaced } from '../lib/chatPacing.js';
+import { chunkBubbles, sendPaced } from '../lib/chatPacing.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
 import { transcribeWhatsappAudio, VOICE_PREFIX, MAX_VOICE_NOTES_PER_DAY } from '../lib/voiceNotes.js';
 import { handleStatus } from '../lib/whatsappStatus.js';
@@ -433,6 +433,7 @@ async function sendRich(to, { bubbles, options, longOptions, elapsedMs = 0 }, ph
   }
   // Sin messageId no hay "escribiendo…" que mostrar: se envía sin pausas.
   const pace = messageId ? { elapsedMs } : { elapsedMs: Infinity, wait: async () => {} };
+  bubbles = chunkBubbles(bubbles);
   await sendPaced(bubbles, async (bubble, i) => {
     const last = i === bubbles.length - 1;
     const payload = last && options.length

@@ -15,7 +15,7 @@ import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { getConnectionByPageId, getConnectionByIgId, usesInstagramToken } from '../lib/metaConnections.js';
 import { alreadyProcessed } from '../lib/dedup.js';
 import { appendChatMessages, replyToMessage, splitReply } from '../lib/chatSessions.js';
-import { sendPaced } from '../lib/chatPacing.js';
+import { chunkBubbles, sendPaced } from '../lib/chatPacing.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
 
 import { GRAPH_API_VERSION } from '../lib/graphApi.js';
@@ -205,7 +205,8 @@ export async function respondToMeta(env, { isInstagram, entryId, senderId }, tex
     // Perfil (nombre/username + foto): saveExchange no pisa uno ya guardado
     // si esta llamada se omite o falla.
     loadProfile: () => fetchProfile(isInstagram, senderId, connection.page_access_token, instagramHost),
-    send: async ({ bubbles, options, elapsedMs }) => {
+    send: async ({ bubbles: replyBubbles, options, elapsedMs }) => {
+      const bubbles = chunkBubbles(replyBubbles);
       // Cada globo sale tras su pausa de "escribiendo…" (lib/chatPacing.js).
       await sendPaced(
         bubbles,

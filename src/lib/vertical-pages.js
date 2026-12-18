@@ -725,8 +725,22 @@ function track(name, params){ if (typeof gtag === 'function') gtag('event', name
 function add(cls, text){ var d = document.createElement('div'); d.className = 'demo-msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
 // Ritmo de conversación: globo de tres puntos, pausa según el largo y un globo a la vez.
 var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-function wait(ms){ return new Promise(function(r){ setTimeout(r, reduce ? Math.min(ms, 300) : ms); }); }
-function pause(t){ return Math.min(3500, Math.max(800, 600 + String(t).length * 20)) + Math.random() * 300; }
+function wait(ms){ return new Promise(function(r){ setTimeout(r, reduce ? Math.min(ms, 1500) : ms); }); }
+// Lo que tardaría una persona en escribirlo, un poco más rápido (~150 palabras por minuto).
+function pause(t){ return Math.min(12000, 600 + String(t).length * 80) + Math.random() * 400; }
+// Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oración.
+function chunk(list){
+  var out = [];
+  list.forEach(function(part){
+    var cur = '';
+    String(part).split(' ').forEach(function(w){
+      var next = cur ? cur + ' ' + w : w;
+      if (cur && next.length > 140 && /[.!?:]$/.test(cur)) { out.push(cur); cur = w; } else cur = next;
+    });
+    if (cur) out.push(cur);
+  });
+  return out.length > 6 ? out.slice(0, 5).concat([out.slice(5).join(' ')]) : out;
+}
 function dots(){ var d = add('bot typing', ''); d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Escribiendo'); for (var k = 0; k < 3; k++) d.appendChild(document.createElement('i')); return d; }
 function setChips(list){ chips.textContent = ''; (list || []).forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function(){ send(t); }); chips.appendChild(b); }); }
 function select(key, fromUser){
@@ -769,11 +783,14 @@ function send(text){
       }
       var bubbles = res.j.bubbles || [];
       messages.push({ role: 'assistant', content: bubbles.join('\\n\\n') + (res.j.options && res.j.options.length ? '\\nOPCIONES: ' + res.j.options.join(' | ') : '') });
+      var parts = chunk(bubbles);
+      var delays = parts.map(function(b, i){ var t = pause(b); return i === 0 ? t - Math.min((Date.now() - t0) * 0.3, t * 0.4) : t * 0.9; });
+      var total = delays.reduce(function(x, y){ return x + y; }, 0), scale = total > 25000 ? 25000 / total : 1;
       var p = Promise.resolve();
-      bubbles.forEach(function(b, i){
+      parts.forEach(function(b, i){
         p = p.then(function(){
           var t = dots();
-          return wait(i === 0 ? Math.max(500, pause(b) - (Date.now() - t0) * 0.6) : pause(b) * 0.8).then(function(){ t.remove(); add('bot', b); });
+          return wait(delays[i] * scale).then(function(){ t.remove(); add('bot', b); });
         });
       });
       return p.then(function(){ setChips(res.j.options); });

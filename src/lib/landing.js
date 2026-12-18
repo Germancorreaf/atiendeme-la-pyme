@@ -256,7 +256,12 @@ button.canal{width:100%;text-align:left;cursor:pointer}
 #atp-chat-messages{display:flex;flex-direction:column;gap:8px;padding:14px 16px;max-height:min(46vh,380px);min-height:180px;overflow-y:auto;overscroll-behavior:contain}
 .atp-msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.4;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
 .atp-msg.bot,.atp-msg.bot-typing{align-self:flex-start;background:var(--gris);border-bottom-left-radius:4px}
-.atp-msg.bot-typing{color:var(--suave);font-style:italic}
+.atp-msg.bot-typing{display:flex;align-items:center;gap:5px;padding:14px 16px}
+.atp-msg.bot-typing i{width:8px;height:8px;border-radius:50%;background:var(--suave);animation:atp-punto 1.2s ease-in-out infinite}
+.atp-msg.bot-typing i:nth-child(2){animation-delay:.16s}
+.atp-msg.bot-typing i:nth-child(3){animation-delay:.32s}
+@keyframes atp-punto{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.atp-msg.bot-typing i{animation:none;opacity:.7}}
 .atp-msg.user{align-self:flex-end;background:var(--ink);color:var(--blanco);border-bottom-right-radius:4px}
 .atp-msg.human{align-self:flex-start;background:var(--am);border:2px solid var(--ink);border-bottom-left-radius:4px}
 .atp-msg.atp-system{align-self:center;max-width:100%;background:none;padding:2px;font-size:13px;color:var(--suave);text-align:center}
@@ -590,14 +595,17 @@ document.addEventListener('click', function(e){
         }
       ];
       const rg = greetings[Math.floor(Math.random() * greetings.length)];
-      addBubble(rg.first, 'bot');
-      setTimeout(() => {
-        addBubble('✏️ escribiendo…', 'bot-typing');
-      }, 800);
-      setTimeout(() => {
-        document.querySelectorAll('.bot-typing').forEach(el => el.remove());
+      (async () => {
+        showTyping();
+        await wait(700);
+        hideTyping();
+        addBubble(rg.first, 'bot');
+        await wait(500);
+        showTyping();
+        await wait(Math.min(typingTime(rg.second), 2500));
+        hideTyping();
         addBubble(rg.second, 'bot');
-      }, 1800);
+      })();
     }
   });
 
@@ -649,6 +657,55 @@ document.addEventListener('click', function(e){
     return div;
   }
 
+  /* Ritmo de conversación: globo con tres puntos mientras Dominga "escribe", una
+     pausa según el largo del mensaje y las respuestas largas en varios globos.
+     Sigue siendo una asistente de IA (se presenta como tal); esto solo evita que
+     la respuesta aparezca de golpe. Con movimiento reducido, las pausas son cortas. */
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? Math.min(ms, 1500) : ms));
+  function showTyping() {
+    hideTyping();
+    const div = document.createElement('div');
+    div.className = 'atp-msg bot bot-typing';
+    div.setAttribute('role', 'status');
+    div.setAttribute('aria-label', 'Dominga está escribiendo');
+    div.innerHTML = '<i></i><i></i><i></i>';
+    atpMessages.appendChild(div);
+    atpMessages.scrollTop = atpMessages.scrollHeight;
+  }
+  function hideTyping() {
+    atpMessages.querySelectorAll('.bot-typing').forEach((el) => el.remove());
+  }
+  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~240 palabras por minuto). */
+  function typingTime(text) {
+    return Math.min(8000, 500 + text.length * 50) + Math.random() * 300;
+  }
+  /* Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oración. */
+  function splitParts(text) {
+    const out = [];
+    text.split(/\\n{2,}/).map((x) => x.trim()).filter(Boolean).forEach((part) => {
+      let cur = '';
+      part.split(' ').forEach((word) => {
+        const next = cur ? cur + ' ' + word : word;
+        if (cur && next.length > 140 && /[.!?:]$/.test(cur)) { out.push(cur); cur = word; } else { cur = next; }
+      });
+      if (cur) out.push(cur);
+    });
+    return out.length > 6 ? out.slice(0, 5).concat([out.slice(5).join('\\n\\n')]) : out;
+  }
+  async function deliver(text, elapsedMs) {
+    const parts = splitParts(text);
+    const delays = parts.map((p, i) => { const t = typingTime(p); return i === 0 ? t - Math.min(elapsedMs * 0.3, t * 0.4) : t * 0.9; });
+    const total = delays.reduce((x, y) => x + y, 0);
+    const scale = total > 18000 ? 18000 / total : 1;
+    for (let i = 0; i < parts.length; i++) {
+      showTyping();
+      await wait(delays[i] * scale);
+      hideTyping();
+      addBubble(parts[i], 'bot');
+    }
+  }
+
   /* Si la respuesta falla: el mensaje no se pierde. "Reintentar" lo vuelve a
      enviar tal cual, y queda WhatsApp como otra vía. */
   function showRetry(msg, text, userBubble) {
@@ -693,7 +750,9 @@ document.addEventListener('click', function(e){
     }
 
     history.push({ role: 'user', content: text });
-    const loadingDiv = addBubble('…', 'bot');
+    const startedAt = Date.now();
+    const typingTimer = setTimeout(showTyping, 700);
+    const loadingDiv = { remove() { clearTimeout(typingTimer); hideTyping(); } };
 
     try {
       const res = await fetch('/api/chat', {
@@ -772,8 +831,8 @@ document.addEventListener('click', function(e){
           }
         } else {
           if (displayText) {
-            addBubble(displayText, 'bot');
             history.push({ role: 'assistant', content: displayText });
+            await deliver(displayText, Date.now() - startedAt);
           }
         }
       } else {

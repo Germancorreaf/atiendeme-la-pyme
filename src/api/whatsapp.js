@@ -19,6 +19,7 @@ import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { alreadyProcessed } from '../lib/dedup.js';
 import { appendChatMessages, joinReply, replyToMessage } from '../lib/chatSessions.js';
 import { handleWhatsappDemo } from '../lib/demoChat.js';
+import { chunkBubbles, sendPaced } from '../lib/chatPacing.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
 import { transcribeWhatsappAudio, VOICE_PREFIX, MAX_VOICE_NOTES_PER_DAY } from '../lib/voiceNotes.js';
 import { handleStatus } from '../lib/whatsappStatus.js';
@@ -423,27 +424,24 @@ export function buildInteractivePayload(to, bodyText, options) {
 // Un mensaje por globo; las opciones van como botones en el último. Entre
 // globos, un momento de "escribiendo…" para que se lea como una conversación
 // (igual que Instagram/Messenger).
-async function sendRich(to, { bubbles, options, longOptions }, phoneNumberId, accessToken, kv, messageId = null) {
+async function sendRich(to, { bubbles, options, longOptions, elapsedMs = 0 }, phoneNumberId, accessToken, kv, messageId = null) {
   // splitReply dejó las opciones largas como texto en el último globo: en
   // WhatsApp se cambian por botones (acortados).
   if (longOptions?.length) {
     bubbles = bubbles.length > 1 ? bubbles.slice(0, -1) : ['¿Cuál prefieres?'];
     options = longOptions;
   }
-  for (let i = 0; i < bubbles.length; i++) {
+  // Sin messageId no hay "escribiendo…" que mostrar: se envía sin pausas.
+  const pace = messageId ? { elapsedMs } : { elapsedMs: Infinity, wait: async () => {} };
+  bubbles = chunkBubbles(bubbles);
+  await sendPaced(bubbles, async (bubble, i) => {
     const last = i === bubbles.length - 1;
     const payload = last && options.length
-      ? buildInteractivePayload(to, bubbles[i], options)
-      : { messaging_product: 'whatsapp', to, type: 'text', text: { body: bubbles[i] } };
-    if (!(await postToWhatsapp(payload, phoneNumberId, accessToken, kv))) return;
-    if (!last && messageId) {
-      await sendTypingIndicator(messageId, phoneNumberId, accessToken);
-      await sleep(Math.min(2500, 600 + bubbles[i + 1].length * 15));
-    }
-  }
+      ? buildInteractivePayload(to, bubble, options)
+      : { messaging_product: 'whatsapp', to, type: 'text', text: { body: bubble } };
+    return postToWhatsapp(payload, phoneNumberId, accessToken, kv);
+  }, () => messageId ? sendTypingIndicator(messageId, phoneNumberId, accessToken) : Promise.resolve(), pace);
 }
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function sendMessage(to, messageText, phoneNumberId, accessToken, kv) {
   await postToWhatsapp(

@@ -176,6 +176,7 @@ export function joinReply({ bubbles, options }) {
  */
 export async function replyToMessage({ sessionId, userMessage, connection, channel, leadContact, notifyContact = null, senderName = null, loadProfile, send, draftTarget = null, context }) {
   const { env } = context;
+  const startedAt = Date.now();
   // Historial completo: decide la divulgación de IA. Al modelo solo van los
   // últimos mensajes.
   const { messages: fullHistory, senderName: storedName } = await getConversationHistory(sessionId, env, channel);
@@ -224,7 +225,8 @@ ${notes.join('\n\n')}` : bot.systemPrompt;
     await saveExchange(sessionId, { ...exchange, skipReply: true }, env);
   } else {
     await saveExchange(sessionId, exchange, env);
-    await send(splitReply(reply));
+    // elapsedMs: lo que tardó en pensar; los canales lo descuentan de la pausa de escritura.
+    await send({ ...splitReply(reply), elapsedMs: Date.now() - startedAt });
   }
 
   if (escalation.escalate) {

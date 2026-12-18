@@ -696,7 +696,12 @@ const DEMO_PAGE_STYLE = `#probar .sec-head{margin-bottom:28px}
 .demo-msg.user{align-self:flex-end;background:var(--am);border-bottom-right-radius:4px}
 .demo-msg.bot{align-self:flex-start;background:var(--gris);border-bottom-left-radius:4px}
 .demo-msg.note{align-self:center;max-width:100%;border:none;font-size:15px;text-align:center;padding:4px;color:var(--suave)}
-.demo-msg.typing{font-style:italic}
+.demo-msg.typing{display:flex;align-items:center;gap:5px;padding:16px 18px}
+.demo-msg.typing i{width:8px;height:8px;border-radius:50%;background:var(--suave);animation:demo-punto 1.2s ease-in-out infinite}
+.demo-msg.typing i:nth-child(2){animation-delay:.16s}
+.demo-msg.typing i:nth-child(3){animation-delay:.32s}
+@keyframes demo-punto{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.demo-msg.typing i{animation:none;opacity:.7}}
 .demo-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 14px}
 .demo-chips button{min-height:44px;background:var(--blanco);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:800;cursor:pointer}
 .demo-chips button:hover{background:var(--ink);color:var(--am)}
@@ -718,6 +723,11 @@ var nameEl = document.getElementById('demoName'), waEl = document.getElementById
 var current = null, messages = [], busy = false;
 function track(name, params){ if (typeof gtag === 'function') gtag('event', name, params || {}); }
 function add(cls, text){ var d = document.createElement('div'); d.className = 'demo-msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+// Ritmo de conversación: globo de tres puntos, pausa según el largo y un globo a la vez.
+var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function wait(ms){ return new Promise(function(r){ setTimeout(r, reduce ? Math.min(ms, 300) : ms); }); }
+function pause(t){ return Math.min(3500, Math.max(800, 600 + String(t).length * 20)) + Math.random() * 300; }
+function dots(){ var d = add('bot typing', ''); d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Escribiendo'); for (var k = 0; k < 3; k++) d.appendChild(document.createElement('i')); return d; }
 function setChips(list){ chips.textContent = ''; (list || []).forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function(){ send(t); }); chips.appendChild(b); }); }
 function select(key, fromUser){
   if (!data[key] || busy) return;
@@ -743,12 +753,14 @@ function send(text){
   busy = true; sendBtn.disabled = true; setChips([]);
   messages.push({ role: 'user', content: text.slice(0, 600) });
   var userMsg = add('user', text); input.value = '';
-  var typing = add('bot typing', 'Escribiendo…');
+  var t0 = Date.now(), typing = null;
+  var typingTimer = setTimeout(function(){ typing = dots(); }, 700);
+  function stopTyping(){ clearTimeout(typingTimer); if (typing) { typing.remove(); typing = null; } }
   track('demo_message', { rubro: current, n: messages.length });
   fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: current, messages: messages }) })
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
     .then(function(res){
-      typing.remove();
+      stopTyping();
       if (!res.ok) {
         messages.pop();
         if (res.status === 429 && res.j && res.j.error) { add('note', res.j.error); return; }
@@ -756,11 +768,17 @@ function send(text){
         return;
       }
       var bubbles = res.j.bubbles || [];
-      bubbles.forEach(function(b){ add('bot', b); });
       messages.push({ role: 'assistant', content: bubbles.join('\\n\\n') + (res.j.options && res.j.options.length ? '\\nOPCIONES: ' + res.j.options.join(' | ') : '') });
-      setChips(res.j.options);
+      var p = Promise.resolve();
+      bubbles.forEach(function(b, i){
+        p = p.then(function(){
+          var t = dots();
+          return wait(i === 0 ? Math.max(500, pause(b) - (Date.now() - t0) * 0.6) : pause(b) * 0.8).then(function(){ t.remove(); add('bot', b); });
+        });
+      });
+      return p.then(function(){ setChips(res.j.options); });
     })
-    .catch(function(){ typing.remove(); messages.pop(); failed(text, userMsg, 'No pude conectarme. Revisa tu conexión.'); })
+    .catch(function(){ stopTyping(); messages.pop(); failed(text, userMsg, 'No pude conectarme. Revisa tu conexión.'); })
     .then(function(){ busy = false; sendBtn.disabled = false; });
 }
 document.querySelectorAll('.demo-rubro').forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.key, true); }); });

@@ -215,7 +215,7 @@ export function widgetScript(config) {
     + '.owner{align-self:flex-start;background:#e8f4ec;border:1px solid #cfe6d7}.owner small{display:block;font-size:11px;color:#3d6b4f;margin-bottom:2px}'
     + '.note{align-self:center;font-size:12px;color:#6b6b6b;text-align:center}'
     + '.dot{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#E8A33D;border:2px solid #fff;display:none}.btn.unread .dot{display:block}'
-    + '.typing{opacity:.6;font-style:italic}'
+    + '.typing{display:flex;align-items:center;gap:5px;padding:13px 14px}.typing i{width:7px;height:7px;border-radius:50%;background:#8a8a8a;animation:p 1.2s ease-in-out infinite}.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}@keyframes p{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}@media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.7}}'
     + '.opts{display:flex;flex-wrap:wrap;gap:6px}'
     + '.opt{border:1px solid var(--c);background:#fff;color:#111;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}'
     + '.row{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e5e3;background:#fff}'
@@ -282,6 +282,29 @@ export function widgetScript(config) {
     msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
   }
   function note(text) { var d = bubble(text, 'note'); d.className = 'note'; }
+
+  /* Ritmo de conversación: globo de tres puntos, pausa según el largo y un globo a la vez.
+     Sigue siendo un asistente de IA (lo dice el encabezado); esto solo evita que la respuesta aparezca de golpe. */
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 300) : ms); }); }
+  function pause(t) { return Math.min(3500, Math.max(800, 600 + String(t).length * 20)) + Math.random() * 300; }
+  function typingBubble() {
+    var d = bubble('', 'bot typing');
+    d.setAttribute('role', 'status');
+    d.setAttribute('aria-label', 'El asistente est\u00e1 escribiendo');
+    for (var k = 0; k < 3; k++) d.appendChild(document.createElement('i'));
+    return d;
+  }
+  function deliver(list, elapsed) {
+    var p = Promise.resolve();
+    list.forEach(function (b, i) {
+      p = p.then(function () {
+        var t = typingBubble();
+        return wait(i === 0 ? Math.max(500, pause(b) - elapsed * 0.6) : pause(b) * 0.8).then(function () { t.remove(); bubble(b, 'bot'); });
+      });
+    });
+    return p;
+  }
   var polling = false;
   function poll() {
     if (polling || document.hidden || !store(CHATTED)) return;
@@ -309,20 +332,23 @@ export function widgetScript(config) {
     root.querySelectorAll('.opts').forEach(function (n) { n.remove(); });
     bubble(text, 'me');
     store(CHATTED, '1');
-    var typing = bubble('escribiendo…', 'bot typing');
+    var t0 = Date.now(), typing = null;
+    var typingTimer = setTimeout(function () { typing = typingBubble(); }, 700);
+    function stopTyping() { clearTimeout(typingTimer); if (typing) { typing.remove(); typing = null; } }
     fetch(CFG.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: text, sessionId: sid })
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        typing.remove();
+        stopTyping();
         if (!res.ok) { bubble((res.d && res.d.error) || 'No pude responder ahora. Intenta de nuevo en un momento.', 'bot'); return; }
-        (res.d.bubbles || []).forEach(function (b) { bubble(b, 'bot'); });
-        options(res.d.options);
-        if (res.d.humano && !humanNoted) { humanNoted = true; note('Te est\u00e1 atendiendo una persona del equipo de ' + CFG.name + '.'); }
+        return deliver(res.d.bubbles || [], Date.now() - t0).then(function () {
+          options(res.d.options);
+          if (res.d.humano && !humanNoted) { humanNoted = true; note('Te est\u00e1 atendiendo una persona del equipo de ' + CFG.name + '.'); }
+        });
       })
-      .catch(function () { typing.remove(); bubble('No pude conectarme. Revisa tu conexión e intenta de nuevo.', 'bot'); })
+      .catch(function () { stopTyping(); bubble('No pude conectarme. Revisa tu conexión e intenta de nuevo.', 'bot'); })
       .then(function () { busy = false; send.disabled = false; input.focus(); });
   }
 
@@ -331,7 +357,7 @@ export function widgetScript(config) {
     btn.setAttribute('aria-expanded', 'true');
     if (!greeted) {
       greeted = true;
-      CFG.greetings.forEach(function (g) { bubble(g, 'bot'); });
+      deliver(CFG.greetings, 3000);
     }
     btn.classList.remove('unread');
     poll();

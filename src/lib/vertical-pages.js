@@ -119,6 +119,7 @@ const PLANS = [
 // Preguntas frecuentes que aplican a todos los rubros (van después de las propias).
 const SHARED_FAQS = [
   { q: '¿Cuánto cuesta?', a: `Hay tres planes. El Básico, para el chat de tu sitio web, cuesta ${PLANS[0].once} de pago único más ${PLANS[0].monthly} al mes. El Recomendado suma WhatsApp, Instagram y agenda automática por ${PLANS[1].once} más ${PLANS[1].monthly} al mes. El Experto agrega llamadas con voicebot a pedido por ${PLANS[2].once} más ${PLANS[2].monthly} al mes. Todos los precios son + IVA y el pago único se puede pagar en 2 cuotas.` },
+  { q: '¿Qué no hace el asistente?', a: 'No cobra ni recibe pagos: no tiene pasarela de pago. No inventa precios, horarios ni políticas: responde solo con la información de tu negocio que cargamos, y si algo no está ahí, deja el mensaje anotado para tu equipo. La agenda automática funciona con Google Calendar; AgendaPro se integra a pedido. Las llamadas con voicebot son solo del Plan Experto y se arman al contratarlo.' },
   { q: '¿Mis clientes saben que hablan con una inteligencia artificial?', a: 'Sí. El asistente siempre se presenta como asistente de IA, y si alguien prefiere hablar con una persona, deja el mensaje anotado para tu equipo.' }
 ];
 
@@ -507,7 +508,7 @@ function structuredData(v, faqs) {
       url,
       areaServed: { '@type': 'Country', name: 'Chile' },
       audience: { '@type': 'BusinessAudience', name: v.rubro },
-      provider: { '@type': 'Organization', name: 'Atiéndeme la Pyme', legalName: 'HIGH LIFE SpA', url: SITE },
+      provider: { '@type': 'Organization', '@id': `${SITE}/#organizacion`, name: 'Atiéndeme la Pyme', legalName: 'HIGH LIFE SpA', url: SITE },
       offers: PLANS.map((p) => ({
         '@type': 'Offer',
         name: `Plan ${p.name}`,

@@ -121,3 +121,13 @@ describe('recordatorio por correo al agendar', () => {
     expect(sin).not.toMatch(/recordatorio_por_correo/);
   });
 });
+
+// Auditoría 19-dic-2026: Dominga no promete integraciones ni voz que aún no existen.
+describe('Dominga y lo que todavía no está construido', () => {
+  it.each([['web', web], ['mensajería', messaging]])('%s: AgendaPro a pedido y voicebot que se arma al contratar', (_, p) => {
+    expect(p).not.toMatch(/Agenda Pro se integra si el negocio la usa/);
+    expect(p).not.toMatch(/voicebot está incluido/);
+    expect(p).toMatch(/AgendaPro todavía no está integrado/);
+    expect(p).toMatch(/llamadas con voicebot a pedido/);
+  });
+});

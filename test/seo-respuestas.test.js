@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SELF } from 'cloudflare:test';
 import { VERTICAL_SLUGS, TOPIC_SLUGS } from '../src/lib/vertical-pages.js';
-import { PLANS, clp } from '../src/lib/pricing.js';
 
 const page = async (path) => (await SELF.fetch(`https://example.com${path}`)).text();
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -9,16 +8,10 @@ const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json"
 
 // Auditoría SEO/IA del 19-dic-2026: respuestas directas y datos de entidad.
 describe('SEO: respuesta directa y datos de la empresa', () => {
-  it('la portada dice qué es el servicio, para quién, desde cuánto y en qué plazo, sin JavaScript', async () => {
+  it('la portada no muestra el párrafo de precios y plazos bajo el título (Germán pidió sacarlo, 20-dic-2026)', async () => {
     const html = await page('/');
-    const def = html.match(/<p class="def">([\s\S]*?)<\/p>/);
-    expect(def).not.toBeNull();
-    const text = def[1];
-    expect(text).toContain('Atiéndeme la Pyme instala un asistente de IA');
-    expect(text).toContain(`${clp(PLANS.basico.once)} + IVA`);
-    expect(text).toContain(`${clp(PLANS.recomendado.once)} + IVA`);
-    expect(text).toContain('1 a 3 semanas');
-    expect(text).not.toContain('{{');
+    expect(html).not.toContain('<p class="def">');
+    expect(html).not.toContain('Atiéndeme la Pyme instala un asistente de IA');
   });
 
   it('Organization tiene logo, Facebook, teléfono y un @id que usa el Service', async () => {

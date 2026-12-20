@@ -66,6 +66,13 @@ describe('static/public routes', () => {
     expect(res.headers.get('Content-Type')).toContain('text/plain');
   });
 
+  it('robots.txt deja fuera las direcciones internas del chat (/ws/ y /api/)', async () => {
+    const txt = await (await SELF.fetch('https://example.com/robots.txt')).text();
+    expect(txt).toContain('Disallow: /ws/');
+    expect(txt).toContain('Disallow: /api/');
+    expect(txt).not.toMatch(/^Disallow: \/$/m);
+  });
+
   it('serves sitemap.xml', async () => {
     const res = await SELF.fetch('https://example.com/sitemap.xml');
     expect(res.status).toBe(200);

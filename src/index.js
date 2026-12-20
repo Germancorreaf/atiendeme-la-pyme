@@ -1155,8 +1155,12 @@ ${MENU_JS}
 
 </body></html>`;
 
+// /ws/ y /api/ son direcciones internas del chat (no páginas): Google encontró
+// /ws/chat/ dentro del JavaScript de la portada y lo marcó como error 4xx (dic 2026).
 const ROBOTS_TXT = `User-agent: *
 Allow: /
+Disallow: /ws/
+Disallow: /api/
 
 Sitemap: https://atiendemelapyme.cl/sitemap.xml
 `;

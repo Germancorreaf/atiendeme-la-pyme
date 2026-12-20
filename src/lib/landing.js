@@ -45,7 +45,6 @@ ${THEME_CSS}
 .hero h1 .box{display:inline-block;background:var(--ink);color:var(--am);padding:0 .12em;transform:rotate(-1.5deg)}
 .hero .sub{margin-top:20px;max-width:560px;font-size:19px;line-height:1.5}
 .hero .sub b{background:var(--blanco);padding:0 4px}
-.hero .def{margin-top:18px;max-width:560px;font-size:15px;line-height:1.55;color:var(--suave)}
 .lado{position:relative;align-self:start;container-type:inline-size;margin-right:-56px}
 .nota{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 22px 18px;box-shadow:10px 10px 0 var(--ink)}
 
@@ -335,7 +334,6 @@ ${siteHeader({ home: true })}
         <a class="btn solid" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>
         <a class="btn" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="hero_probar_whatsapp" target="_blank" rel="noopener">Pruébala en WhatsApp</a>
       </div>
-      <p class="def">Atiéndeme la Pyme instala un asistente de IA en el WhatsApp, Instagram, Facebook y sitio web de tu negocio: responde con tu información, agenda en tu Google Calendar y te avisa cuando alguien pide una persona. Desde {{basico.unico}} + IVA solo en tu web, o {{recomendado.unico}} + IVA con WhatsApp, más una mensualidad; queda listo en 1 a 3 semanas.</p>
     </div>
     <div class="lado">
       <div class="hp-wrap">

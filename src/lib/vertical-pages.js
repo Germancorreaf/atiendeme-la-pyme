@@ -9,7 +9,7 @@
 // Aquí solo está el CSS propio de las páginas de contenido y de /demo.
 
 import { CONSENT_SNIPPET } from './consent.js';
-import { THEME_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS } from './almacenTheme.js';
+import { THEME_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS, FUNDIR_JS } from './almacenTheme.js';
 import { PLANS as PRICES, clp } from './pricing.js';
 import { ATIENDEME_WHATSAPP, DEMO_BUSINESSES, DEMO_KEYS, demoWhatsappLink } from './demo-businesses.js';
 
@@ -686,7 +686,8 @@ const DEMO_PAGE_STYLE = `#probar .sec-head{margin-bottom:28px}
 .demo-rubros p{margin:0 0 4px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 .demo-rubro{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--blanco);color:var(--ink);border:3px solid var(--ink);border-radius:999px;min-height:48px;padding:10px 16px;font-size:16px;font-weight:800;transition:transform 120ms ease}
 .demo-rubro:hover{transform:rotate(-1deg)}
-.demo-rubro[aria-pressed="true"]{background:var(--ink);color:var(--am)}
+.demo-rubro[aria-pressed="true"]{background:var(--ink);color:var(--am);view-transition-name:rubro-elegido}
+.demo-chat{view-transition-name:demo-chat}
 .demo-chat{display:flex;flex-direction:column;min-height:560px;background:var(--blanco);border:3px solid var(--ink);border-radius:18px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
 .demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;background:var(--ink);color:var(--blanco)}
 .demo-head b{font-family:var(--cartel);font-weight:400;font-size:24px;text-transform:uppercase;color:var(--am)}
@@ -716,6 +717,7 @@ const DEMO_PAGE_STYLE = `#probar .sec-head{margin-bottom:28px}
 
 // El chat de la página. Sin dependencias; los rubros llegan como JSON.
 const DEMO_PAGE_SCRIPT = `(function(){
+${FUNDIR_JS}
 var data = JSON.parse(document.getElementById('demoData').textContent);
 var keys = Object.keys(data);
 var log = document.getElementById('demoLog'), chips = document.getElementById('demoChips');
@@ -746,6 +748,11 @@ function dots(){ var d = add('bot typing', ''); d.setAttribute('role', 'status')
 function setChips(list){ chips.textContent = ''; (list || []).forEach(function(t){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function(){ send(t); }); chips.appendChild(b); }); }
 function select(key, fromUser){
   if (!data[key] || busy) return;
+  // Al cambiar de rubro el chat se funde en el nuevo y la marca del rubro elegido viaja de un botón al otro.
+  if (fromUser) { fundir(function(){ pintar(key); }); track('demo_rubro', { rubro: key }); try { history.replaceState(null, '', '/demo?rubro=' + key); } catch (e) {} input.focus(); }
+  else pintar(key);
+}
+function pintar(key){
   current = key; messages = []; log.textContent = '';
   document.querySelectorAll('.demo-rubro').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false'); });
   var d = data[key];
@@ -753,7 +760,6 @@ function select(key, fromUser){
   waEl.href = d.wa;
   add('note', 'Estás chateando con ' + d.nombre + ', un negocio de ejemplo de ' + d.rubro.toLowerCase() + '. Escríbele como si fueras su cliente: pregunta precios, horarios o pide una hora.');
   setChips(d.sugerencias);
-  if (fromUser) { track('demo_rubro', { rubro: key }); try { history.replaceState(null, '', '/demo?rubro=' + key); } catch (e) {} input.focus(); }
 }
 // Si falla: el mensaje vuelve al campo (no hay que reescribirlo) y basta con tocar Enviar.
 function failed(text, userMsg, why){
@@ -803,6 +809,10 @@ document.querySelectorAll('.demo-rubro').forEach(function(b){ b.addEventListener
 form.addEventListener('submit', function(e){ e.preventDefault(); send(input.value); });
 var wanted = new URLSearchParams(location.search).get('rubro');
 select(keys.indexOf(wanted) >= 0 ? wanted : keys[0], false);
+// Quien llega con un rubro elegido (desde el inicio o una página de rubro) parte en el chat,
+// para que vea el rubro que tocó llegar a su lugar. Recargar o volver atrás respeta el scroll.
+var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+if (keys.indexOf(wanted) >= 0 && !location.hash && (!nav || nav.type === 'navigate')) { var sec = document.getElementById('probar'); if (sec) sec.scrollIntoView({ block: 'start' }); }
 })();`;
 
 export function renderDemoPage() {

@@ -84,7 +84,21 @@ section[id]{scroll-margin-top:90px}
 @media (max-width:1000px){.pie .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}.pie .marca{grid-column:1/-1}.pie .marca{order:0}.pie .col:nth-of-type(2){order:1}.pie .col:nth-of-type(4){order:2}.pie .col:nth-of-type(3),.pie .col:nth-of-type(5){grid-column:1/-1}.pie .col:nth-of-type(3){order:3}.pie .col:nth-of-type(5){order:4}.pie .pie-rubros ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}.pie .col-t{margin-bottom:14px}.pie .marca p{margin-top:16px}.pie .redes{margin-top:18px}.pie .pie-fin{margin-top:36px}}
 @media (max-width:900px){.top nav{display:none}.menu{display:block}}
 @media (max-width:640px){.in{padding:0 18px}section{padding:56px 0}body{font-size:16px}.logo{font-size:22px}.btn{flex:1 1 100%}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}`;
+/* movimiento entre páginas (View Transitions): el contenido se funde y lo que tiene nombre viaja a su nuevo lugar. Navegadores sin soporte cambian de página como siempre. */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+.top{view-transition-name:encabezado}
+::view-transition-group(*){animation-duration:420ms;animation-timing-function:var(--ease)}
+::view-transition-old(*),::view-transition-new(*){animation-duration:260ms;animation-timing-function:ease}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}`;
+
+// Cambia el DOM con un fundido (View Transitions) cuando el navegador lo permite y
+// la persona no pidió menos movimiento; si no, lo cambia al tiro. Se usa en las
+// pestañas del inicio y en los rubros de /demo.
+export const FUNDIR_JS = `function fundir(cambio){
+  var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || quieto) { cambio(); return; }
+  document.startViewTransition(cambio);
+}`;
 
 const ICON_CHEVRON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 

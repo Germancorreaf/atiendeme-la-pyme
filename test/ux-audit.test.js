@@ -139,14 +139,16 @@ describe('landing con menos ruido (15-dic-2026)', () => {
 });
 
 describe('landing más despejada (15-dic-2026, segunda vuelta)', () => {
-  it('sin tabla comparativa ni bloque de horario; 4 preguntas visibles y en el JSON-LD', async () => {
+  // 21-dic-2026: Germán pidió que la landing informe más (como withmia.com): las preguntas pasan de 4 a 7,
+  // plegadas, y siguen sin volver la tabla comparativa ni el bloque de horario de antes.
+  it('sin tabla comparativa ni bloque de horario; 7 preguntas visibles y en el JSON-LD', async () => {
     const html = await page('/');
     expect(html).not.toContain('class="comparar"');
     expect(html).not.toContain('class="nota horario"');
     const visibles = html.split('<div class="nota faq">')[1].split('</div>')[0].match(/<details>/g);
-    expect(visibles).toHaveLength(4);
+    expect(visibles).toHaveLength(7);
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage".*?)<\/script>/)[1]);
-    expect(ld.mainEntity).toHaveLength(4);
+    expect(ld.mainEntity).toHaveLength(7);
   });
 });
 

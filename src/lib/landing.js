@@ -8,6 +8,17 @@
 import { THEME_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS, FUNDIR_JS } from './almacenTheme.js';
 import { CONSENT_SNIPPET } from './consent.js';
 
+// Semana de 7 días × 24 horas para "¿Cuántas horas nadie te contesta?". Es solo una
+// cuenta con el horario que elige la persona (por defecto lunes a viernes, 9 a 18):
+// no es un dato de clientes. El script de la página la vuelve a pintar al cambiar el horario.
+const DIAS_SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+export function semanaHtml(dias = 5, abre = 9, cierra = 18) {
+  return DIAS_SEMANA.map((d, i) => '<span class="dia">' + d + '</span>' +
+    Array.from({ length: 24 }, (_, h) => '<i' + (i < dias && h >= abre && h < cierra ? ' class="ab"' : '') + '></i>').join('')).join('');
+}
+const horas = (desde, hasta, sel) => Array.from({ length: hasta - desde + 1 }, (_, k) => desde + k)
+  .map((h) => '<option value="' + h + '"' + (h === sel ? ' selected' : '') + '>' + String(h).padStart(2, '0') + ':00</option>').join('');
+
 export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="UTF-8">
@@ -168,6 +179,57 @@ ${THEME_CSS}
 .canales[data-dock] span{transform-origin:50% 100%;transition:transform 200ms var(--ease)}
 .canales[data-dock].activo span{transition-duration:90ms}
 
+/* ¿cuántas horas nadie te contesta? (una cuenta con el horario de la persona) */
+.fuera{align-items:start}
+.fuera-ctrl{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.fuera-ctrl label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:15px}
+.fuera-ctrl select{min-height:48px;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:var(--blanco);color:var(--ink);font:800 16px var(--texto);cursor:pointer}
+.fuera-res{padding:26px 24px 22px}
+.fuera-num{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0}
+.fuera-num b{font-family:var(--cartel);font-weight:400;font-size:clamp(64px,8vw,96px);line-height:.9;font-variant-numeric:tabular-nums}
+.fuera-num span{font-family:var(--cartel);font-size:28px;text-transform:uppercase}
+.fuera-res > p{margin:10px 0 0;font-size:18px}
+.semana{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px;margin-top:20px}
+.semana .dia{font-size:12px;font-weight:800;line-height:14px}
+.semana i{display:block;height:14px;border-radius:2px;background:var(--ink)}
+.semana i.ab{background:var(--gris);box-shadow:inset 0 0 0 1px var(--linea)}
+.semana-ley{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:700}
+.semana-ley span{display:inline-flex;align-items:center;gap:6px}
+.semana-ley span::before{content:"";width:12px;height:12px;border-radius:2px;background:var(--ink)}
+.semana-ley span.ab::before{background:var(--gris);box-shadow:inset 0 0 0 1px var(--linea)}
+
+/* qué hace, numerado: una idea por tarjeta, con un ejemplo corto */
+.funciones{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.funcion{display:flex;flex-direction:column;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:24px 22px 22px}
+.funcion .fn-num{font:800 14px/1 var(--texto);letter-spacing:.08em;color:var(--suave)}
+.funcion h3{font-family:var(--cartel);font-weight:400;font-size:26px;text-transform:uppercase;line-height:1;margin:10px 0 10px}
+.funcion p{font-size:16px;margin:0}
+.fn-ej{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:6px}
+.fn-ej .b{max-width:92%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.35;font-weight:600;background:var(--gris);border-bottom-left-radius:4px}
+.fn-ej .b.out{align-self:flex-end;background:var(--ink);color:var(--blanco);border-radius:12px;border-bottom-right-radius:4px}
+.fn-ej .fila{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border:2px solid var(--ink);border-radius:8px;font-size:14px;font-weight:700}
+.fn-ej .fila.no{opacity:.55;text-decoration:line-through}
+.fn-ej .fila>span{display:inline-flex;align-items:center;gap:8px}
+.fn-ej .fila .ico{font-size:16px;flex:none}
+.fn-ej small{font-size:13px;color:var(--suave);font-weight:700}
+
+/* cómo funciona: 3 pasos, lo hacemos nosotros */
+.pasos{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:paso}
+.paso{position:relative;border-top:3px solid var(--ink);padding-top:22px}
+.paso b.n{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--am);font-family:var(--cartel);font-weight:400;font-size:26px}
+.paso h3{font-family:var(--cartel);font-weight:400;font-size:28px;text-transform:uppercase;line-height:1;margin:16px 0 10px}
+.paso p{font-size:16px;margin:0;max-width:36ch}
+.paso small{display:block;margin-top:10px;font-size:14px;font-weight:700;color:var(--suave)}
+.pasos-pie{margin-top:32px;font-size:17px}
+
+/* confianza */
+.confianza{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.confianza li{border-top:3px solid var(--ink);padding-top:18px}
+.confianza .ico{font-size:28px}
+.confianza h3{font:800 19px/1.25 var(--texto);margin:12px 0 8px}
+.confianza p{font-size:15px;margin:0}
+.confianza a{color:var(--ink);font-weight:800}
+
 /* precios */
 .planes{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
 .plan{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 24px 24px;display:flex;flex-direction:column}
@@ -292,6 +354,9 @@ h2{font-size:clamp(40px,6vw,76px)}
   .lado{margin-top:40px;margin-right:0}
   .rubros{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .papeles{grid-template-columns:1fr;gap:34px}
+  .funciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pasos{grid-template-columns:1fr;gap:30px}
+  .confianza{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dos,.contacto{grid-template-columns:1fr}
   .planes{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto;gap:30px}
   .extra{grid-template-columns:1fr}
@@ -307,6 +372,14 @@ h2{font-size:clamp(40px,6vw,76px)}
   .hero .btns .btn:not(.solid){display:none}
   .rubro{font-size:16px;min-height:66px;padding:12px}
   .rubro .ico{font-size:24px}
+  .funciones,.confianza{grid-template-columns:1fr}
+  /* en el celular cada función queda en su texto: los ejemplos alargaban demasiado la página */
+  .fn-ej{display:none}
+  .funcion{padding:20px 18px}
+  .fuera-ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+  .fuera-ctrl select{padding:8px 6px;font-size:16px}
+  .semana{grid-template-columns:30px repeat(24,minmax(0,1fr));gap:1px}
+  .semana i{height:12px}
   body.m-cta-on .flotante .m-cta{display:inline-flex!important;flex:none}
   /* Chat abierto en el celular: hoja de pantalla completa, sin la barra ni el botón flotante encima. */
   #atp-chat-panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:100dvh;height:100dvh;border-width:0;border-radius:0;box-shadow:none}
@@ -322,7 +395,7 @@ h2{font-size:clamp(40px,6vw,76px)}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Atiéndeme la Pyme","alternateName":["Atiendeme la Pyme","atiendemelapyme.cl"],"url":"https://atiendemelapyme.cl/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://atiendemelapyme.cl/#organizacion","name":"Atiéndeme la Pyme","alternateName":"Atiendeme la Pyme","legalName":"HIGH LIFE SpA","url":"https://atiendemelapyme.cl/","logo":"https://atiendemelapyme.cl/icon-192.png","sameAs":["https://instagram.com/atiendemelapyme","https://www.facebook.com/atiendemelapyme"],"email":"hola@atiendemelapyme.cl","telephone":"+56922053594","contactPoint":{"@type":"ContactPoint","contactType":"ventas","telephone":"+56922053594","email":"hola@atiendemelapyme.cl","areaServed":"CL","availableLanguage":"es"},"description":"Agentes de inteligencia artificial que automatizan ventas, atención al cliente y agendamiento de citas para pequeñas y medianas empresas en Chile, vía WhatsApp, Instagram y Facebook.","areaServed":"CL","address":{"@type":"PostalAddress","addressLocality":"Santiago","addressCountry":"CL"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Chatbot de inteligencia artificial para atención al cliente y ventas","provider":{"@type":"Organization","@id":"https://atiendemelapyme.cl/#organizacion","name":"Atiéndeme la Pyme","url":"https://atiendemelapyme.cl/"},"areaServed":"CL","description":"Agentes de IA que responden WhatsApp, Instagram y sitio web, califican leads y agendan citas para pymes en Chile.","offers":[{"@type":"Offer","name":"Plan Básico","price":"{{basico.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{basico.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{basico.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Chatbot IA en tu sitio web, 30 días de soporte. Pago único de implementación {{basico.unico}} CLP + {{basico.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"},{"@type":"Offer","name":"Plan Recomendado","price":"{{recomendado.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{recomendado.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{recomendado.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Chatbot en sitio web, WhatsApp e Instagram, con agenda automática. Pago único de implementación {{recomendado.unico}} CLP + {{recomendado.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"},{"@type":"Offer","name":"Plan Experto","price":"{{experto.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{experto.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{experto.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Sitio web, WhatsApp, Instagram y Facebook, con agenda automática; voicebot para llamadas a pedido. Pago único de implementación {{experto.unico}} CLP + {{experto.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Necesito conocimientos técnicos?","acceptedAnswer":{"@type":"Answer","text":"No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio."}},{"@type":"Question","name":"¿Cuánto tarda la implementación?","acceptedAnswer":{"@type":"Answer","text":"Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo."}},{"@type":"Question","name":"¿Hay costos adicionales?","acceptedAnswer":{"@type":"Answer","text":"Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar."}},{"@type":"Question","name":"¿Qué pasa con los datos de mis clientes?","acceptedAnswer":{"@type":"Answer","text":"Tratamos tus datos según nuestra Política de Privacidad, que explica qué guardamos, para qué y cómo pedir su eliminación."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Necesito conocimientos técnicos?","acceptedAnswer":{"@type":"Answer","text":"No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio."}},{"@type":"Question","name":"¿Cuánto tarda la implementación?","acceptedAnswer":{"@type":"Answer","text":"Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo."}},{"@type":"Question","name":"¿Hay costos adicionales?","acceptedAnswer":{"@type":"Answer","text":"Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar."}},{"@type":"Question","name":"¿Qué pasa con los datos de mis clientes?","acceptedAnswer":{"@type":"Answer","text":"Tratamos tus datos según nuestra Política de Privacidad, que explica qué guardamos, para qué y cómo pedir su eliminación."}},{"@type":"Question","name":"¿Se nota que es una IA?","acceptedAnswer":{"@type":"Answer","text":"Sí, y es a propósito. Tu asistente se presenta como la asistente de IA de tu negocio en todos los canales. Responde con tu información y tu tono, y si alguien prefiere hablar con una persona, te avisa."}},{"@type":"Question","name":"¿Qué pasa si no sabe una respuesta?","acceptedAnswer":{"@type":"Answer","text":"No inventa. Si la pregunta no está en la información de tu negocio, lo dice con naturalidad, anota el contacto y te llega un aviso con la conversación para que respondas tú."}},{"@type":"Question","name":"¿Puedo responder yo cuando quiera?","acceptedAnswer":{"@type":"Answer","text":"Sí. Desde tu panel ves cada conversación y puedes escribir tú. Mientras atiendes, la asistente se hace a un lado en esa conversación."}}]}</script>
 <!-- Google tag (gtag.js): cola de eventos; el script se carga con consentimiento -->
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -421,14 +494,45 @@ ${siteHeader({ home: true })}
   </div>
 </section>
 
+<section id="fuera" aria-labelledby="t-fuera">
+  <div class="in dos fuera">
+    <div>
+      <h2 id="t-fuera">¿Cuántas horas nadie te contesta?</h2>
+      <p class="lead">Una semana tiene 168 horas. Elige tu horario de atención y mira cuántas quedan sin nadie respondiendo mensajes.</p>
+      <div class="fuera-ctrl" role="group" aria-label="Tu horario de atención">
+        <label for="fh-dias">Días que atiendes<select id="fh-dias" name="dias"><option value="5" selected>Lunes a viernes</option><option value="6">Lunes a sábado</option><option value="7">Todos los días</option></select></label>
+        <label for="fh-abre">Abres<select id="fh-abre" name="abre">${horas(6, 12, 9)}</select></label>
+        <label for="fh-cierra">Cierras<select id="fh-cierra" name="cierra">${horas(13, 23, 18)}</select></label>
+      </div>
+    </div>
+    <div class="nota fuera-res">
+      <p class="fuera-num" aria-live="polite"><b id="fh-horas">123</b><span>de 168 horas</span></p>
+      <p>a la semana nadie responde en tu negocio: <b id="fh-pct">el 73 %</b> del tiempo. En esas horas tu asistente responde y agenda.</p>
+      <div class="semana" id="fh-semana" aria-hidden="true">${semanaHtml()}</div>
+      <div class="semana-ley" aria-hidden="true"><span class="ab">Tu equipo atiende</span><span>Nadie responde</span></div>
+      <small>Es una cuenta con el horario que elegiste, no un dato de clientes.</small>
+    </div>
+  </div>
+</section>
+
 <section id="solucion" aria-labelledby="t-sol">
   <div class="in">
     <h2 id="t-sol">Responde, agenda<br>y te avisa cuando te necesitan</h2>
-    <ul class="papeles">
-      <li class="papel"><h3>Respuestas con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio, y anota el contacto de quien escribe.</p></li>
-      <li class="papel"><h3>Te avisa cuando piden a una persona</h3><p>Si alguien pide hablar con una persona, te llega un aviso con la conversación completa para que la retomes sin perder el hilo.</p></li>
-      <li class="papel"><h3>Calendario integrado</h3><p>Agenda directo en tu Google Calendar, solo en horas que tu calendario confirma libres.</p></li>
-    </ul>
+    <p class="lead">Seis cosas que hace tu asistente desde el primer día. Los ejemplos son de un negocio ficticio.</p>
+    <ol class="funciones">
+      <li class="funcion"><span class="fn-num">01</span><h3>Responde con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio. Si algo no está en tu información, no lo inventa: lo dice y te avisa.</p>
+        <div class="fn-ej"><span class="b">¿Cuánto sale la limpieza dental?</span><span class="b out">Hola, soy la asistente de IA de la clínica. La limpieza cuesta $35.000. ¿Quieres que te busque hora?</span></div></li>
+      <li class="funcion"><span class="fn-num">02</span><h3>Agenda en tu calendario</h3><p>Reserva directo en tu Google Calendar, solo en horas que tu calendario confirma libres. Dos personas no pueden quedarse con la misma hora.</p>
+        <div class="fn-ej"><span class="fila"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg> Jue 11:00</span><span>libre</span></span><span class="fila no"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg> Jue 11:30</span><span>ocupada</span></span></div></li>
+      <li class="funcion"><span class="fn-num">03</span><h3>Recuerda la cita el día antes</h3><p>Si la persona deja su correo, le llega un recordatorio el día anterior. Si mueves la cita en tu calendario, el recordatorio sale con la hora nueva.</p>
+        <div class="fn-ej"><span class="fila"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg> Mañana jueves, 11:00</span><span>enviado</span></span></div></li>
+      <li class="funcion"><span class="fn-num">04</span><h3>Te avisa cuando te necesitan</h3><p>Si alguien pide hablar con una persona, te llega un correo con la conversación completa para que la retomes sin preguntar de nuevo.</p>
+        <div class="fn-ej"><span class="fila"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg> Camila pidió hablar contigo</span></span><small>Llega a tu correo con todo lo que conversaron.</small></div></li>
+      <li class="funcion"><span class="fn-num">05</span><h3>Tú tomas la conversación</h3><p>Respondes desde tu panel cuando quieras. Mientras atiendes tú, la IA se hace a un lado en esa conversación.</p>
+        <div class="fn-ej"><span class="b out">Hola Camila, soy Andrea, de la clínica. Te ayudo yo.</span><small>La asistente queda en pausa en este chat.</small></div></li>
+      <li class="funcion"><span class="fn-num">06</span><h3>Siempre dice que es IA</h3><p>Se presenta como la asistente de IA de tu negocio, en todos los canales. Tus clientes saben con quién hablan y pueden pedir a una persona.</p>
+        <div class="fn-ej"><span class="b out">Hola, soy la asistente de IA de Clínica Sonrisa. ¿En qué te ayudo?</span></div></li>
+    </ol>
   </div>
 </section>
 
@@ -442,6 +546,18 @@ ${siteHeader({ home: true })}
   </div>
 </section>
 
+<section id="como" aria-labelledby="t-como">
+  <div class="in">
+    <h2 id="t-como">Cómo empezamos</h2>
+    <p class="lead">No instalas nada ni configuras flujos. Lo armamos nosotros con la información de tu negocio.</p>
+    <ol class="pasos">
+      <li class="paso"><b class="n">1</b><h3>Conversamos</h3><p>En una llamada de 20 minutos vemos qué te preguntan más, tus horarios y cómo agendas hoy.</p></li>
+      <li class="paso"><b class="n">2</b><h3>Lo armamos</h3><p>Cargamos tus servicios, precios y horarios, conectamos tu Google Calendar y revisamos contigo cómo responde.</p></li>
+      <li class="paso"><b class="n">3</b><h3>Conectas tus canales</h3><p>Autorizas tu Instagram, Facebook y WhatsApp desde un enlace, sin claves ni técnicos, y tu asistente empieza a atender.</p><small>Listo en 1 a 3 semanas, según el plan.</small></li>
+    </ol>
+  </div>
+</section>
+
 <section id="precios" aria-labelledby="t-pre">
   <div class="in">
     <h2 id="t-pre">Precios <span class="red">a la vista</span></h2>
@@ -451,10 +567,22 @@ ${siteHeader({ home: true })}
   </div>
 </section>
 
+<section id="confianza" aria-labelledby="t-conf">
+  <div class="in">
+    <h2 id="t-conf">Sin letra chica</h2>
+    <ul class="confianza">
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg><h3>Revisado por Meta</h3><p>Nuestra app pasó la revisión de Meta para atender mensajes de Instagram, Facebook y WhatsApp.</p></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2M20 14h2M15 13v2M9 13v2" /></svg><h3>Nunca se hace pasar por persona</h3><p>Tu asistente siempre se presenta como IA. Es lo honesto con tus clientes y lo que piden las reglas de Meta.</p></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><h3>Tus datos, con reglas claras</h3><p>La <a href="/privacidad">política de privacidad</a> dice qué guardamos, para qué y cómo pedir que lo borremos.</p></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><h3>Hablas con nosotros</h3><p>Te atiende el mismo equipo que arma tu asistente, en Chile y en español, por correo o en una llamada.</p></li>
+    </ul>
+  </div>
+</section>
+
 <section id="faq" aria-labelledby="t-faq">
   <div class="in">
     <h2 id="t-faq">Preguntas frecuentes</h2>
-    <div class="nota faq"><details><summary>¿Necesito conocimientos técnicos?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio.</p></details><details><summary>¿Cuánto tarda la implementación?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo.</p></details><details><summary>¿Hay costos adicionales?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar.</p></details><details><summary>¿Qué pasa con los datos de mis clientes?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Tratamos tus datos según nuestra <a class="link" href="/privacidad">Política de Privacidad</a>, que explica qué guardamos, para qué y cómo pedir su eliminación.</p></details></div>
+    <div class="nota faq"><details><summary>¿Necesito conocimientos técnicos?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio.</p></details><details><summary>¿Cuánto tarda la implementación?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo.</p></details><details><summary>¿Hay costos adicionales?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar.</p></details><details><summary>¿Qué pasa con los datos de mis clientes?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Tratamos tus datos según nuestra <a class="link" href="/privacidad">Política de Privacidad</a>, que explica qué guardamos, para qué y cómo pedir su eliminación.</p></details><details><summary>¿Se nota que es una IA?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Sí, y es a propósito. Tu asistente se presenta como la asistente de IA de tu negocio en todos los canales. Responde con tu información y tu tono, y si alguien prefiere hablar con una persona, te avisa.</p></details><details><summary>¿Qué pasa si no sabe una respuesta?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>No inventa. Si la pregunta no está en la información de tu negocio, lo dice con naturalidad, anota el contacto y te llega un aviso con la conversación para que respondas tú.</p></details><details><summary>¿Puedo responder yo cuando quiera?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Sí. Desde tu panel ves cada conversación y puedes escribir tú. Mientras atiendes, la asistente se hace a un lado en esa conversación.</p></details></div>
   </div>
 </section>
 
@@ -503,6 +631,21 @@ document.querySelectorAll('.lado .tabs button').forEach((b, _, all) => b.addEven
   all.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
   document.querySelectorAll('.hp-phone').forEach((p) => p.classList.toggle('is-active', p.dataset.hp === b.dataset.hp));
 })));
+/* ---------- ¿cuántas horas nadie te contesta?: una cuenta con el horario elegido ---------- */
+(function(){
+  const dias = document.getElementById('fh-dias'), abre = document.getElementById('fh-abre'), cierra = document.getElementById('fh-cierra');
+  const semana = document.getElementById('fh-semana');
+  if (!dias || !abre || !cierra || !semana) return;
+  const celdas = [...semana.querySelectorAll('i')];
+  function calcular() {
+    const d = +dias.value, a = +abre.value, c = +cierra.value;
+    const atiende = d * Math.max(0, c - a), nadie = 168 - atiende;
+    document.getElementById('fh-horas').textContent = nadie;
+    document.getElementById('fh-pct').textContent = 'el ' + Math.round(nadie / 168 * 100) + ' %';
+    celdas.forEach((el, k) => { const dia = Math.floor(k / 24), h = k % 24; el.classList.toggle('ab', dia < d && h >= a && h < c); });
+  }
+  [dias, abre, cierra].forEach((el) => el.addEventListener('change', calcular));
+})();
 /* ---------- 2. elemento compartido: el rubro que tocas viaja hasta el chat de /demo ---------- */
 document.querySelectorAll('a.rubro').forEach((a) => a.addEventListener('click', () => {
   document.querySelectorAll('a.rubro').forEach((x) => { x.style.viewTransitionName = ''; });

@@ -201,14 +201,17 @@ describe('SEO y conversión de la landing', () => {
     expect(await offers('/chatbot-ia-para-veterinarias')).toEqual(expected);
   });
 
-  // PRODUCT.md: no prometer lo que no está construido. Las horas que el bot
-  // agenda para un cliente no generan recordatorio (solo las demos propias),
-  // el panel del cliente es de solo lectura y el correo entrante es el buzón
-  // de Atiéndeme, no el del cliente.
+  // PRODUCT.md: no prometer lo que no está construido. El panel de solo lectura
+  // no deja tomar el control en vivo y el correo entrante es el buzón de
+  // Atiéndeme, no el del cliente. Desde el 11-dic-2026 (lib/clientReminders.js)
+  // sí existe el recordatorio por CORREO el día antes, si la persona deja su
+  // correo; por WhatsApp todavía no (necesita plantilla aprobada).
   it.each(['/', '/chatbot-ia-para-clinicas-dentales', '/chatbot-ia-para-peluquerias-y-barberias', '/chatbot-ia-para-kinesiologos'])(
     '%s no promete funciones que los clientes aún no tienen', async (path) => {
       const html = await (await SELF.fetch('https://example.com' + path)).text();
-      expect(html).not.toMatch(/recordatorio/i);
+      expect(html).not.toMatch(/recordatorios? (por|de|en) WhatsApp|recordatorios autom[aá]ticos/i);
+      const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+      if (/recordatorio/i.test(texto)) expect(texto).toContain('Si la persona deja su correo, le llega un recordatorio el día anterior');
       expect(html).not.toMatch(/tomas el control|tomarla en vivo|Supervisas todo en tiempo real/i);
       expect(html).not.toMatch(/borradores de correo/i);
       expect(html).not.toMatch(/Javiera se uni/);

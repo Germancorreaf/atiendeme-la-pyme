@@ -315,6 +315,9 @@ describe('movimientos que se sienten premium (Germán, 21-dic-2026)', () => {
     const demo = await page('/demo');
     expect(demo).toContain('.demo-rubro[aria-pressed="true"]{background:var(--ink);color:var(--am);view-transition-name:rubro-elegido}');
     expect(demo).toContain("nav.type === 'navigate'");
+    // el salto al chat es instantáneo y el encabezado no tiene nombre propio: así no se desliza durante el fundido
+    expect(demo).toContain("behavior: 'instant'");
+    for (const html of [home, demo]) expect(html).not.toContain('view-transition-name:encabezado');
   });
 
   it('3. magnificación: solo la fila de canales crece como un dock; los botones siguen sin crecer', async () => {

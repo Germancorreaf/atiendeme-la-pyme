@@ -86,7 +86,6 @@ section[id]{scroll-margin-top:90px}
 @media (max-width:640px){.in{padding:0 18px}section{padding:56px 0}body{font-size:16px}.logo{font-size:22px}.btn{flex:1 1 100%}}
 /* movimiento entre páginas (View Transitions): el contenido se funde y lo que tiene nombre viaja a su nuevo lugar. Navegadores sin soporte cambian de página como siempre. */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-.top{view-transition-name:encabezado}
 ::view-transition-group(*){animation-duration:420ms;animation-timing-function:var(--ease)}
 ::view-transition-old(*),::view-transition-new(*){animation-duration:260ms;animation-timing-function:ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}`;

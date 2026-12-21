@@ -812,7 +812,7 @@ select(keys.indexOf(wanted) >= 0 ? wanted : keys[0], false);
 // Quien llega con un rubro elegido (desde el inicio o una página de rubro) parte en el chat,
 // para que vea el rubro que tocó llegar a su lugar. Recargar o volver atrás respeta el scroll.
 var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-if (keys.indexOf(wanted) >= 0 && !location.hash && (!nav || nav.type === 'navigate')) { var sec = document.getElementById('probar'); if (sec) sec.scrollIntoView({ block: 'start' }); }
+if (keys.indexOf(wanted) >= 0 && !location.hash && (!nav || nav.type === 'navigate')) { var sec = document.getElementById('probar'); if (sec) sec.scrollIntoView({ block: 'start', behavior: 'instant' }); }
 })();`;
 
 export function renderDemoPage() {

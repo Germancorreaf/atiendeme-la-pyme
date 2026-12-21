@@ -106,7 +106,7 @@ components:
 > **Movimiento (dic 2026).** Cuatro movimientos, todos apagados con `prefers-reduced-motion` y sin librerías:
 > 1) *Crossfade*: las pestañas del ejemplo del inicio (celular) y los rubros de `/demo` cambian con un fundido
 > (`fundir()` = View Transitions). 2) *Elemento compartido*: entre páginas el contenido se funde
-> (`@view-transition`) y el rubro que se toca en el inicio viaja hasta el rubro marcado en `/demo`
+> (`@view-transition`; el encabezado no lleva nombre propio para que no se deslice cuando la página llega con scroll) y el rubro que se toca en el inicio viaja hasta el rubro marcado en `/demo`
 > (`view-transition-name: rubro-elegido`). 3) *Magnificación*: solo la fila de canales de la banda negra
 > (`data-dock`) crece bajo el mouse o el dedo; los botones siguen sin crecer al pasar el mouse. 4) *Desenfoque*:
 > con el chat abierto en escritorio, la página de atrás se desenfoca (`.atp-velo`) y tocarla cierra el chat.

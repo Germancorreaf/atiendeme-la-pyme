@@ -289,3 +289,47 @@ describe('onboarding como cliente (16-dic-2026)', () => {
     expect(html).not.toContain('<b>//</b>');
   });
 });
+
+describe('movimientos que se sienten premium (Germán, 21-dic-2026)', () => {
+  it('entre páginas el contenido se funde, solo si la persona no pidió menos movimiento', async () => {
+    for (const path of ['/', '/demo', '/chatbot-ia-para-veterinarias', '/terminos']) {
+      const html = await page(path);
+      expect(html, path).toContain('@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}');
+      expect(html, path).toContain('::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}');
+    }
+  });
+
+  it('1. crossfade: las pestañas del ejemplo y los rubros de /demo cambian con un fundido', async () => {
+    const home = await page('/');
+    expect(home).toContain('.hp-stage{view-transition-name:hp-ejemplo}');
+    expect(home).toContain("b.addEventListener('click', () => fundir(() => {");
+    const demo = await page('/demo');
+    expect(demo).toContain('.demo-chat{view-transition-name:demo-chat}');
+    expect(demo).toContain('fundir(function(){ pintar(key); })');
+    for (const html of [home, demo]) expect(html).toContain("if (!document.startViewTransition || quieto) { cambio(); return; }");
+  });
+
+  it('2. elemento compartido: el rubro tocado en el inicio viaja al rubro marcado en /demo', async () => {
+    const home = await page('/');
+    expect(home).toContain("a.style.viewTransitionName = 'rubro-elegido';");
+    const demo = await page('/demo');
+    expect(demo).toContain('.demo-rubro[aria-pressed="true"]{background:var(--ink);color:var(--am);view-transition-name:rubro-elegido}');
+    expect(demo).toContain("nav.type === 'navigate'");
+  });
+
+  it('3. magnificación: solo la fila de canales crece como un dock; los botones siguen sin crecer', async () => {
+    const html = await page('/');
+    expect(html).toContain('<div class="canales" data-dock>');
+    expect(html).toContain(".canales[data-dock]{position:relative;touch-action:pan-y}");
+    expect(html).not.toContain('scale(1.02)');
+    expect(html).toContain('.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);background:var(--ink);color:var(--am)}');
+  });
+
+  it('4. desenfoque: con el chat abierto la página de atrás se desenfoca y tocarla cierra el chat', async () => {
+    const html = await page('/');
+    expect(html).toContain('<div class="atp-velo" aria-hidden="true"></div>');
+    expect(html).toMatch(/\.atp-velo\{[^}]*backdrop-filter:blur\(6px\)/);
+    expect(html).toContain('body.chat-abierto .atp-velo{opacity:1;visibility:visible');
+    expect(html).toContain("velo.addEventListener('click', () => document.getElementById('atp-chat-close').click())");
+  });
+});

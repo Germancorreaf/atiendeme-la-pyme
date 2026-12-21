@@ -5,7 +5,7 @@
 // (/api/chat, chat en vivo con el equipo, agenda): solo se le agregó elegir el
 // canal antes de escribir (aquí, WhatsApp, Facebook o Instagram).
 
-import { THEME_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS } from './almacenTheme.js';
+import { THEME_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS, FUNDIR_JS } from './almacenTheme.js';
 import { CONSENT_SNIPPET } from './consent.js';
 
 export const LANDING_TEMPLATE = `<!DOCTYPE html>
@@ -104,6 +104,8 @@ ${THEME_CSS}
 .hp-end svg{width:2em;height:2em;}
 .hp-home{position:absolute;bottom:.55em;left:50%;transform:translateX(-50%);width:8.5em;height:.32em;background:var(--ink);border-radius:.2em !important;}
 .lado .tabs{display:none}
+/* 1. crossfade: al cambiar de pestaña en el celular, un teléfono se funde en el otro */
+.hp-stage{view-transition-name:hp-ejemplo}
 .hp-cap{margin-top:22px;text-align:center;font-size:14px;color:var(--ink);font-weight:600}
 .hp-cap a{color:var(--ink);font-weight:800}
 .msg{margin:0 0 9px;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.4;max-width:88%;font-weight:600}
@@ -161,6 +163,10 @@ ${THEME_CSS}
 .pill{font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;border:2px solid var(--ink);text-align:center}
 .pill.eq{background:var(--blanco)}.pill.ia{background:var(--am)}
 .negra .btns .btn{border-color:var(--am)}
+/* 3. magnificación: la fila de canales se agranda bajo el mouse o el dedo, como un dock */
+.canales[data-dock]{position:relative;touch-action:pan-y}
+.canales[data-dock] span{transform-origin:50% 100%;transition:transform 200ms var(--ease)}
+.canales[data-dock].activo span{transition-duration:90ms}
 
 /* precios */
 .planes{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
@@ -227,7 +233,11 @@ section:not(.negra)+section:not(.negra){padding-top:0}
 #atp-chat-btn{width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--rojo);color:var(--blanco);display:grid;place-items:center;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
 #atp-chat-btn .ico{font-size:26px}
 #atp-chat-panel{position:fixed;right:16px;bottom:86px;z-index:60;width:min(370px,calc(100vw - 32px));background:var(--blanco);border:3px solid var(--ink);border-radius:6px;box-shadow:10px 10px 0 var(--ink);display:none;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
-#atp-chat-panel.open{display:flex}
+#atp-chat-panel.open{display:flex;animation:panelSube 240ms var(--ease)}
+@keyframes panelSube{from{opacity:0;transform:translateY(10px)}}
+/* 4. desenfoque: con el chat abierto, la página de atrás se desenfoca y el ojo va al chat */
+.atp-velo{position:fixed;inset:0;z-index:55;background:color-mix(in srgb,var(--ink) 18%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity 240ms var(--ease),visibility 0s linear 240ms}
+body.chat-abierto .atp-velo{opacity:1;visibility:visible;transition:opacity 240ms var(--ease)}
 #atp-chat-header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--blanco);padding:10px 10px 10px 18px}
 #atp-chat-title{font-family:var(--cartel);font-size:24px;text-transform:uppercase;color:var(--am);font-weight:400}
 #atp-chat-subtitle{display:block;font-size:14px;color:var(--suave-osc)}
@@ -304,6 +314,7 @@ h2{font-size:clamp(40px,6vw,76px)}
   #atp-chat-panel #atp-chat-input-wrap{padding-bottom:max(16px,env(safe-area-inset-bottom))}
   body.chat-abierto .flotante{display:none}
   body.chat-abierto{overflow:hidden}
+  .atp-velo{display:none}
 }
 @media (prefers-reduced-motion:reduce){.cinta span{animation:none;padding-left:20px}}
 .mano-contacto{margin-top:14px}
@@ -426,7 +437,7 @@ ${siteHeader({ home: true })}
     <h2 id="t-can">De la consulta a la cita, sin mover un dedo.</h2>
     <div>
       <p class="lead">Un mismo asistente atiende tu web, WhatsApp, Instagram y Facebook, en segundos y con el tono de tu marca.</p>
-      <div class="canales"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> Sitio web</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg> Facebook</span></div>
+      <div class="canales" data-dock><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> Sitio web</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg> Facebook</span></div>
     </div>
   </div>
 </section>
@@ -463,6 +474,7 @@ ${siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' 
   <a class="btn solid m-cta" href="/demo" data-cta="movil_barra_probar_demo">Probar demo gratis</a>
   <button type="button" id="atp-chat-btn" aria-label="Hablar con Dominga: aquí, por WhatsApp, Facebook o Instagram" aria-expanded="false" aria-controls="atp-chat-panel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></button>
 </div>
+<div class="atp-velo" aria-hidden="true"></div>
 <div id="atp-chat-panel" class="elige" data-clarity-mask="true" role="dialog" aria-modal="true" aria-label="Chat con Dominga">
   <div id="atp-chat-header"><div><b id="atp-chat-title">Dominga</b><small id="atp-chat-subtitle">Asistente de IA · el equipo también puede ayudar</small></div><button type="button" id="atp-chat-close" aria-label="Cerrar chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
   <div class="atp-canales">
@@ -486,10 +498,70 @@ ${siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' 
 </div>
 <script>
 /* ---------- portada: canal del ejemplo (en móvil se ve un teléfono a la vez) ---------- */
-document.querySelectorAll('.lado .tabs button').forEach((b, _, all) => b.addEventListener('click', () => {
+${FUNDIR_JS}
+document.querySelectorAll('.lado .tabs button').forEach((b, _, all) => b.addEventListener('click', () => fundir(() => {
   all.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
   document.querySelectorAll('.hp-phone').forEach((p) => p.classList.toggle('is-active', p.dataset.hp === b.dataset.hp));
+})));
+/* ---------- 2. elemento compartido: el rubro que tocas viaja hasta el chat de /demo ---------- */
+document.querySelectorAll('a.rubro').forEach((a) => a.addEventListener('click', () => {
+  document.querySelectorAll('a.rubro').forEach((x) => { x.style.viewTransitionName = ''; });
+  a.style.viewTransitionName = 'rubro-elegido';
 }));
+/* al volver con "atrás" la página puede venir de la caché: se suelta el nombre */
+window.addEventListener('pageshow', () => document.querySelectorAll('a.rubro').forEach((x) => { x.style.viewTransitionName = ''; }));
+/* ---------- 3. dock: la fila de canales se agranda alrededor del puntero ---------- */
+(function(){
+  const dock = document.querySelector('.canales[data-dock]');
+  if (!dock || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const items = [...dock.children];
+  const MAX = 0.2, ALCANCE = 150, SUBE = 6;
+  let px = 0, py = 0, raf = 0, centros = null;
+  function medir() {
+    /* posiciones sin transformar (offsetLeft/offsetTop no cambian con scale), relativas a la fila */
+    centros = items.map((el) => ({ el, x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2, w: el.offsetWidth, fila: el.offsetTop }));
+  }
+  function pintar() {
+    raf = 0;
+    const caja = dock.getBoundingClientRect();
+    const x = px - caja.left, y = py - caja.top;
+    const filas = {};
+    centros.forEach((c) => {
+      const d = Math.hypot(x - c.x, (y - c.y) * 1.6);
+      const k = d >= ALCANCE ? 0 : (Math.cos(Math.PI * d / ALCANCE) + 1) / 2;
+      c.s = 1 + MAX * k; c.k = k; c.extra = c.w * (c.s - 1);
+      (filas[c.fila] = filas[c.fila] || []).push(c);
+    });
+    /* como en un dock: los vecinos se corren para dejar espacio al que crece */
+    Object.values(filas).forEach((fila) => {
+      const total = fila.reduce((a, c) => a + c.extra, 0);
+      let antes = 0;
+      fila.forEach((c) => {
+        const dx = antes + c.extra / 2 - total / 2;
+        antes += c.extra;
+        c.el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + (-SUBE * c.k).toFixed(1) + 'px) scale(' + c.s.toFixed(3) + ')';
+      });
+    });
+  }
+  function mover(e) {
+    px = e.clientX; py = e.clientY;
+    if (!centros) medir();
+    dock.classList.add('activo');
+    if (!raf) raf = requestAnimationFrame(pintar);
+  }
+  function soltar() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    dock.classList.remove('activo');
+    items.forEach((el) => { el.style.transform = ''; });
+    centros = null;
+  }
+  dock.addEventListener('pointerenter', medir);
+  dock.addEventListener('pointermove', mover);
+  dock.addEventListener('pointerleave', soltar);
+  dock.addEventListener('pointercancel', soltar);
+  dock.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') soltar(); });
+  window.addEventListener('resize', () => { centros = null; });
+})();
 /* ---------- cinta: se puede pausar (WCAG 2.2.2) ---------- */
 (function(){
   const pausa = document.querySelector('.pausa'), wrap = document.querySelector('.cinta-wrap');
@@ -899,6 +971,9 @@ document.addEventListener('click', function(e){
     setTimeout(() => { (on ? input : aqui).focus(); }, 60);
   }
   aqui.addEventListener('click', () => web(true));
+  /* tocar fuera del chat (en la página desenfocada) lo cierra */
+  const velo = document.querySelector('.atp-velo');
+  if (velo) velo.addEventListener('click', () => document.getElementById('atp-chat-close').click());
   document.getElementById('atp-chat-volver').addEventListener('click', () => web(false));
   btn.addEventListener('click', () => { setTimeout(() => { if (panel.classList.contains('elige')) aqui.focus(); }, 260); });
   /* Los planes y "Agendar llamada" van directo al chat de esta página. */

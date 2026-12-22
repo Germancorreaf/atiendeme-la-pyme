@@ -116,6 +116,9 @@ body.chat-abierto .atp-velo{opacity:1;visibility:visible;transition:opacity 240m
 @keyframes fila{from{opacity:0;transform:translateY(12px)}}
 /* las tarjetas muestran su ejemplo dentro de un teléfono que asoma por abajo */
 .mos.tri .caja:not(.an){padding-bottom:0}
+/* respaldo verificable: Meta (Tech Provider, negocio verificado) y Google Calendar; solo texto, sin logos */
+.respaldo{list-style:none;margin:clamp(36px,4vw,56px) 0 0;padding:clamp(24px,2.6vw,32px) 0 0;border-top:1px solid var(--li);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}.respaldo li{display:flex;gap:12px;align-items:flex-start}.respaldo svg{width:22px;height:22px;flex:none;margin-top:1px;padding:4px;border-radius:50%;background:var(--pa);color:var(--ro2)}.respaldo b{display:block;font-size:var(--t2);font-weight:600;letter-spacing:-.01em}.respaldo p{margin-top:4px;font-size:var(--t1);line-height:1.45;color:var(--gr);max-width:30em}
+@media (max-width:820px){.respaldo{grid-template-columns:1fr;gap:18px}}
 .mos .caja .movil{position:relative;align-self:center;width:min(100%,290px);height:380px;margin-top:auto;border:9px solid #111113;border-bottom:0;border-radius:46px 46px 0 0;box-shadow:0 0 0 2px #8a8580,0 24px 50px -20px #00000066;background:#fff;color:var(--tx);overflow:hidden;display:flex;flex-direction:column;text-align:left}
 .mos .caja>p+.movil{margin-top:auto}.mos .caja>p{margin-bottom:30px}
 .movil .isla{width:84px;height:24px;flex:none;margin:8px auto 0;border-radius:99px;background:#111113}

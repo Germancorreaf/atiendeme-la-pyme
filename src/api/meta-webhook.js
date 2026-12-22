@@ -15,6 +15,7 @@ import { verifyMetaSignature } from '../lib/metaSignature.js';
 import { getConnectionByPageId, getConnectionByIgId, usesInstagramToken } from '../lib/metaConnections.js';
 import { alreadyProcessed } from '../lib/dedup.js';
 import { appendChatMessages, replyToMessage, splitReply } from '../lib/chatSessions.js';
+import { chunkBubbles, sendPaced } from '../lib/chatPacing.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
 import { getCliente } from '../lib/clients.js';
 import { checkRateLimit } from '../lib/rateLimit.js';
@@ -266,16 +267,17 @@ export async function respondToMeta(env, { isInstagram, entryId, senderId }, tex
     // Perfil (nombre/username + foto): saveExchange no pisa uno ya guardado
     // si esta llamada se omite o falla.
     loadProfile: () => fetchProfile(isInstagram, senderId, connection.page_access_token, instagramHost),
-    send: async ({ bubbles, options }) => {
-      for (const [i, bubble] of bubbles.entries()) {
-        const last = i === bubbles.length - 1;
-        await sendMessage(instagramHost, connection.page_id, connection.page_access_token, senderId, bubble, last ? options : [], env.RATE_LIMIT_KV);
-        // Entre globos, un momento de "escribiendo…" para que se lea como una conversación.
-        if (!last) {
-          await sendSenderAction(instagramHost, connection, senderId, 'typing_on');
-          await sleep(Math.min(2500, 600 + bubbles[i + 1].length * 15));
-        }
-      }
+    send: async ({ bubbles: replyBubbles, options, elapsedMs }) => {
+      const bubbles = chunkBubbles(replyBubbles);
+      // Cada globo sale tras su pausa de "escribiendo…" (lib/chatPacing.js).
+      await sendPaced(
+        bubbles,
+        async (bubble, i) => {
+          await sendMessage(instagramHost, connection.page_id, connection.page_access_token, senderId, bubble, i === bubbles.length - 1 ? options : [], env.RATE_LIMIT_KV);
+        },
+        () => sendSenderAction(instagramHost, connection, senderId, 'typing_on'),
+        { elapsedMs }
+      );
     },
     draftTarget: { kind: isInstagram ? 'instagram' : 'messenger', accountId: entryId, recipient: senderId },
     context: { env }
@@ -300,8 +302,6 @@ export async function sendOwnerTextToMeta(env, { isInstagram, entryId, recipient
   if (!connection) return false;
   return sendMessage(instagramHostFor(isInstagram, connection), connection.page_id, connection.page_access_token, recipient, text, [], env.RATE_LIMIT_KV);
 }
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function messagesUrl(isInstagram, pageId, accessToken) {
   const host = isInstagram ? 'graph.instagram.com' : 'graph.facebook.com';

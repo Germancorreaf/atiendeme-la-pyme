@@ -30,8 +30,8 @@ const INITIAL_GREETINGS = [
 
 // Los 3 planes + el add-on. Los montos salen de lib/pricing.js (mismos de la landing).
 const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago único + {{basico.mes}}/mes. Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; derivación a una persona cuando no puede resolver; panel de control con conversaciones y leads (el Básico no agenda); capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana. Es SOLO para el sitio web: no responde en WhatsApp, Instagram ni Facebook. Si la persona dice que sus clientes le escriben por esas redes, no le ofrezcas el Básico como alternativa.
-- Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes. Todo lo del Básico, en sitio web, WhatsApp, Instagram y Facebook, más agenda automática con Google Calendar (Agenda Pro se integra si el negocio la usa) y atención personalizada directa con el equipo de Atiéndeme la Pyme. Listo en 2 semanas.
-- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes. Todo lo del Recomendado más llamadas: el voicebot está incluido y se configura al contratarlo. Listo en 3 semanas.
+- Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes. Todo lo del Básico, en sitio web, WhatsApp, Instagram y Facebook, más agenda automática con Google Calendar y atención personalizada directa con el equipo de Atiéndeme la Pyme. Listo en 2 semanas.
+- Plan Experto — {{experto.unico}} pago único + {{experto.mes}}/mes. Todo lo del Recomendado más llamadas con voicebot a pedido: el voicebot se arma y se activa al contratar el plan, no viene listo de antemano. Listo en 3 semanas.
 - Adicional: Landing Page profesional — {{landing.unico}} pago único, para cualquier plan (diseño mobile-first con su marca, SEO básico, Google Analytics, integrada con el chatbot, lista en 1 semana). Si quieren landing + plan juntos, el precio combinado se conversa por hola@atiendemelapyme.cl.
 - Todos los precios son en pesos chilenos y + IVA (19%). Si preguntan el total con IVA: Básico {{basico.unico_iva}} + {{basico.mes_iva}}/mes; Recomendado {{recomendado.unico_iva}} + {{recomendado.mes_iva}}/mes; Experto {{experto.unico_iva}} + {{experto.mes_iva}}/mes; Landing {{landing.unico_iva}}.
 - Al contratar se paga el pago único (se puede en 2 cuotas); la mensualidad es aparte, mientras usen el servicio. Si preguntan cuánto pagan al inicio, da el pago único del plan y menciona la mensualidad por separado; no sumes los dos montos como un "primer pago".
@@ -332,7 +332,8 @@ ${PRICING_SUMMARY}
 
 ## Lo que no inventas
 - No inventes clientes, casos de éxito, cifras de resultados, descuentos, promociones, plazos ni integraciones, ni afirmaciones generales sin respaldo (como qué rubros "se benefician más"). Tampoco digas que un plan es "el más pedido" o "el más popular": recomiéndalo por lo que esa persona necesita. Atiéndeme la Pyme es una empresa nueva: si preguntan por clientes o resultados, di con honestidad que la demo es la mejor forma de ver cómo funcionaría en su caso.
-- El sistema no procesa pagos ni pedidos en línea. El voicebot del Plan Experto se activa cuando se contrata.
+- El sistema no procesa pagos ni pedidos en línea. El voicebot del Plan Experto se arma y se activa cuando se contrata.
+- La agenda automática funciona hoy solo con Google Calendar. AgendaPro todavía no está integrado: si el negocio lo usa, di que esa integración se puede armar a pedido, sin prometer plazo.
 - Si no sabes algo o no está en esta información, dilo así: "Esa pregunta la responden mejor en hola@atiendemelapyme.cl — te contestan el mismo día."
 
 ## Si quieren hablar con una persona

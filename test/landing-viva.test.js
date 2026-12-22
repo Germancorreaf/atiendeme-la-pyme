@@ -1,0 +1,96 @@
+import { describe, it, expect } from 'vitest';
+import { SELF } from 'cloudflare:test';
+import viva from '../public/landing/viva.js?raw';
+import { MSGS } from '../landing3d/pantallas.mjs';
+
+// Portada "viva" (Germán, 22-dic-2026: "esta increible, dale un par de pruebas y subela"):
+// negro y naranja, un teléfono 3D que acompaña el scroll y conversaciones que se escriben solas.
+const page = async (path) => (await SELF.fetch('https://example.com' + path)).text();
+const visible = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+
+describe('portada viva', () => {
+  it('sirve el movimiento, la escena 3D y las imágenes como archivos estáticos', async () => {
+    const html = await page('/');
+    expect(html).toContain('<script src="/landing/viva.js" defer');
+    // SELF llama directo al Worker, sin los archivos estáticos: se revisa que cada archivo citado exista.
+    const hay = Object.keys(import.meta.glob('../public/landing/*')).map((f) => f.replace('../public', ''));
+    const citados = [...(html + viva).matchAll(/\/landing\/[\w-]+\.(?:js|webp)/g)].map((m) => m[0]);
+    expect(new Set(citados).size).toBe(7);
+    for (const ruta of citados) expect(hay).toContain(ruta);
+  });
+
+  it('lo que no es un archivo estático sigue llegando al Worker', async () => {
+    const res = await SELF.fetch('https://example.com/landing/no-existe.js');
+    expect(res.status).toBe(404);
+    expect(await res.text()).toContain('Atiéndeme la Pyme');
+  });
+
+  it('sin JavaScript, sin WebGL o con menos movimiento queda la página estática completa', async () => {
+    const html = await page('/');
+    expect(html).toContain('<html lang="es" class="quieto">');
+    expect(html).toContain("if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='js'");
+    expect(html).toContain(`onerror="document.documentElement.className='quieto'"`);
+    expect(html).toContain('.quieto .viaje,.quieto .esc{height:auto;position:relative}');
+    expect(viva).toContain("raiz.classList.replace('js','quieto')");
+  });
+
+  it('las animaciones que corren solas se pueden pausar (WCAG 2.2.2) y se detienen con el chat abierto', async () => {
+    expect(await page('/')).toContain('aria-pressed="false" aria-label="Pausar animaciones"');
+    expect(viva).toContain("raiz.classList.toggle('detenido',pausa)");
+    expect(viva).toContain("if(document.body.classList.contains('chat-abierto'))return;");
+  });
+
+  it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {
+    const hrs = (await page('/')).split('<div class="hrs" aria-hidden="true">')[1].split('</div>')[0];
+    expect(hrs.match(/<i/g)).toHaveLength(168);
+    expect(hrs.match(/class="on"/g)).toHaveLength(45);
+  });
+
+  it('toda primera respuesta de ejemplo se presenta como IA y los ejemplos se rotulan como ficticios', async () => {
+    expect(MSGS.find(([quien]) => quien === 'b')[1]).toMatch(/soy la asistente de IA/);
+    const html = await page('/');
+    expect(html.match(/Hola, soy la asistente de IA de la (clínica|peluquería|veterinaria)\./g)).toHaveLength(3);
+    expect(html).toContain('Los ejemplos de esta página son de negocios ficticios.');
+  });
+
+  it('sin sellos que no tenemos ni cifras de clientes', async () => {
+    const texto = visible(await page('/'));
+    expect(texto).not.toMatch(/partner|oficial|garant[ií]a/i);
+    expect(texto).not.toMatch(/\d+ ?% de (los )?(mensajes|clientes|consultas)|\+\d[\d.]* (empresas|clientes|citas)/i);
+  });
+
+  it('las 6 preguntas visibles son las mismas del JSON-LD', async () => {
+    const html = await page('/');
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage".*?)<\/script>/)[1]);
+    const visibles = [...html.split('<div class="faq">')[1].split('</div>')[0].matchAll(/<summary>([^<]+)</g)].map((m) => m[1]);
+    expect(visibles).toHaveLength(6);
+    expect(ld.mainEntity.map((q) => q.name)).toEqual(visibles);
+    for (const q of ld.mainEntity) expect(q.acceptedAnswer.text).not.toMatch(/<|undefined/);
+  });
+
+  it('los enlaces del menú y los que llegan desde otras páginas tienen su sección', async () => {
+    const html = await page('/');
+    for (const id of ['inicio', 'solucion', 'canales', 'probar', 'precios', 'faq', 'contacto']) expect(html).toContain(`id="${id}"`);
+    for (const [, id] of html.matchAll(/href="#([a-z]+)"/g)) expect(html, id).toContain(`id="${id}"`);
+  });
+
+  it('el pie es el de columnas, igual al de las demás páginas, y los colores salen de una sola paleta', async () => {
+    const html = await page('/');
+    const pie = html.split('<footer class="pie">')[1].split('</footer>')[0];
+    for (const t of ['Producto', 'Rubros', 'Legal', 'Contacto']) expect(pie).toContain(`<h2 class="col-t">${t}</h2>`);
+    for (const red of ['WhatsApp', 'Instagram', 'Facebook']) expect(pie).toContain(`aria-label="${red}"`);
+    expect(pie).toContain('<li><a href="#" class="cookie-settings">Cookies</a></li>');
+    // Negro y naranja se escriben solo en :root: cambiar de paleta es cambiar esa línea.
+    const css = html.split('<style').slice(1).map((x) => x.split('</style>')[0]).join('');
+    for (const c of ['#121214', '#CC4306']) expect(css.split(c).length - 1, c).toBe(1);
+  });
+
+  it('las demás páginas públicas usan la misma paleta, el mismo pie y el mismo estilo', async () => {
+    for (const path of ['/demo', '/onboarding', '/terminos', '/privacidad', '/no-existe', '/chatbot-whatsapp-para-pymes']) {
+      const html = await page(path);
+      expect(html, path).toContain('--az:#121214;--az2:#26262A;--ro:#CC4306;');
+      expect(html, path).toContain('.pie .cols{display:grid;grid-template-columns:1.3fr .75fr 2.1fr .55fr auto;');
+      expect(html, path).not.toMatch(/#C8412B|#0F1B2D|#DC3418|#0B1740/i);
+    }
+  });
+});

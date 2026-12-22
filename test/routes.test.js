@@ -66,6 +66,13 @@ describe('static/public routes', () => {
     expect(res.headers.get('Content-Type')).toContain('text/plain');
   });
 
+  it('robots.txt deja fuera las direcciones internas del chat (/ws/ y /api/)', async () => {
+    const txt = await (await SELF.fetch('https://example.com/robots.txt')).text();
+    expect(txt).toContain('Disallow: /ws/');
+    expect(txt).toContain('Disallow: /api/');
+    expect(txt).not.toMatch(/^Disallow: \/$/m);
+  });
+
   it('serves sitemap.xml', async () => {
     const res = await SELF.fetch('https://example.com/sitemap.xml');
     expect(res.status).toBe(200);
@@ -101,7 +108,8 @@ describe('static/public routes', () => {
     const res = await SELF.fetch('https://example.com/esto-no-existe');
     expect(res.status).toBe(404);
     const html = await res.text();
-    expect(html).toContain('404');
+    expect(html).toContain('aria-label="Error 404"');
+    expect(html).toContain('Esta página no existe.');
   });
 
   it('redirects www to the apex domain', async () => {
@@ -120,14 +128,14 @@ describe('SEO y conversión de la landing', () => {
     const generic = html.indexOf("else if (href.indexOf('https://wa.me/') === 0)");
     expect(openChat).toBeGreaterThan(-1);
     expect(openChat).toBeLessThan(generic);
-    expect(html).toContain('<a class="btn solid" href="#contacto" id="cta-final-agendar">');
+    expect(html).toContain('<a class="btn bl" href="#contacto" id="cta-final-agendar">');
   });
 
   it('el hero y el chat invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
     expect(html).toContain(`href="${wa}" data-cta="hero_probar_whatsapp"`);
-    expect(html).toContain('>Pruébala en WhatsApp</a>');
+    expect(html).toMatch(/data-cta="hero_probar_whatsapp"[^>]*>Pruébala en WhatsApp/);
     expect(html).toContain(`href="${wa}" data-cta="chat_canal_whatsapp"`);
     expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
   });
@@ -140,10 +148,11 @@ describe('SEO y conversión de la landing', () => {
     expect(html).toContain("atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan");
   });
 
-  it('el contacto tiene una sola acción; WhatsApp y el correo siguen a un toque en el chat y el pie', async () => {
+  it('el contacto deja agendar o probar la demo; WhatsApp y el correo siguen a un toque en el chat y el pie', async () => {
     const html = await home();
-    const contacto = html.slice(html.indexOf('<section id="contacto"'), html.indexOf('</section>', html.indexOf('<section id="contacto"')));
-    expect(contacto.match(/<a /g)).toHaveLength(1);
+    const contacto = html.slice(html.indexOf(' id="contacto">'), html.indexOf('</section>', html.indexOf(' id="contacto">')));
+    expect(contacto.match(/<a /g)).toHaveLength(2);
+    expect(contacto).toContain('href="/demo"');
     expect(contacto).toContain('id="cta-final-agendar"');
     expect(html).toContain('data-cta="chat_canal_whatsapp"');
     expect(html).toContain('<a href="mailto:hola@atiendemelapyme.cl">');
@@ -194,50 +203,39 @@ describe('SEO y conversión de la landing', () => {
     expect(await offers('/chatbot-ia-para-veterinarias')).toEqual(expected);
   });
 
-  // PRODUCT.md: no prometer lo que no está construido. Las horas que el bot
-  // agenda para un cliente no generan recordatorio (solo las demos propias),
-  // el panel del cliente es de solo lectura y el correo entrante es el buzón
-  // de Atiéndeme, no el del cliente.
+  // PRODUCT.md: no prometer lo que no está construido. El panel de solo lectura
+  // no deja tomar el control en vivo y el correo entrante es el buzón de
+  // Atiéndeme, no el del cliente. Desde el 11-dic-2026 (lib/clientReminders.js)
+  // sí existe el recordatorio por CORREO el día antes, si la persona deja su
+  // correo; por WhatsApp todavía no (necesita plantilla aprobada).
   it.each(['/', '/chatbot-ia-para-clinicas-dentales', '/chatbot-ia-para-peluquerias-y-barberias', '/chatbot-ia-para-kinesiologos'])(
     '%s no promete funciones que los clientes aún no tienen', async (path) => {
       const html = await (await SELF.fetch('https://example.com' + path)).text();
-      expect(html).not.toMatch(/recordatorio/i);
+      expect(html).not.toMatch(/recordatorios? (por|de|en) WhatsApp|recordatorios autom[aá]ticos/i);
+      const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+      if (/recordatorio/i.test(texto)) expect(texto).toContain('Si la persona deja su correo, le llega un recordatorio el día anterior');
       expect(html).not.toMatch(/tomas el control|tomarla en vivo|Supervisas todo en tiempo real/i);
       expect(html).not.toMatch(/borradores de correo/i);
       expect(html).not.toMatch(/Javiera se uni/);
     }
   );
 
-  it('las 3 tarjetas de precios tienen nombre, precio, mensualidad, lo que incluye y botón', async () => {
+  it('las 3 tarjetas de precios tienen nombre, mensualidad, pago único, lo que incluye y botón', async () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
     const cards = html.split('<div class="planes">')[1].split('</div>')[0].split(/<article class="plan[^"]*">/).slice(1);
     expect(cards).toHaveLength(3);
+    expect(html).toContain('<p class="neto">Todos los precios son + IVA.</p>');
     for (const card of cards) {
-      for (const row of ['plan-tag', 'precio', 'mes', 'plan-btn']) {
+      for (const row of ['plan-tag', 'mes', 'uni', 'plan-btn']) {
         expect(card.match(new RegExp(`class="([^"]* )?${row}[" ]`, 'g'))).toHaveLength(1);
       }
-      expect(card.match(/<details>/g)).toHaveLength(1);
+      expect(card).toMatch(/al mes<br>Pago único: \$[\d.]+<\/p>/);
+      // El IVA se avisa una sola vez, sobre las tarjetas.
+      expect(card).not.toContain('IVA');
+      expect(card).toMatch(/<ul><li>Listo en \d semanas?<\/li>/);
       // Germán (15-dic): las tarjetas no muestran un "primer pago" sumado.
       expect(card).not.toContain('primer pago');
     }
-  });
-
-  it('las respuestas de ejemplo del hero se identifican como IA, igual que el bot real', async () => {
-    const html = await (await SELF.fetch('https://example.com/')).text();
-    const firstReplies = [...html.matchAll(/<div class="hp-body[^"]*">\s*<div class="hp-msg in">[\s\S]*?<\/div>\s*<div class="hp-msg out">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
-    expect(firstReplies.length).toBe(2);
-    for (const reply of firstReplies) expect(reply).toMatch(/asistente de IA/);
-  });
-
-  it('el detalle de precios queda detrás de un toque, sin perderse del HTML', async () => {
-    const html = await (await SELF.fetch('https://example.com/')).text();
-    // Cada plan pliega su lista en un <details> cerrado (funciona sin JS), también en escritorio: menos ruido.
-    const folds = [...html.matchAll(/<details>\s*<summary>(Ver qué incluye)/g)].map((m) => m[1]);
-    expect(folds).toEqual(['Ver qué incluye', 'Ver qué incluye', 'Ver qué incluye']);
-    expect(html).not.toContain('<details open>');
-    // Los precios y lo que incluye cada plan siguen en la página.
-    expect(html).toContain('Listo en 2 semanas');
-    expect(html).toMatch(/class="btn solid m-cta"/);
   });
 
   it.each([

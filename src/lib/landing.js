@@ -1,21 +1,52 @@
 // src/lib/landing.js
-// La página principal (/) con el diseño "almacén" (lib/almacenTheme.js). Los
-// precios van como marcadores {{plan.campo}} que llena fillPrices (lib/pricing.js)
-// al armar LANDING_HTML en index.js. El chat de Dominga es el mismo de siempre
-// (/api/chat, chat en vivo con el equipo, agenda): solo se le agregó elegir el
-// canal antes de escribir (aquí, WhatsApp, Facebook o Instagram).
+// La página principal (/), versión "viva" (Germán, 22-dic-2026): negro y naranja, un
+// teléfono 3D que acompaña el scroll y conversaciones que se escriben solas.
+//  - Estilos: lib/landingCss.js. Movimiento: public/landing/viva.js (lo sirve Cloudflare
+//    como archivo estático). Escena 3D: landing3d/ → `npm run escena`.
+//  - Los precios van como marcadores {{plan.campo}} que llena fillPrices (lib/pricing.js)
+//    al armar LANDING_HTML en index.js.
+//  - El chat de Dominga es el mismo de siempre (/api/chat, chat en vivo con el equipo,
+//    agenda): primero se elige el canal (aquí, WhatsApp, Facebook o Instagram).
 
-import { THEME_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS } from './almacenTheme.js';
+import { FUENTE, siteHeader, siteFooter } from './almacenTheme.js';
+import { I, TRIO, planes, preguntas } from './bloques.js';
 import { CONSENT_SNIPPET } from './consent.js';
+import { LANDING_CSS } from './landingCss.js';
+
+const WA_DOMINGA = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
+
+// Negocios ficticios (los mismos de /demo): rubro de /demo, nombre, pregunta y respuesta.
+const RUBROS = [
+  ['peluqueria', 'Peluquería', '¿Cuánto sale corte y barba?', 'Corte y barba juntos cuestan $15.000. Atendemos de martes a sábado, de 10:00 a 20:00.'],
+  ['dental', 'Dental', 'Me duele una muela, ¿me pueden ver hoy?', 'Las urgencias se atienden el mismo día si hay cupo, desde $25.000. ¿Te busco una hora?'],
+  ['medico', 'Médico', '¿Atienden por Fonasa?', 'Sí, con bono en modalidad libre elección. El copago se calcula en recepción.'],
+  ['estetica', 'Estética', '¿Qué hago antes de la depilación láser?', 'No tomes sol los 15 días previos y ven con la zona rasurada.'],
+  ['veterinaria', 'Veterinaria', '¿Cuánto cuesta la vacuna antirrábica?', 'Cuesta $12.000. Atendemos de lunes a sábado, de 10:00 a 20:00.'],
+  ['kine', 'Kinesiología', '¿Necesito orden médica?', 'Para usar bono Fonasa o pedir reembolso, sí. Si pagas particular, no es obligatoria.'],
+  ['psicologo', 'Psicología', '¿Tienen sesiones online?', 'Sí, por videollamada. La sesión dura 50 minutos y cuesta $35.000.'],
+  ['spa', 'Spa', '¿Tienen gift cards?', 'Sí, de cualquier servicio. Se envían el mismo día y duran 6 meses.'],
+];
+const PREG = [['wa', '¿Cuánto sale una limpieza?'], ['ig', 'Hola! hacen mechas?'], ['web', '¿Atienden por Fonasa?'], ['fb', '¿Abren el sábado?'], ['wa', '¿Tienen hora para mañana?'], ['ig', '¿Tienen gift cards?'], ['fb', '¿Dónde están ubicados?'], ['web', '¿Tienen sesiones online?'], ['ig', '¿Cuánto sale corte y barba?'], ['wa', '¿Puedo cambiar mi hora?'], ['wa', '¿Necesito orden médica?'], ['fb', '¿Cuánto cuesta la vacuna antirrábica?'], ['web', '¿Tienen estacionamiento?'], ['ig', '¿Me pueden ver hoy?'], ['fb', '¿Hasta qué hora atienden?'], ['wa', '¿Aceptan tarjeta?']];
+const FAQ = [
+  ['¿Necesito conocimientos técnicos?', 'No. Nosotros hacemos toda la configuración. Tú solo nos das la información de tu negocio.'],
+  ['¿Cuánto tarda la implementación?', 'Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo.'],
+  ['¿Hay costos adicionales?', 'Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número. Ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business.'],
+  ['¿Puedo responder yo cuando quiera?', 'Sí. Desde tu panel ves cada conversación y puedes escribir tú. Mientras atiendes, la asistente queda en pausa en ese chat.'],
+  ['¿Tengo que entregar mis claves?', 'No. Conectas tus cuentas con la autorización de Meta, desde un enlace. Nuestra app pasó la revisión de Meta para atender mensajes de WhatsApp, Instagram y Facebook.'],
+  ['¿Qué pasa con los datos de mis clientes?', `Los tratamos según nuestra <a href="/privacidad">Política de Privacidad</a>, que explica qué guardamos, para qué y cómo pedir su eliminación.`],
+];
+// Las mismas preguntas visibles, para Google.
+const FAQ_JSONLD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: FAQ.map(([name, a]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) });
 
 export const LANDING_TEMPLATE = `<!DOCTYPE html>
-<html lang="es"><head>
+<html lang="es" class="quieto"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme</title>
 <meta name="description" content="Chatbot con IA para tu pyme: responde WhatsApp, Instagram y tu web, y agenda horas también de noche y fines de semana. Desde {{basico.unico}} + IVA.">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="${THEME_COLOR}">
+<meta name="theme-color" content="#121214">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atiéndeme la Pyme">
 <meta property="og:title" content="Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme">
@@ -32,281 +63,14 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="canonical" href="https://atiendemelapyme.cl/">
 <meta property="og:url" content="https://atiendemelapyme.cl/">
-${FONT_LINKS}
-<script>document.documentElement.classList.add('js')</script>
+${FUENTE}
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='js'</script>
 <style>
-${THEME_CSS}
-/* portada */
-.hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:36px;align-items:center;padding:36px 0 64px}
-.hero h1{margin:18px 0 0;font-family:var(--cartel);font-size:clamp(56px,6.2vw,88px);line-height:.9;text-transform:uppercase}
-.hero h1 span{display:block}
-@media (min-width:901px){.hero h1{height:3.6em}}
-.hero h1 .red{color:var(--rojo)}
-.hero h1 .box{display:inline-block;background:var(--ink);color:var(--am);padding:0 .12em;transform:rotate(-1.5deg)}
-.hero .sub{margin-top:20px;max-width:560px;font-size:19px;line-height:1.5}
-.hero .sub b{background:var(--blanco);padding:0 4px}
-.lado{position:relative;align-self:start;container-type:inline-size;margin-right:-56px}
-.nota{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 22px 18px;box-shadow:10px 10px 0 var(--ink)}
-
-.nota h3{font-family:var(--cartel);font-size:24px;text-transform:uppercase;margin:4px 0 12px;line-height:1.1}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{min-height:44px;padding:6px 14px;border-radius:999px;border:3px solid var(--ink);background:var(--blanco);font:800 15px var(--texto);cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
-.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--am)}
-/* 3 iPhones en HTML/CSS: todo en em, 1em = ancho del contenedor / 67 → nítido a cualquier tamaño */
-.hp-stage{font-size:calc(100cqw / 67);width:100%;display:flex;align-items:center;justify-content:center;gap:2em;padding-bottom:3em;}
-.hp-stage svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-.hp-stage svg.fill,.hp-stage .hp-sys{fill:currentColor;stroke:none;}
-.hp-phone{width:20em;flex-shrink:0;position:relative;padding:.55em;border-radius:3.3em !important;background:var(--ink);border:.2em solid var(--ink);box-shadow:.75em .75em 0 var(--rojo);}
-.hp-phone.hp-main{box-shadow:.75em .75em 0 var(--ink);}
-/* rótulo del canal al pie de cada teléfono */
-.hp-phone::after{position:absolute;left:50%;bottom:-2.6em;transform:translateX(-50%) rotate(-2deg);background:var(--ink);color:var(--blanco);font:800 1.05em/1 var(--texto);text-transform:uppercase;letter-spacing:.04em;padding:.45em .8em;white-space:nowrap}
-.hp-phone[data-hp="0"]::after{content:"Instagram"}.hp-phone[data-hp="1"]::after{content:"WhatsApp"}.hp-phone[data-hp="2"]::after{content:"Llamada"}
-.hp-phone.hp-main{width:22em;}
-.hp-screen{position:relative;height:41em;border-radius:2.65em !important;overflow:hidden;display:flex;flex-direction:column;background:var(--blanco);color:var(--ink);font-family:var(--texto);}
-.hp-main .hp-screen{height:46em;}
-.hp-island{position:absolute;top:.8em;left:50%;transform:translateX(-50%);width:5.4em;height:1.7em;background:#000;border-radius:1em !important;z-index:2;}
-.hp-status{display:flex;justify-content:space-between;align-items:center;height:3.5em;padding:0 1.5em 0 2.1em;font-size:1em;font-weight:600;flex-shrink:0;}
-.hp-status span{font-size:1.15em;}
-.hp-sys{width:3.7em;height:.8em;}
-.hp-head{display:flex;align-items:center;gap:.7em;padding:.5em 1em .8em;border-bottom:.08em solid var(--linea);flex-shrink:0;}
-.hp-av{width:2.7em;height:2.7em;border-radius:50% !important;background:var(--ink);color:var(--am);display:flex;align-items:center;justify-content:center;font-size:1.1em;flex-shrink:0;}
-.hp-who{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25;}
-.hp-who b{font-size:1.15em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.hp-who small{font-size:.9em;color:var(--suave);white-space:nowrap;}
-.hp-ico{width:1.8em;height:1.8em;color:var(--rojo);flex-shrink:0;}
-.hp-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:.55em;padding:.8em .8em 1em;overflow:hidden;}
-.hp-msg{max-width:84%;font-size:1.12em;line-height:1.32;font-weight:600;padding:.6em .85em;border-radius:1.25em !important;}
-.hp-ig-body{background:var(--gris);}
-.hp-ig-body .hp-msg.in{align-self:flex-start;background:var(--blanco);border:.1em solid var(--ink);}
-.hp-ig-body .hp-msg.out{align-self:flex-end;background:var(--ink);color:var(--blanco);}
-.hp-wa-body{background:var(--gris);}
-.hp-wa-body .hp-msg{max-width:88%;border-radius:.7em !important;padding:.5em .7em .35em;}
-.hp-wa-body .hp-msg.in{align-self:flex-start;background:var(--blanco);border:.1em solid var(--ink);border-top-left-radius:.15em !important;}
-.hp-wa-body .hp-msg.out{align-self:flex-end;background:var(--ink);color:var(--blanco);border-top-right-radius:.15em !important;}
-.hp-msg i{display:flex;justify-content:flex-end;align-items:center;gap:.25em;font-style:normal;font-size:.68em;color:inherit;opacity:.75;margin-top:.15em;}
-.hp-msg i svg{width:1.45em;height:.9em;color:var(--am);}
-.hp-input{display:flex;align-items:center;gap:.6em;height:4.6em;padding:0 1em 1.2em;flex-shrink:0;border-top:.08em solid var(--linea);}
-.hp-circle{width:1.9em;height:1.9em;border-radius:50% !important;border:.12em solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:.95em;line-height:1;flex-shrink:0;}
-.hp-field{flex:1;height:2.5em;display:flex;align-items:center;padding:0 .9em;border:.08em solid var(--linea);border-radius:1.25em !important;background:var(--blanco);color:var(--suave);font-size:.95em;}
-.hp-mic{width:2.5em;height:2.5em;border-radius:50% !important;background:var(--rojo);color:var(--blanco);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.hp-mic svg{width:1.3em;height:1.3em;}
-.hp-call{align-items:center;background:var(--gris);}
-.hp-call .hp-status{align-self:stretch;}
-.hp-call-top{display:flex;flex-direction:column;align-items:center;gap:.35em;margin-top:2.2em;}
-.hp-av-lg{width:5.4em;height:5.4em;font-size:1.4em;margin-bottom:.4em;}
-.hp-call-top b{font-size:1.5em;font-weight:600;letter-spacing:-.01em;}
-.hp-call-top small{font-size:.95em;color:var(--suave);}
-.hp-call-grid{display:grid;grid-template-columns:repeat(3,4.4em);gap:1.3em 1.5em;margin-top:2.8em;}
-.hp-call-grid span{width:4.4em;height:4.4em;border-radius:50% !important;background:var(--blanco);border:.1em solid var(--ink);color:var(--ink);display:flex;align-items:center;justify-content:center;}
-.hp-call-grid span.on{background:var(--ink);color:var(--am);}
-.hp-call-grid svg{width:1.8em;height:1.8em;}
-.hp-end{width:4.4em;height:4.4em;border-radius:50% !important;background:var(--rojo);color:var(--blanco);display:flex;align-items:center;justify-content:center;margin-top:2.4em;}
-.hp-end svg{width:2em;height:2em;}
-.hp-home{position:absolute;bottom:.55em;left:50%;transform:translateX(-50%);width:8.5em;height:.32em;background:var(--ink);border-radius:.2em !important;}
-.lado .tabs{display:none}
-.hp-cap{margin-top:22px;text-align:center;font-size:14px;color:var(--ink);font-weight:600}
-.hp-cap a{color:var(--ink);font-weight:800}
-.msg{margin:0 0 9px;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.4;max-width:88%;font-weight:600}
-.msg.in{background:var(--gris);border-bottom-left-radius:4px}
-.msg.out{background:var(--ink);color:var(--blanco);margin-left:auto;border-bottom-right-radius:4px}
-.llamada{text-align:center;padding:6px 0 4px}
-.llamada .av{width:72px;height:72px;margin:0 auto 8px;border-radius:50%;background:var(--ink);color:var(--am);display:grid;place-items:center;font-family:var(--cartel);font-size:28px}
-.llamada small{display:block;color:var(--suave)}
-.llamada .dice{margin:12px auto 0;max-width:32ch;background:var(--gris);border-radius:14px;padding:10px 14px;font-size:15px}
-.llamada .colgar{width:56px;height:56px;margin:14px auto 0;border-radius:50%;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;font-size:24px}
-.llamada .colgar .ico{transform:rotate(135deg)}
-.horario-nota{border-top:2px solid var(--ink);padding-top:12px}
-.nota small{display:block;margin-top:10px;font-size:14px;color:var(--suave);font-weight:600}
-.nota small a{color:var(--ink);font-weight:800}
-
-/* cinta que corre */
-.cinta{background:var(--ink);color:var(--am);font-family:var(--cartel);font-weight:400;font-size:clamp(22px,3vw,34px);text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:12px 0;margin:0 -20px}
-.cinta span{display:inline-block;padding-left:100%;animation:correr 26s linear infinite}
-@keyframes correr{to{transform:translateX(-100%)}}
-.cinta-wrap{position:relative;transform:rotate(-1.5deg)}
-.cinta-wrap::after{content:"";position:absolute;top:0;bottom:0;right:-20px;width:110px;background:linear-gradient(to right,transparent,var(--ink) 55%);pointer-events:none}
-.cinta:hover span,.cinta-wrap.quieta .cinta span{animation-play-state:paused}
-.pausa{position:absolute;right:10px;top:50%;z-index:2;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:color-mix(in srgb,var(--am) 60%,transparent);display:grid;place-items:center;cursor:pointer;font-size:14px;transition:color 150ms ease}
-.pausa:hover,.pausa:focus-visible{color:var(--am)}
-.pausa .ico{stroke-width:2}
-
-/* rubros */
-.rubros{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.rubro{display:flex;align-items:center;gap:12px;min-height:76px;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:16px;text-decoration:none;font:800 18px/1.15 var(--texto);transition:transform 120ms ease,background 120ms ease}
-.rubro:hover{background:var(--ink);color:var(--am)}
-.rubro .ico{font-size:28px;color:var(--ink)}
-.rubro:hover .ico{color:var(--am)}
-.wa{margin-top:28px;font-size:17px}
-
-/* pasos/papeles con borde rasgado */
-.papeles{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
-.papel{position:relative;background:var(--blanco);border:3px solid var(--ink);padding:28px 24px 24px;border-radius:6px}
-.papel::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 6px 0,transparent 6px,var(--blanco) 6.5px) 0 0/12px 10px repeat-x}
-.papel h3{font-family:var(--cartel);font-size:28px;text-transform:uppercase;line-height:1;margin:0 0 10px}
-.papel p{font-size:16px}
-
-/* banda negra: canales y horario */
-.negra{background:var(--ink);color:var(--blanco)}
-.negra h2{color:var(--blanco)}
-.negra .lead{color:var(--suave-osc)}
-.dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
-.canales{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
-.canales span{display:inline-flex;align-items:center;gap:8px;background:var(--am);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:16px}
-.negra .nota{color:var(--ink);box-shadow:10px 10px 0 var(--rojo)}
-.nota.horario{padding:26px 26px 22px}
-.nota.horario h3{margin:0 0 8px}
-.horario dl{margin:0}.horario dt,.horario dd{margin:0}
-.horario .h{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:16px;align-items:center;min-height:52px;padding:8px 0;border-top:2px dashed var(--linea);font-size:17px}
-.horario .h:first-of-type{border-top:0}
-.pill{font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;border:2px solid var(--ink);text-align:center}
-.pill.eq{background:var(--blanco)}.pill.ia{background:var(--am)}
-.negra .btns .btn{border-color:var(--am)}
-
-/* precios */
-.planes{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
-.plan{position:relative;background:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:28px 24px 24px;display:flex;flex-direction:column}
-.plan.dest{background:var(--ink);color:var(--blanco);box-shadow:10px 10px 0 var(--rojo)}
-.plan h3{font-family:var(--cartel);font-size:40px;text-transform:uppercase;line-height:1}
-.plan .plan-name{font-weight:400}
-.plan .desc{margin-top:6px;min-height:2.8em;font-size:15px;line-height:1.4;font-weight:600;color:var(--suave)}
-.plan.dest .desc{color:var(--suave-osc)}
-.plan .precio{margin-top:18px;font-family:var(--cartel);font-weight:400;font-size:clamp(50px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
-.plan.dest .precio{color:var(--am)}
-.plan .iva{font-size:14px;font-weight:800}
-.plan .mes{margin-top:8px;display:inline-block;align-self:flex-start;background:var(--am);color:var(--ink);padding:3px 10px;font-weight:800;font-size:16px}
-.plan details{margin-top:16px;border-top:3px solid currentColor}
-.plan summary{list-style:none;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:space-between;font-weight:800}
-.plan summary::-webkit-details-marker{display:none}
-.plan summary .ico,.faq summary .ico,.comparar summary .ico{transition:transform .2s;font-size:22px}
-details[open]>summary .ico{transform:rotate(180deg)}
-.plan ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px;font-size:16px;line-height:1.4}
-.plan li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
-.plan li .ico{color:var(--ink);margin-top:2px;font-size:18px;stroke-width:3}
-.plan.dest li .ico{color:var(--am)}
-.plan .btn{margin-top:16px;width:100%}
-.plan.dest .btn{border-color:var(--am)}
-.comparar{margin-top:36px;background:var(--blanco);border:3px solid var(--ink);border-radius:6px}
-.comparar summary{list-style:none;cursor:pointer;min-height:60px;display:flex;align-items:center;justify-content:space-between;padding:6px 20px;font-family:var(--cartel);font-size:26px;text-transform:uppercase}
-.comparar summary::-webkit-details-marker{display:none}
-.scroll{overflow-x:auto;padding:0 12px 16px}
-table{width:100%;border-collapse:collapse;font-size:15px;min-width:600px}
-th,td{padding:12px 10px;border-top:2px solid var(--ink);text-align:center}
-th[scope=row]{text-align:left}
-thead th{font-family:var(--cartel);font-size:22px;font-weight:400;text-transform:uppercase;border-top:0}
-td.v{font-family:var(--cartel);font-size:20px;font-variant-numeric:tabular-nums}
-.col-dest{background:var(--am)}
-.extra{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center;background:var(--rojo);color:var(--blanco);border:3px solid var(--ink);border-radius:6px;padding:30px clamp(22px,4vw,44px);box-shadow:10px 10px 0 var(--ink)}
-.extra h3{font-family:var(--cartel);font-size:clamp(30px,3.4vw,44px);text-transform:uppercase;line-height:1}
-.extra ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:14px 0 0;font-weight:800;font-size:15px}
-.extra .precio{font-family:var(--cartel);font-weight:400;font-size:58px;line-height:1}
-.extra .iva{font-size:14px;font-weight:800;margin:4px 0 12px}
-.extra-linea{margin-top:40px;font-size:17px;text-align:center}
-.extra-linea .link{white-space:nowrap}
-#canales .lead{max-width:52ch}
-@media (min-width:901px){#canales .lead{margin-top:0}#canales .canales{margin-top:28px}}
-@media (min-width:901px){section{padding:88px 0}}
-/* dos secciones seguidas sobre el mismo fondo comparten un solo espacio */
-section:not(.negra)+section:not(.negra){padding-top:0}
-.contacto.solo{grid-template-columns:minmax(0,1fr)}
-
-/* preguntas */
-.faq{margin-top:40px}
-.faq details{border-top:2px dashed var(--linea)}
-.faq details:first-of-type{border-top:0}
-.faq summary{list-style:none;cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:800 19px/1.3 var(--texto);padding:8px 0}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .ico{color:var(--ink)}
-.faq details p{padding:0 0 18px;max-width:66ch;font-size:17px}
-
-/* contacto */
-.contacto{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
-
-/* chat flotante */
-.flotante{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:50;display:flex;gap:10px;align-items:center}
-.flotante .m-cta{display:none!important;min-height:56px;padding:0 18px;font-size:15px}
-#atp-chat-btn{width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--rojo);color:var(--blanco);display:grid;place-items:center;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
-#atp-chat-btn .ico{font-size:26px}
-#atp-chat-panel{position:fixed;right:16px;bottom:86px;z-index:60;width:min(370px,calc(100vw - 32px));background:var(--blanco);border:3px solid var(--ink);border-radius:6px;box-shadow:10px 10px 0 var(--ink);display:none;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
-#atp-chat-panel.open{display:flex}
-#atp-chat-header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--blanco);padding:10px 10px 10px 18px}
-#atp-chat-title{font-family:var(--cartel);font-size:24px;text-transform:uppercase;color:var(--am);font-weight:400}
-#atp-chat-subtitle{display:block;font-size:14px;color:var(--suave-osc)}
-#atp-chat-close{width:44px;height:44px;border:0;background:transparent;color:var(--blanco);display:grid;place-items:center;cursor:pointer}
-#atp-chat-close .ico{font-size:22px}
-.atp-canales{padding:16px;display:flex;flex-direction:column;gap:10px}
-.atp-canales .msg{max-width:94%}
-.canal-opciones{display:grid;gap:10px}
-.canal{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:3px solid var(--ink);border-radius:12px;text-decoration:none;font:800 17px/1.15 var(--texto);background:var(--blanco);color:var(--ink);transition:background-color 120ms ease}
-.canal:hover{background:var(--gris)}
-.canal.web:hover{background:color-mix(in srgb,var(--ink) 88%,var(--blanco))}
-.canal .ico{font-size:26px;flex:none}
-.canal small{display:block;font-weight:600;font-size:14px;color:var(--suave)}
-.canal.c-wa .ico{color:#128C4A}.canal.c-fb .ico{color:#1565D8}.canal.c-ig .ico{color:#C1357B}
-button.canal{width:100%;text-align:left;cursor:pointer}
-.canal.web{background:var(--ink);color:var(--blanco)}.canal.web small{color:var(--suave-osc)}.canal.web .ico{color:var(--am)}
-.canal-nota{font-size:14px;color:var(--suave);font-weight:600}
-
-/* chat real (mismo script de siempre): primero se elige el canal */
-#atp-chat-title{display:block;line-height:1}
-#atp-chat-close{margin-left:auto;width:44px;height:44px;}
-#atp-chat-panel.elige #atp-chat-messages,#atp-chat-panel.elige #atp-chat-input-wrap,#atp-chat-panel.elige .volver{display:none}
-#atp-chat-panel:not(.elige) .atp-canales{display:none}
-#atp-chat-panel .volver{margin:10px 16px 0;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:0;background:none;font:800 15px var(--texto);color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-#atp-chat-panel .volver .ico{transform:rotate(90deg)}
-#atp-chat-messages{display:flex;flex-direction:column;gap:8px;padding:14px 16px;max-height:min(46vh,380px);min-height:180px;overflow-y:auto;overscroll-behavior:contain}
-.atp-msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.4;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
-.atp-msg.bot,.atp-msg.bot-typing{align-self:flex-start;background:var(--gris);border-bottom-left-radius:4px}
-.atp-msg.bot-typing{color:var(--suave);font-style:italic}
-.atp-msg.user{align-self:flex-end;background:var(--ink);color:var(--blanco);border-bottom-right-radius:4px}
-.atp-msg.human{align-self:flex-start;background:var(--am);border:2px solid var(--ink);border-bottom-left-radius:4px}
-.atp-msg.atp-system{align-self:center;max-width:100%;background:none;padding:2px;font-size:13px;color:var(--suave);text-align:center}
-.atp-retry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
-.atp-retry button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:var(--am);font:800 15px var(--texto);cursor:pointer;color:var(--ink)}
-.atp-retry a{font-weight:800;text-decoration:underline;text-underline-offset:3px}
-#atp-chat-input-wrap{padding:0 16px 16px}
-#atp-chat-input-row{display:flex;gap:8px;align-items:center}
-#atp-chat-input{flex:1;min-height:52px;padding:12px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:600 16px/1.4 var(--texto)}
-#atp-chat-input:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
-#atp-chat-send{width:52px;height:52px;flex:none;border-radius:12px;border:3px solid var(--ink);background:var(--rojo);color:var(--blanco);display:grid;place-items:center;cursor:pointer;font-size:22px}
-#atp-chat-send[disabled]{opacity:.55;cursor:progress}
-@keyframes attnHop{50%{transform:translateY(-6px)}}
-#atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}
-h2{font-size:clamp(40px,6vw,76px)}
-@media (max-width:900px){
-  .hero{grid-template-columns:1fr;padding-bottom:48px}
-  .lado{margin-top:40px;margin-right:0}
-  .rubros{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  .papeles{grid-template-columns:1fr;gap:34px}
-  .dos,.contacto{grid-template-columns:1fr}
-  .planes{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto;gap:30px}
-  .extra{grid-template-columns:1fr}
-}
-@media (max-width:640px){
-  .hero h1{font-size:clamp(50px,15vw,72px)}
-  .lado .tabs{display:flex;justify-content:center;flex-wrap:nowrap;gap:6px;margin-bottom:22px}
-  .lado .tabs button{padding:6px 10px;font-size:14px;white-space:nowrap}
-  .hp-stage{font-size:calc(100cqw / 32)}
-  .hp-phone,.hp-phone.hp-main{width:22em}
-  .hp-phone .hp-screen{height:46em}
-  .hp-phone:not(.is-active){display:none}
-  .hero .btns .btn:not(.solid){display:none}
-  .rubro{font-size:16px;min-height:66px;padding:12px}
-  .rubro .ico{font-size:24px}
-  body.m-cta-on .flotante .m-cta{display:inline-flex!important;flex:none}
-  /* Chat abierto en el celular: hoja de pantalla completa, sin la barra ni el botón flotante encima. */
-  #atp-chat-panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:100dvh;height:100dvh;border-width:0;border-radius:0;box-shadow:none}
-  #atp-chat-panel #atp-chat-messages{flex:1;max-height:none}
-  #atp-chat-panel #atp-chat-input-wrap{padding-bottom:max(16px,env(safe-area-inset-bottom))}
-  body.chat-abierto .flotante{display:none}
-  body.chat-abierto{overflow:hidden}
-}
-@media (prefers-reduced-motion:reduce){.cinta span{animation:none;padding-left:20px}}
-.mano-contacto{margin-top:14px}
-</style>
+${LANDING_CSS}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Atiéndeme la Pyme","alternateName":["Atiendeme la Pyme","atiendemelapyme.cl"],"url":"https://atiendemelapyme.cl/"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Atiéndeme la Pyme","legalName":"HIGH LIFE SpA","url":"https://atiendemelapyme.cl/","sameAs":["https://instagram.com/atiendemelapyme"],"email":"hola@atiendemelapyme.cl","description":"Agentes de inteligencia artificial que automatizan ventas, atención al cliente y agendamiento de citas para pequeñas y medianas empresas en Chile, vía WhatsApp, Instagram y Facebook.","areaServed":"CL","address":{"@type":"PostalAddress","addressLocality":"Santiago","addressCountry":"CL"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Chatbot de inteligencia artificial para atención al cliente y ventas","provider":{"@type":"Organization","name":"Atiéndeme la Pyme","url":"https://atiendemelapyme.cl/"},"areaServed":"CL","description":"Agentes de IA que responden WhatsApp, Instagram y sitio web, califican leads y agendan citas para pymes en Chile.","offers":[{"@type":"Offer","name":"Plan Básico","price":"{{basico.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{basico.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{basico.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Chatbot IA en tu sitio web, 30 días de soporte. Pago único de implementación {{basico.unico}} CLP + {{basico.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"},{"@type":"Offer","name":"Plan Recomendado","price":"{{recomendado.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{recomendado.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{recomendado.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Chatbot en sitio web, WhatsApp e Instagram, con agenda automática. Pago único de implementación {{recomendado.unico}} CLP + {{recomendado.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"},{"@type":"Offer","name":"Plan Experto","price":"{{experto.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{experto.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{experto.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Sitio web, WhatsApp, Instagram y Facebook, con agenda automática; voicebot para llamadas a pedido. Pago único de implementación {{experto.unico}} CLP + {{experto.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Necesito conocimientos técnicos?","acceptedAnswer":{"@type":"Answer","text":"No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio."}},{"@type":"Question","name":"¿Cuánto tarda la implementación?","acceptedAnswer":{"@type":"Answer","text":"Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo."}},{"@type":"Question","name":"¿Hay costos adicionales?","acceptedAnswer":{"@type":"Answer","text":"Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar."}},{"@type":"Question","name":"¿Qué pasa con los datos de mis clientes?","acceptedAnswer":{"@type":"Answer","text":"Tratamos tus datos según nuestra Política de Privacidad, que explica qué guardamos, para qué y cómo pedir su eliminación."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://atiendemelapyme.cl/#organizacion","name":"Atiéndeme la Pyme","alternateName":"Atiendeme la Pyme","legalName":"HIGH LIFE SpA","url":"https://atiendemelapyme.cl/","logo":"https://atiendemelapyme.cl/icon-192.png","sameAs":["https://instagram.com/atiendemelapyme","https://www.facebook.com/atiendemelapyme"],"email":"hola@atiendemelapyme.cl","telephone":"+56922053594","contactPoint":{"@type":"ContactPoint","contactType":"ventas","telephone":"+56922053594","email":"hola@atiendemelapyme.cl","areaServed":"CL","availableLanguage":"es"},"description":"Agentes de inteligencia artificial que automatizan ventas, atención al cliente y agendamiento de citas para pequeñas y medianas empresas en Chile, vía WhatsApp, Instagram y Facebook.","areaServed":"CL","address":{"@type":"PostalAddress","addressLocality":"Santiago","addressCountry":"CL"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Chatbot de inteligencia artificial para atención al cliente y ventas","provider":{"@type":"Organization","@id":"https://atiendemelapyme.cl/#organizacion","name":"Atiéndeme la Pyme","url":"https://atiendemelapyme.cl/"},"areaServed":"CL","description":"Agentes de IA que responden WhatsApp, Instagram y sitio web, califican leads y agendan citas para pymes en Chile.","offers":[{"@type":"Offer","name":"Plan Básico","price":"{{basico.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{basico.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{basico.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Chatbot IA en tu sitio web, 30 días de soporte. Pago único de implementación {{basico.unico}} CLP + {{basico.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"},{"@type":"Offer","name":"Plan Recomendado","price":"{{recomendado.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{recomendado.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{recomendado.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Chatbot en sitio web, WhatsApp e Instagram, con agenda automática. Pago único de implementación {{recomendado.unico}} CLP + {{recomendado.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"},{"@type":"Offer","name":"Plan Experto","price":"{{experto.unico_n}}","priceCurrency":"CLP","priceSpecification":[{"@type":"UnitPriceSpecification","name":"Pago único de implementación","price":"{{experto.unico_n}}","priceCurrency":"CLP","valueAddedTaxIncluded":false},{"@type":"UnitPriceSpecification","name":"Mensualidad","price":"{{experto.mes_n}}","priceCurrency":"CLP","unitCode":"MON","valueAddedTaxIncluded":false}],"description":"Sitio web, WhatsApp, Instagram y Facebook, con agenda automática; voicebot para llamadas a pedido. Pago único de implementación {{experto.unico}} CLP + {{experto.mes}} CLP/mes, + IVA.","url":"https://atiendemelapyme.cl/#precios"}]}</script>
+<script type="application/ld+json">${FAQ_JSONLD}</script>
 <!-- Google tag (gtag.js): cola de eventos; el script se carga con consentimiento -->
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -318,154 +82,38 @@ gtag('config', 'G-V709QK49JE');
 </head>
 <body>
 ${siteHeader({ home: true })}
-<main id="contenido" tabindex="-1">
-<div class="in" id="inicio">
-  <div class="hero">
-    <div>
-      <span class="kicker">Chatbot con IA para pymes en Chile</span>
-      <h1><span>Tu equipo </span><span>se fue a casa. </span><span class="red">Tu IA, <span class="box">no.</span></span></h1>
-      <p class="sub">Tu asistente de IA responde y agenda las consultas de noche y el fin de semana. <b>Tú ves cada conversación en tu panel.</b></p>
-      <div class="btns">
-        <a class="btn solid" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>
-        <a class="btn" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="hero_probar_whatsapp" target="_blank" rel="noopener">Pruébala en WhatsApp</a>
-      </div>
-    </div>
-    <div class="lado">
-      <div class="hp-wrap">
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-          <symbol id="hp-sys" viewBox="0 0 64 14"><rect x="0" y="9" width="3" height="4" rx=".8"/><rect x="5" y="6.5" width="3" height="6.5" rx=".8"/><rect x="10" y="4" width="3" height="9" rx=".8"/><rect x="15" y="1.5" width="3" height="11.5" rx=".8"/><path d="M31 13.2l2.6-2.9a3.6 3.6 0 00-5.2 0zM25.3 7.3l1.7 1.8a5.8 5.8 0 018 0l1.7-1.8a8.3 8.3 0 00-11.4 0zM22.4 4.3l1.7 1.8a9.9 9.9 0 0113.8 0l1.7-1.8a12.4 12.4 0 00-17.2 0z"/><rect x="43.5" y="2" width="17" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="45.3" y="3.8" width="13.4" height="6.4" rx="1.6"/><path d="M62 5.5v3a1.6 1.6 0 000-3z" opacity=".45"/></symbol>
-          <symbol id="hp-ticks" viewBox="0 0 18 11"><path d="M1 6l3.2 3.2L11 2.4M8 8.6l.6.6L15.4 2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-        </svg>
-        <div class="tabs" role="group" aria-label="Elegir canal del ejemplo">
-          <button type="button" data-hp="0" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</button>
-          <button type="button" data-hp="1" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</button>
-          <button type="button" data-hp="2" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg> Llamada</button>
-        </div>
-        <div class="hp-stage" role="img" aria-label="Ejemplo de un centro médico atendido por su asistente de IA en tres canales: responde y agenda por Instagram, por WhatsApp y en una llamada telefónica (voicebot del Plan Experto).">
-
-          <div class="hp-phone" data-hp="0" aria-hidden="true"><div class="hp-screen">
-            <div class="hp-island"></div>
-            <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-head hp-ig-head"><span class="hp-av hp-av-ig">CM</span><span class="hp-who"><b>centromedico.andes</b><small>Activo hace 5 min</small></span></div>
-            <div class="hp-body hp-ig-body">
-              <div class="hp-msg in">Vi el post de chequeos 👀 ¿hacen control general?</div>
-              <div class="hp-msg out">Hola, soy la asistente de IA del centro 😊 Sí: presión, glicemia y médico general, desde $25.000. ¿Te agendo?</div>
-              <div class="hp-msg in">Sí, el sábado si se puede 🙏</div>
-              <div class="hp-msg out">Perfecto ✓ Sábado 10:00 confirmado</div>
-            </div>
-            <div class="hp-input"><span class="hp-circle">+</span><span class="hp-field">Mensaje…</span></div>
-            <div class="hp-home"></div>
-          </div></div>
-
-          <div class="hp-phone hp-main is-active" data-hp="1" aria-hidden="true"><div class="hp-screen hp-wa">
-            <div class="hp-island"></div>
-            <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-head hp-wa-head"><svg class="hp-ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="hp-av">CM</span><span class="hp-who"><b>Centro Médico</b><small>en línea</small></span><svg class="hp-ico" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.5a11 11 0 006.4 6.4l1.5-2.3 4.6 1.8V19a2 2 0 01-2 2A17.5 17.5 0 013 5.5a2 2 0 012-2z"/></svg></div>
-            <div class="hp-body hp-wa-body">
-              <div class="hp-msg in">Hola, ¿tienen hora con médico general esta semana?<i>10:19</i></div>
-              <div class="hp-msg out">Hola, soy la asistente de IA del centro 😊 Hay hora jueves 11:00 o viernes 16:30. ¿Cuál prefieres?<i>10:20 <svg><use href="#hp-ticks"/></svg></i></div>
-              <div class="hp-msg in">El jueves a las 11 porfa 👍<i>10:20</i></div>
-              <div class="hp-msg out">Listo ✓ Quedó agendado el jueves 11:00 con el Dr. Rojas 📅<i>10:21 <svg><use href="#hp-ticks"/></svg></i></div>
-            </div>
-            <div class="hp-input"><span class="hp-circle">+</span><span class="hp-field">Mensaje</span><span class="hp-mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></span></div>
-            <div class="hp-home"></div>
-          </div></div>
-
-          <div class="hp-phone" data-hp="2" aria-hidden="true"><div class="hp-screen hp-call">
-            <div class="hp-island"></div>
-            <div class="hp-status"><span>9:41</span><svg class="hp-sys"><use href="#hp-sys"/></svg></div>
-            <div class="hp-call-top"><span class="hp-av hp-av-lg">CM</span><b>Centro Médico</b><small>llamada · 03:45</small></div>
-            <div class="hp-call-grid">
-              <span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 4l16 16"/></svg></span>
-              <span class="on"><svg viewBox="0 0 24 24" class="fill"><circle cx="6" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="18" cy="5" r="1.7"/><circle cx="6" cy="11" r="1.7"/><circle cx="12" cy="11" r="1.7"/><circle cx="18" cy="11" r="1.7"/><circle cx="6" cy="17" r="1.7"/><circle cx="12" cy="17" r="1.7"/><circle cx="18" cy="17" r="1.7"/><circle cx="12" cy="22" r="1.7"/></svg></span>
-              <span><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9a4.5 4.5 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></span>
-              <span><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0113 0M19 8v6M16 11h6"/></svg></span>
-              <span><svg viewBox="0 0 24 24"><rect x="2" y="6.5" width="13" height="11" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5"/></svg></span>
-              <span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0115 0"/></svg></span>
-            </div>
-            <span class="hp-end"><svg viewBox="0 0 24 24"><path d="M3 13.5c5-4.5 13-4.5 18 0l-2.2 2.6-3.3-1.4v-2.5a11 11 0 00-7 0v2.5l-3.3 1.4z" class="fill"/></svg></span>
-            <div class="hp-home"></div>
-          </div></div>
-
-        </div>
-        <p class="hp-cap">Simulación de ejemplo, no son clientes reales. <a href="/demo?rubro=medico" data-cta="hero_visual_demo">Chatea tú con un negocio de ejemplo</a></p>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<div class="cinta-wrap"><button type="button" class="pausa" aria-pressed="false" aria-label="Pausar la cinta en movimiento"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1" /> <rect x="6" y="4" width="4" height="16" rx="1" /></svg></button><div class="cinta" aria-hidden="true"><span>Responde · Agenda · Te avisa · WhatsApp · Instagram · Facebook · Tu web · Responde · Agenda · Te avisa · WhatsApp · Instagram · Facebook · Tu web ·</span></div></div>
-
-<section id="probar" aria-labelledby="t-probar">
-  <div class="in">
-    <h2 id="t-probar">Prueba un negocio como el tuyo</h2>
-    <p class="lead">Elige tu rubro y escríbele como si fueras su cliente. Gratis y sin registro.</p>
-    <div class="rubros"><a class="rubro" href="/demo?rubro=peluqueria" data-cta="home_demo_peluqueria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Peluquería</a><a class="rubro" href="/demo?rubro=dental" data-cta="home_demo_dental"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></svg>Clínica dental</a><a class="rubro" href="/demo?rubro=medico" data-cta="home_demo_medico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg>Centro médico</a><a class="rubro" href="/demo?rubro=estetica" data-cta="home_demo_estetica"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 10 3 3" /> <path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" /> <path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" /></svg>Centro estético</a><a class="rubro" href="/demo?rubro=veterinaria" data-cta="home_demo_veterinaria"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg>Veterinaria</a><a class="rubro" href="/demo?rubro=kine" data-cta="home_demo_kine"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" /> <path d="m9 20 3-6 3 6" /> <path d="m6 8 6 2 6-2" /> <path d="M12 10v4" /></svg>Kinesiología</a><a class="rubro" href="/demo?rubro=psicologo" data-cta="home_demo_psicologo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /> <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /> <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /> <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /> <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /> <path d="M3.477 10.896a4 4 0 0 1 .585-.396" /> <path d="M19.938 10.5a4 4 0 0 1 .585.396" /> <path d="M6 18a4 4 0 0 1-1.967-.516" /> <path d="M19.967 17.484A4 4 0 0 1 18 18" /></svg>Psicología</a><a class="rubro" href="/demo?rubro=spa" data-cta="home_demo_spa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg>Spa y masajes</a></div>
-  </div>
-</section>
-
-<section id="solucion" aria-labelledby="t-sol">
-  <div class="in">
-    <h2 id="t-sol">Responde, agenda<br>y te avisa cuando te necesitan</h2>
-    <ul class="papeles">
-      <li class="papel"><h3>Respuestas con tu información</h3><p>Contesta precios, horarios y servicios con los datos reales de tu negocio, y anota el contacto de quien escribe.</p></li>
-      <li class="papel"><h3>Te avisa cuando piden a una persona</h3><p>Si alguien pide hablar con una persona, te llega un aviso con la conversación completa para que la retomes sin perder el hilo.</p></li>
-      <li class="papel"><h3>Calendario integrado</h3><p>Agenda directo en tu Google Calendar, solo en horas que tu calendario confirma libres.</p></li>
-    </ul>
-  </div>
-</section>
-
-<section id="canales" class="negra" aria-labelledby="t-can">
-  <div class="in dos">
-    <h2 id="t-can">De la consulta a la cita, sin mover un dedo.</h2>
-    <div>
-      <p class="lead">Un mismo asistente atiende tu web, WhatsApp, Instagram y Facebook, en segundos y con el tono de tu marca.</p>
-      <div class="canales"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> Sitio web</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> WhatsApp</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg> Instagram</span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg> Facebook</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="precios" aria-labelledby="t-pre">
-  <div class="in">
-    <h2 id="t-pre">Precios <span class="red">a la vista</span></h2>
-    <p class="lead">El pago único se paga al contratar, en 1 o 2 cuotas; después, solo la mensualidad. Precios <b>+ IVA</b>, sin contratos largos.</p>
-    <div class="planes"><article class="plan"><h3 class="plan-tag"><b class="plan-name">Básico</b></h3><p class="desc">Chatbot web IA básico</p><p class="precio">{{basico.unico}}</p><p class="iva">pago único + IVA</p><p class="mes">+ {{basico.mes}}/mes + IVA</p><details><summary>Ver qué incluye <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Chatbot IA entrenado con la información de tu negocio</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Instalado en tu sitio web</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Transferencia a un humano cuando no puede resolver</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Panel de control: conversaciones y leads en un solo lugar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Capacitación de tu equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Primeros 30 días de soporte</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Listo en 1 semana</span></li></ul></details><a class="btn solid plan-btn" href="#contacto" data-plan="Básico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Contratar Básico</a></article><article class="plan dest"><h3 class="plan-tag"><b class="plan-name">Recomendado</b></h3><p class="desc">Chatbot IA + agenda + redes sociales</p><p class="precio">{{recomendado.unico}}</p><p class="iva">pago único + IVA</p><p class="mes">+ {{recomendado.mes}}/mes + IVA</p><details><summary>Ver qué incluye <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Chatbot IA entrenado con la información de tu negocio</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Instalado en tu sitio web, WhatsApp, Instagram y Facebook</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Agenda automática (Google Calendar o Agenda Pro)</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Transferencia a un humano cuando no puede resolver</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Panel de control: conversaciones, leads y citas en un solo lugar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Capacitación de tu equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Atención personalizada directa con nuestro equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Listo en 2 semanas</span></li></ul></details><a class="btn rojo plan-btn" href="#contacto" data-plan="Recomendado (IA + Agenda + RRSS)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Contratar Recomendado</a></article><article class="plan"><h3 class="plan-tag"><b class="plan-name">Experto</b></h3><p class="desc">Chatbot IA experto + redes sociales + voicebot</p><p class="precio">{{experto.unico}}</p><p class="iva">pago único + IVA</p><p class="mes">+ {{experto.mes}}/mes + IVA</p><details><summary>Ver qué incluye <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Chatbot IA entrenado con la información de tu negocio</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Instalado en sitio web, WhatsApp, Instagram y Facebook</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Voicebot para llamadas a pedido: se arma y activa al contratar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Agenda automática (Google Calendar o Agenda Pro)</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Transferencia a un humano cuando no puede resolver</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Panel de control: conversaciones, leads y citas en un solo lugar</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Capacitación de tu equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Atención personalizada directa con nuestro equipo</span></li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>Listo en 3 semanas</span></li></ul></details><a class="btn solid plan-btn" href="#contacto" data-plan="Experto (con voicebot)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Contratar Experto</a></article></div>
-    <p class="extra-linea">¿También necesitas una página web? La armamos con tu marca en 1 semana por <b>{{landing.unico}}</b> + IVA. <a class="link plan-btn" href="#contacto" data-plan="Landing page profesional">Pedir mi página web</a></p>
-  </div>
-</section>
-
-<section id="faq" aria-labelledby="t-faq">
-  <div class="in">
-    <h2 id="t-faq">Preguntas frecuentes</h2>
-    <div class="nota faq"><details><summary>¿Necesito conocimientos técnicos?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>No. Nosotros hacemos toda la configuración técnica. Tú solo nos das información sobre tu negocio.</p></details><details><summary>¿Cuánto tarda la implementación?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo.</p></details><details><summary>¿Hay costos adicionales?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número; ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business. Te lo explicamos antes de contratar.</p></details><details><summary>¿Qué pasa con los datos de mis clientes?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><p>Tratamos tus datos según nuestra <a class="link" href="/privacidad">Política de Privacidad</a>, que explica qué guardamos, para qué y cómo pedir su eliminación.</p></details></div>
-  </div>
-</section>
-
-<section id="contacto" aria-labelledby="t-con">
-  <div class="in contacto solo">
-    <div>
-      <h2 id="t-con">Veámoslo en tu negocio</h2>
-      <p class="lead">En una llamada de 20 minutos revisamos las consultas que más recibes y te mostramos cómo las respondería tu asistente.</p>
-      <div class="btns"><a class="btn solid" href="#contacto" id="cta-final-agendar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Agendar llamada gratis</a></div>
-    </div>
-  </div>
-</section>
+<main id="contenido">
+<section class="viaje" id="inicio"><i id="solucion" style="top:120vh"></i><div class="esc"><div class="disco"></div><div class="disco d1"></div><div class="disco d2"></div><div class="tit"><div class="in"><h1><span>Tu equipo se fue a casa.</span><span>Tu IA, no.</span></h1><p class="sub">Un asistente que responde y agenda a tus clientes por WhatsApp, Instagram, Facebook y tu sitio web.</p><div class="acc"><a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a><a class="mas" href="${WA_DOMINGA}" data-cta="hero_probar_whatsapp" target="_blank" rel="noopener">Pruébala en WhatsApp${I.chev}</a></div></div></div><img class="foto" src="/landing/final.webp" width="800" height="1100" loading="lazy" alt="">
+<div class="tx3 cap i"><small class="h">23:47</small><h2>Una clienta pregunta.</h2></div><div class="tx3 cap d"><small class="h">23:48</small><h2>Tu asistente responde.</h2><p>Precios, horarios y servicios, con la información que tú le das.</p></div><div class="tx3 cap i"><small class="h">23:49</small><h2>La hora queda tomada.</h2></div>
+<div class="num ya"><div class="in" style="width:100%"><output>168</output><div class="tx"><p>horas a la semana contesta un negocio que abre de lunes a viernes, de 9 a 18.</p><p>horas a la semana contesta tu asistente. Todas las que hay.</p></div><div class="hrs" aria-hidden="true">${Array.from({ length: 168 }, (_, h) => `<i${h < 120 && h % 24 >= 9 && h % 24 < 18 ? ' class="on"' : ''}></i>`).join('')}</div></div></div>
+<div class="tx3 gr os i"><h2>Agenda.</h2><p>Ofrece solo las horas libres de tu Google Calendar y deja la cita anotada. Nunca la misma hora dos veces.</p><small class="n">En los planes Recomendado y Experto.</small><img class="foto" src="/landing/agenda.webp" width="701" height="1435" loading="lazy" alt=""></div><div class="tx3 gr az d"><h2>Y te avisa.</h2><p>Cuando alguien necesita hablar contigo, te llega un correo con su mensaje y el enlace a la conversación.</p><img class="foto" src="/landing/aviso.webp" width="701" height="1435" loading="lazy" alt=""></div></div></section><p class="nota">Los ejemplos de esta página son de negocios ficticios.</p>
+<section class="sec"><div class="in"><h2 class="cen">Hecho para que confíes.</h2><div class="mos">
+<article class="caja an" id="canales"><h3>Contesta donde ya te escriben.</h3><p>El mismo asistente, con la misma información, en todos tus canales.</p><button class="pausa" type="button" aria-pressed="false" aria-label="Pausar animaciones"><svg class="p" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg><svg class="r" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg></button><div class="filas" aria-hidden="true">${[0, 1].map((f) => { const q = PREG.filter((_, k) => k % 2 === f).map(([c, t]) => `<span>${I[c]}${t}</span>`).join(''); return `<div class="fila">${q}${q}</div>`; }).join('')}</div><ul class="can"><li>${I.wa}WhatsApp</li><li>${I.ig}Instagram</li><li>${I.fb}Facebook</li><li>${I.web}Tu sitio web</li></ul></article>
+<article class="caja ne"><h3>Siempre dice que es una IA.</h3><p>Nunca se hace pasar por alguien de tu equipo.</p><div class="gira3" data-loop="9600">${[["Hola, soy la asistente de IA de la clínica.",300,3200],["Hola, soy la asistente de IA de la peluquería.",3400,6300],["Hola, soy la asistente de IA de la veterinaria.",6500,9400]].map(([t,a,z])=>`<p data-t="${a}" data-h="${z}">${t}</p>`).join("")}</div></article>
+<article class="caja dur"><h3>Si no lo sabe, no lo inventa.</h3><p>Lo dice y te avisa para que respondas tú.</p><div class="gl" data-loop="8000"><p class="a" data-t="300">¿Atienden con mi seguro?</p><div class="pila"><p class="b t" data-t="1100" data-h="2300" aria-hidden="true"><i></i><i></i><i></i></p><p class="b" data-t="2450">Ese dato no lo tengo. Le aviso al equipo para que te responda.</p></div></div></article>
+<article class="caja mar"><h3>Entra cuando quieras.</h3><p>Lees cada conversación en tu panel y respondes desde ahí.</p><div class="gl" data-loop="9000"><p class="b" data-t="300">Claro, le aviso al equipo ahora.</p><small data-t="1500">Respondes tú. La asistente está en pausa.</small><p class="c" data-t="2700">Hola Camila, soy Andrea, de la clínica. Te ayudo yo.</p></div></article>
+<article class="caja"><h3>Recuerda la cita el día antes.</h3><p>Si la persona deja su correo, le llega un recordatorio el día anterior. En Recomendado y Experto.</p><div data-loop="7000" style="margin-top:auto"><div class="dia"><span><b>12</b><b data-t="700">13</b></span>de enero, el día antes</div><div class="carta" data-t="1500"><small>Clínica Dental Diente de León</small><b>Mañana tienes hora a las 11:00</b><p>Limpieza dental, jueves 14 de enero.</p></div></div></article></div></div></section>
+<section class="sec rub crece" id="probar"><div class="in cen"><h2>Pregúntale como si fueras tu cliente.</h2><div class="tabs" role="tablist" aria-label="Rubros"><u></u>${RUBROS.map(([k, n, q, a], x) => `<button type="button" role="tab" id="t-${k}" aria-controls="conv" aria-selected="${x === 1}" tabindex="${x === 1 ? 0 : -1}" data-q="${q}" data-a="${a}">${n}</button>`).join('')}</div>
+<div class="conv" id="conv" role="tabpanel" aria-labelledby="t-dental"><p class="a">${RUBROS[1][2]}</p><p class="b">${RUBROS[1][3]}</p></div><p class="pie-r"><a class="mas" id="ir" href="/demo?rubro=dental" data-cta="home_demo_rubro"><span>Seguir la conversación</span>${I.chev}</a></p></div></section>
+<section class="sec"><div class="in"><h2 class="cen">Tú nos cuentas. Nosotros lo armamos.</h2><div class="pas"><div class="linea" aria-hidden="true"></div><div class="tres"><div><h3>Conversamos</h3><p>En 20 minutos vemos qué te preguntan más, tus horarios y cómo agendas hoy.</p></div><div><h3>Lo configuramos</h3><p>Cargamos tus servicios y precios, y revisamos contigo cómo responde.</p></div><div><h3>Empieza a atender</h3><p>Entre 1 y 3 semanas después, según el plan. Autorizas tus canales desde un enlace.</p></div></div></div></div></section>
+<section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos.</p>${planes('#contacto')}<p class="web">¿También necesitas una página web? La hacemos en 1 semana por {{landing.unico}}.<br><a class="mas plan-btn" href="#contacto" data-plan="Landing page profesional">Pedir mi página web${I.chev}</a></p></div></section>
+<section class="sec" id="faq"><div class="in"><h2 class="cen">Preguntas frecuentes.</h2>${preguntas(FAQ)}</div></section>
+<section class="sec fin crece" id="contacto"><div class="in"><h2>Esta noche, nadie queda sin respuesta.</h2><p class="lead">En una llamada de 20 minutos vemos cómo respondería tu asistente.</p><div class="acc"><a class="btn bl" href="#contacto" id="cta-final-agendar">Agendar llamada gratis</a><a class="mas" href="/demo" data-cta="final_probar_demo">Probar demo gratis${I.chev}</a></div></div>${TRIO}</section>
 </main>
-
-${siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' })}
+${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
 <div class="flotante">
-  <a class="btn solid m-cta" href="/demo" data-cta="movil_barra_probar_demo">Probar demo gratis</a>
   <button type="button" id="atp-chat-btn" aria-label="Hablar con Dominga: aquí, por WhatsApp, Facebook o Instagram" aria-expanded="false" aria-controls="atp-chat-panel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></button>
 </div>
+<div class="atp-velo" aria-hidden="true"></div>
 <div id="atp-chat-panel" class="elige" data-clarity-mask="true" role="dialog" aria-modal="true" aria-label="Chat con Dominga">
-  <div id="atp-chat-header"><div><b id="atp-chat-title">Dominga</b><small id="atp-chat-subtitle">Asistente de IA · el equipo también puede ayudar</small></div><button type="button" id="atp-chat-close" aria-label="Cerrar chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
+  <div id="atp-chat-header"><span class="ava" aria-hidden="true">D</span><div><b id="atp-chat-title">Dominga</b><small id="atp-chat-subtitle">Asistente de IA · el equipo también puede ayudar</small></div><button type="button" id="atp-chat-close" aria-label="Cerrar chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
   <div class="atp-canales">
-    <p class="msg in">Hola, soy Dominga, la asistente de IA de Atiéndeme la Pyme. ¿Por dónde prefieres hablar?</p>
+    <p class="hola">Hola, soy Dominga, la asistente de IA de Atiéndeme la Pyme. ¿Por dónde prefieres hablar?</p>
+    <p class="rotulo">Elige un canal</p>
     <div class="canal-opciones">
-      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página, sin salir</small></span></button>
+      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página</small></span></button>
       <a class="canal c-wa" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="chat_canal_whatsapp" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span>WhatsApp<small>+56 9 2205 3594</small></span></a>
-      <a class="canal c-fb" href="https://www.facebook.com/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>Messenger</small></span></a>
+      <a class="canal c-fb" href="https://www.facebook.com/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>@atiendemelapyme</small></span></a>
       <a class="canal c-ig" href="https://ig.me/m/atiendemelapyme" data-cta="chat_canal_instagram" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg><span>Instagram<small>@atiendemelapyme</small></span></a>
     </div>
     <small class="canal-nota">WhatsApp, Facebook e Instagram se abren en otra pestaña. En todos te responde Dominga y, si lo pides, una persona del equipo.</small>
@@ -478,35 +126,9 @@ ${siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' 
       <button type="button" id="atp-chat-send" aria-label="Enviar mensaje"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></svg></button>
     </div>
   </div>
+  <p class="teclas" aria-hidden="true"><kbd>esc</kbd> cerrar</p>
 </div>
 <script>
-/* ---------- portada: canal del ejemplo (en móvil se ve un teléfono a la vez) ---------- */
-document.querySelectorAll('.lado .tabs button').forEach((b, _, all) => b.addEventListener('click', () => {
-  all.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
-  document.querySelectorAll('.hp-phone').forEach((p) => p.classList.toggle('is-active', p.dataset.hp === b.dataset.hp));
-}));
-/* ---------- cinta: se puede pausar (WCAG 2.2.2) ---------- */
-(function(){
-  const pausa = document.querySelector('.pausa'), wrap = document.querySelector('.cinta-wrap');
-  if (!pausa || !wrap) return;
-  const icoPausa = pausa.innerHTML, icoPlay = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3" /></svg>';
-  pausa.addEventListener('click', () => {
-    const q = wrap.classList.toggle('quieta');
-    pausa.setAttribute('aria-pressed', String(q));
-    pausa.setAttribute('aria-label', q ? 'Reanudar la cinta' : 'Pausar la cinta en movimiento');
-    pausa.innerHTML = q ? icoPlay : icoPausa;
-  });
-})();
-/* ---------- móvil: botón "Probar demo gratis" fijo después de la portada, hasta el contacto ---------- */
-(function(){
-  const heroCta = document.querySelector('.hero .btns');
-  const contacto = document.getElementById('contacto');
-  if (!heroCta || !contacto || !('IntersectionObserver' in window)) return;
-  let pastHero = false, atContact = false;
-  const sync = () => document.body.classList.toggle('m-cta-on', pastHero && !atContact);
-  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; sync(); }).observe(heroCta);
-  new IntersectionObserver(([e]) => { atContact = e.isIntersecting || e.boundingClientRect.top < 0; sync(); }).observe(contacto);
-})();
 /* ---------- GA4 event tracking ---------- */
 function gaTrack(name, params){ if (typeof gtag === 'function') { gtag('event', name, params || {}); } }
 document.addEventListener('click', function(e){
@@ -563,10 +185,16 @@ document.addEventListener('click', function(e){
   }
 
   atpBtn.addEventListener('click', () => {
+    opened = true;
     atpPanel.classList.add('open');
     setTimeout(()=>atpInput.focus(), 250);
-    if (!opened) {
-      opened = true;
+  });
+
+  /* El saludo se escribe recién cuando la persona entra a "Chatear aquí", para que lo vea llegar. */
+  let greeted = false;
+  function greet() {
+    if (greeted) return;
+    greeted = true;
       const greetings = [
         {
           first: '¡Hola! Soy Dominga, la asistente de IA de Atiéndeme la Pyme 👋',
@@ -590,16 +218,19 @@ document.addEventListener('click', function(e){
         }
       ];
       const rg = greetings[Math.floor(Math.random() * greetings.length)];
-      addBubble(rg.first, 'bot');
-      setTimeout(() => {
-        addBubble('✏️ escribiendo…', 'bot-typing');
-      }, 800);
-      setTimeout(() => {
-        document.querySelectorAll('.bot-typing').forEach(el => el.remove());
-        addBubble(rg.second, 'bot');
-      }, 1800);
-    }
-  });
+      (async () => {
+        showTyping();
+        await wait(900);
+        hideTyping();
+        await typeBubble(rg.first);
+        await wait(350);
+        showTyping();
+        await wait(1100);
+        hideTyping();
+        await typeBubble(rg.second);
+      })();
+  }
+  document.getElementById('atp-chat-aqui').addEventListener('click', greet);
 
   function closeAtpChat(){ atpPanel.classList.remove('open'); atpBtn.focus(); }
   atpClose.addEventListener('click', closeAtpChat);
@@ -649,6 +280,69 @@ document.addEventListener('click', function(e){
     return div;
   }
 
+  /* El mensaje de Dominga se va escribiendo palabra por palabra, como si lo fuera diciendo.
+     aria-busy hace que el lector de pantalla lo lea una sola vez, ya completo. */
+  async function typeBubble(text) {
+    if (reduceMotion) { addBubble(text, 'bot'); return; }
+    atpMessages.setAttribute('aria-busy', 'true');
+    const div = addBubble('', 'bot');
+    for (const piece of text.split(/(\\s+)/)) {
+      div.textContent += piece;
+      atpMessages.scrollTop = atpMessages.scrollHeight;
+      if (piece.trim()) await wait(/[.!?,:]$/.test(piece) ? 380 : 115);
+    }
+    atpMessages.setAttribute('aria-busy', 'false');
+  }
+
+  /* Ritmo de conversación: globo con tres puntos mientras Dominga "escribe", una
+     pausa según el largo del mensaje y las respuestas largas en varios globos.
+     Sigue siendo una asistente de IA (se presenta como tal); esto solo evita que
+     la respuesta aparezca de golpe. Con movimiento reducido, las pausas son cortas. */
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? Math.min(ms, 1500) : ms));
+  function showTyping() {
+    hideTyping();
+    const div = document.createElement('div');
+    div.className = 'atp-msg bot bot-typing';
+    div.setAttribute('role', 'status');
+    div.setAttribute('aria-label', 'Dominga está escribiendo');
+    div.innerHTML = '<i></i><i></i><i></i>';
+    atpMessages.appendChild(div);
+    atpMessages.scrollTop = atpMessages.scrollHeight;
+  }
+  function hideTyping() {
+    atpMessages.querySelectorAll('.bot-typing').forEach((el) => el.remove());
+  }
+  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~240 palabras por minuto). */
+  function typingTime(text) {
+    return Math.min(8000, 500 + text.length * 50) + Math.random() * 300;
+  }
+  /* Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oración. */
+  function splitParts(text) {
+    const out = [];
+    text.split(/\\n{2,}/).map((x) => x.trim()).filter(Boolean).forEach((part) => {
+      let cur = '';
+      part.split(' ').forEach((word) => {
+        const next = cur ? cur + ' ' + word : word;
+        if (cur && next.length > 140 && /[.!?:]$/.test(cur)) { out.push(cur); cur = word; } else { cur = next; }
+      });
+      if (cur) out.push(cur);
+    });
+    return out.length > 6 ? out.slice(0, 5).concat([out.slice(5).join('\\n\\n')]) : out;
+  }
+  async function deliver(text, elapsedMs) {
+    const parts = splitParts(text);
+    const delays = parts.map((p, i) => { const t = typingTime(p); return i === 0 ? t - Math.min(elapsedMs * 0.3, t * 0.4) : t * 0.9; });
+    const total = delays.reduce((x, y) => x + y, 0);
+    const scale = total > 18000 ? 18000 / total : 1;
+    for (let i = 0; i < parts.length; i++) {
+      showTyping();
+      await wait(delays[i] * scale * 0.5);
+      hideTyping();
+      await typeBubble(parts[i]);
+    }
+  }
+
   /* Si la respuesta falla: el mensaje no se pierde. "Reintentar" lo vuelve a
      enviar tal cual, y queda WhatsApp como otra vía. */
   function showRetry(msg, text, userBubble) {
@@ -693,7 +387,9 @@ document.addEventListener('click', function(e){
     }
 
     history.push({ role: 'user', content: text });
-    const loadingDiv = addBubble('…', 'bot');
+    const startedAt = Date.now();
+    const typingTimer = setTimeout(showTyping, 700);
+    const loadingDiv = { remove() { clearTimeout(typingTimer); hideTyping(); } };
 
     try {
       const res = await fetch('/api/chat', {
@@ -772,8 +468,8 @@ document.addEventListener('click', function(e){
           }
         } else {
           if (displayText) {
-            addBubble(displayText, 'bot');
             history.push({ role: 'assistant', content: displayText });
+            await deliver(displayText, Date.now() - startedAt);
           }
         }
       } else {
@@ -840,18 +536,28 @@ document.addEventListener('click', function(e){
     setTimeout(() => { (on ? input : aqui).focus(); }, 60);
   }
   aqui.addEventListener('click', () => web(true));
+  /* tocar fuera del chat (en la página desenfocada) lo cierra */
+  const velo = document.querySelector('.atp-velo');
+  if (velo) velo.addEventListener('click', () => document.getElementById('atp-chat-close').click());
   document.getElementById('atp-chat-volver').addEventListener('click', () => web(false));
   btn.addEventListener('click', () => { setTimeout(() => { if (panel.classList.contains('elige')) aqui.focus(); }, 260); });
   /* Los planes y "Agendar llamada" van directo al chat de esta página. */
   document.querySelectorAll('.plan-btn[data-plan], #cta-final-agendar').forEach((el) => el.addEventListener('click', () => web(true)));
+  /* "Agendar llamada" del menú y del pie, y quien llega desde otra página a /#contacto:
+     abren el mismo chat que el botón final, sin tener que tocar un segundo botón. */
+  const agendar = document.getElementById('cta-final-agendar');
+  if (agendar) {
+    document.querySelectorAll('a[href="#contacto"]:not(.plan-btn):not(#cta-final-agendar), a[href="/#contacto"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); agendar.click(); }));
+    if (location.hash === '#contacto') window.addEventListener('load', () => agendar.click());
+  }
   new MutationObserver(() => {
     const abierto = panel.classList.contains('open');
     btn.setAttribute('aria-expanded', String(abierto));
     document.body.classList.toggle('chat-abierto', abierto);
   }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 })();
-${MENU_JS}
 </script>
 ${CONSENT_SNIPPET}
+<script src="/landing/viva.js" defer onerror="document.documentElement.className='quieto'"></script>
 </body></html>
 `;

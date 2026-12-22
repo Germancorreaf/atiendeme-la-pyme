@@ -3,7 +3,7 @@ import { env as workerEnv, SELF } from 'cloudflare:test';
 import { onRequestPostDemo, DEMO_DAILY_PER_IP } from '../../src/api/demo.js';
 import { onRequestPost as whatsappPost } from '../../src/api/whatsapp.js';
 import { computeHmacSha256Hex } from '../../src/lib/metaSignature.js';
-import { DEMO_BUSINESSES, DEMO_KEYS, parseDemoTrigger, isDemoExit, demoBot, demoWelcome, demoWhatsappLink } from '../../src/lib/demo-businesses.js';
+import { DEMO_BUSINESSES, DEMO_KEYS, parseDemoTrigger, isDemoExit, isGenericDemoRequest, demoBot, demoWelcome, demoWhatsappLink } from '../../src/lib/demo-businesses.js';
 import { buildClientPrompt, buildSystemPrompt, hasAiDisclosure } from '../../src/lib/dominga-prompt.js';
 
 // Demo pública: negocios de ejemplo por rubro, en /demo y por el WhatsApp de
@@ -49,6 +49,12 @@ describe('negocios de ejemplo', () => {
     expect(parseDemoTrigger('Hola Dominga, quiero probar cómo atiendes')).toBeNull();
     expect(parseDemoTrigger('Quiero probar una demo')).toBeNull();
     expect(parseDemoTrigger('demo restaurante')).toBeNull();
+    // Sin rubro (botón "Probar en WhatsApp" de /demo): lista de rubros, no Dominga.
+    expect(isGenericDemoRequest('Quiero probar una demo')).toBe(true);
+    expect(isGenericDemoRequest('quiero probar la demo de restorán')).toBe(true);
+    expect(isGenericDemoRequest('Quiero probar la demo de clínica dental')).toBe(false);
+    expect(isGenericDemoRequest('quiero agendar una demo')).toBe(false);
+    expect(isGenericDemoRequest('demo de 20 minutos')).toBe(false);
     expect(isDemoExit('SALIR')).toBe(true);
     expect(isDemoExit('salir de la demo.')).toBe(true);
     expect(isDemoExit('quiero salir el sábado')).toBe(false);
@@ -186,6 +192,13 @@ describe('demo por WhatsApp (número de Atiéndeme la Pyme)', () => {
     expect(out.system.at(-1)).toContain('Eres Dominga');
   });
 
+  it('"Quiero probar una demo" sin rubro responde con la lista de rubros, sin IA', async () => {
+    const out = stubWhatsapp();
+    await deliver('56955550003', 'Quiero probar una demo');
+    expect(out.system).toHaveLength(0);
+    expect(out.sent.at(-1)).toMatch(/De qué rubro quieres probar la demo/);
+  });
+
   it('en el número de un cliente, "demo peluquería" lo responde su propio bot', async () => {
     const out = stubWhatsapp({ connection: { phone_number_id: 'PNDEMO', access_token: 'tok', bot_prompt: 'Panadería: marraqueta $2.000 el kilo', business_name: 'Panadería Sol' } });
     await deliver('56955550002', 'demo peluquería');
@@ -212,32 +225,47 @@ describe('página /demo y llamados a probar', () => {
     expect(slash.status).toBe(301);
   });
 
+  it('la demo de cada rubro no contradice la conversación de ejemplo de su página (precio y Fonasa)', async () => {
+    expect(await page('/chatbot-ia-para-clinicas-dentales')).toContain('La limpieza dental cuesta $35.000.');
+    expect(DEMO_BUSINESSES.dental.info).toContain('Limpieza (destartraje y pulido): $35.000');
+    expect(DEMO_BUSINESSES.dental.info).toContain('no atendemos con bono Fonasa');
+    expect(await page('/chatbot-ia-para-kinesiologos')).toContain('Sí, atendemos con bono Fonasa');
+    expect(DEMO_BUSINESSES.kine.info).toContain('atendemos con bono Fonasa');
+    expect(DEMO_BUSINESSES.kine.info).not.toContain('No atendemos con bono Fonasa');
+  });
+
+  it('"Agendar llamada" del menú, del pie y desde otras páginas (/#contacto) abre el chat en el inicio', async () => {
+    const html = await page('/');
+    expect(html).toContain('a[href="#contacto"]:not(.plan-btn):not(#cta-final-agendar), a[href="/#contacto"]');
+    expect(html).toContain("if (location.hash === '#contacto') window.addEventListener('load', () => agendar.click());");
+    expect(await page('/chatbot-ia-para-kinesiologos')).toContain('href="/#contacto"');
+  });
+
   it('cada rubro invita a probar su demo en la web y por WhatsApp', async () => {
     for (const key of DEMO_KEYS) {
       const html = await page(`/${DEMO_BUSINESSES[key].slug}`);
-      expect(html).toContain(`href="/demo?rubro=${key}" class="btn-primary"`);
+      expect(html).toContain(`<a class="btn" href="/demo?rubro=${key}">Probar demo gratis</a>`);
       expect(html).toContain(`href="${demoWhatsappLink(key)}"`);
-      expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
+      // Las preguntas sugeridas llegan a la demo ya escritas.
+      expect(html).toContain(`href="/demo?rubro=${key}&amp;pregunta=`);
     }
   });
 
   it('el inicio lleva a la demo desde el encabezado, el hero, la sección de rubros y el menú', async () => {
     const html = await page('/');
-    expect(html).toContain('<a class="btn solid" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>');
-    for (const key of DEMO_KEYS) expect(html).toContain(`href="/demo?rubro=${key}"`);
+    expect(html).toContain('<a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>');
+    // Cada pestaña de rubro lleva a su demo (viva.js arma el enlace con el id de la pestaña).
+    for (const key of DEMO_KEYS) expect(html).toContain(`id="t-${key}"`);
+    expect(html).toContain('href="/demo?rubro=dental"');
     expect(html).toContain('data-cta="nav_probar_demo"');
-    expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
   });
 
   it('llms.txt ya no promete asistentes de voz que contestan llamadas', async () => {
     expect(await page('/llms.txt')).not.toMatch(/contestan llamadas/);
   });
 
-  it('el inicio muestra la llamada de ejemplo y el voicebot del Plan Experto queda a pedido', async () => {
+  it('en el inicio el voicebot del Plan Experto queda a pedido', async () => {
     const html = await page('/');
-    expect(html).toContain('<div class="hp-phone" data-hp="2"');
-    expect(html).toMatch(/data-hp="2" aria-pressed="false"><svg[^]*?<\/svg> Llamada</);
-    expect(html).toContain('voicebot del Plan Experto');
     expect(html).toContain('Voicebot para llamadas a pedido: se arma y activa al contratar');
     expect(html).toContain('Voicebot para llamadas a pedido');
     expect(html).not.toContain('Messenger y llamadas</span>');
@@ -246,9 +274,11 @@ describe('página /demo y llamados a probar', () => {
 
   it('Recomendado y Experto incluyen atención personalizada directa con nuestro equipo; el Básico no', async () => {
     const html = await page('/');
-    expect(html.match(/<span>Atención personalizada directa con nuestro equipo<\/span>/g)).toHaveLength(2);
+    const tarjeta = (n) => html.slice(html.indexOf(`<b class="plan-name">${n}</b>`)).split('</article>')[0];
+    expect(tarjeta('Recomendado')).toContain('<li>Atención directa con nuestro equipo</li>');
+    expect(tarjeta('Experto')).toContain('<li>Todo lo del plan Recomendado</li>');
     // El Básico no la incluye.
-    const basico = html.slice(html.indexOf('<b class="plan-name">Básico</b>'), html.indexOf('<b class="plan-name">Recomendado</b>'));
-    expect(basico).not.toContain('Atención personalizada');
+    const basico = tarjeta('Básico');
+    expect(basico).not.toContain('Atención directa');
   });
 });

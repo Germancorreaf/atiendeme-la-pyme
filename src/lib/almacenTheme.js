@@ -51,7 +51,7 @@ ${COOKIES_CSS}
 .dicho i{font-style:normal;transition:opacity .35s}.js .dicho i:not(.v){opacity:.16}
 
 /* conversación que se escribe sola */
-.cnv{position:relative;max-width:820px;font-size:clamp(20px,2.2vw,27px);min-height:0}.cnv p{max-width:80%}
+.cnv{position:relative;max-width:560px;min-height:0}.cnv p{max-width:80%}
 .js .cnv p{animation:none;opacity:0;transform:translateY(26px) scale(.94);transition:opacity .35s,transform .6s var(--ease)}.js .cnv p.v{opacity:1;transform:none}.cnv .a{transform-origin:100% 100%}.cnv .b{transform-origin:0 100%}
 .cnv .t{position:absolute;left:0}
 .muestra{margin-top:26px;font-size:var(--t1);color:var(--cl);text-align:center}

@@ -21,15 +21,19 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   `ALLOW_DIRTY_DEPLOY=1` salta el guardia: úsalo solo a conciencia.
 
 ## Mapa
-- `src/index.js` — enrutador y páginas legales/onboarding/404 (HTML en strings, incluye imágenes en base64). La landing
-  vive en `src/lib/landing.js` y el diseño común de todas las páginas públicas ("almacén": colores, fuentes, encabezado,
-  pie y menú) en `src/lib/almacenTheme.js`. Es enorme: no lo
+- `src/index.js` — enrutador y páginas legales/onboarding/404 (HTML en strings, incluye imágenes en base64). La portada
+  vive en `src/lib/landing.js` (textos y chat) y `src/lib/landingCss.js` (estilos), con diseño propio desde el 22-dic-2026;
+  su movimiento está en `public/landing/viva.js`. El diseño común de las demás páginas públicas ("almacén": colores,
+  fuentes, encabezado, pie y menú) está en `src/lib/almacenTheme.js`. Es enorme: no lo
   reformatees ni lo muevas de sitio sin un motivo concreto.
 - `src/api/` — `chat.js` (web), `meta-webhook.js` (Messenger + Instagram), `whatsapp.js`, `meta-connect.js` y
   `whatsapp-connect.js` (conexión de cuentas), `admin.js` (panel, incluye el simulador `/admin/clientes/probar`),
   `schedule.js` (agenda), `approve.js` (aprobación manual), `widget.js` (chat web incrustable de cada cliente:
   `/widget/<token>.js` + `/api/widget/<token>/chat`, token con alcance `widget:`; apariencia por cliente en `clientes.widget_apariencia`, ver `lib/widgetLook.js`), `panel.js` (panel de solo lectura del cliente
   `/panel/<token>` y su CSV), `dashboard.js` (panel del dueño incrustado en SU sitio: `/dashboard/<token>.js` + API `/api/dueno/<token>/…`, login por enlace al correo de avisos en `lib/ownerAuth.js`, CORS solo al origen de `clientes.panel_url`), `stats.js` (CSV de estadísticas del admin), `onboarding.js`.
+- `public/` — archivos estáticos que sirve Cloudflare directo (`[assets]` en `wrangler.toml`). `public/landing/escena.js` se
+  genera con `npm run escena` desde `landing3d/escena.js` (teléfono 3D con three.js) y `texturas.js` con
+  `landing3d/texturas.mjs` (necesita Playwright; las pantallas del teléfono están en `landing3d/pantallas.mjs`). No se editan a mano.
 - `src/lib/sitemap.js` — `/sitemap.xml` con `lastmod` automático: hash del contenido visible de cada página guardado en KV (`sitemap-lastmod:<ruta>`); la fecha cambia solo si cambia el texto. Las páginas se listan en `sitemapPages()` (`index.js`).
 - `src/lib/vertical-pages.js` — páginas de contenido SEO: los 8 rubros en `VERTICALS` y las páginas por tema (hoy `/chatbot-whatsapp-para-pymes`) en `TOPIC_PAGES`, con la misma plantilla. `CONTENT_PAGE_SLUGS` reúne ambas para el sitemap y las redirecciones.
   `src/lib/icons.js` — `/favicon.ico` y `/icon-192.png` (Google no rastrea favicons en data: URI).

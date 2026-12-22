@@ -7,13 +7,16 @@
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "escena": "esbuild landing3d/escena.js --bundle --minify --format=iife --global-name=ESCENA --target=safari16 --alias:three=three/src/Three.js --outfile=public/landing/escena.js"
   },
   "dependencies": {
     "postal-mime": "^4.0.11"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.6.0",
+    "esbuild": "^0.28.1",
+    "three": "^0.188.0",
     "vitest": "^4.1.12",
     "wrangler": "^4.158.0"
   },

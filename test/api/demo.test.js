@@ -252,21 +252,19 @@ describe('página /demo y llamados a probar', () => {
 
   it('el inicio lleva a la demo desde el encabezado, el hero, la sección de rubros y el menú', async () => {
     const html = await page('/');
-    expect(html).toContain('<a class="btn solid" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>');
-    for (const key of DEMO_KEYS) expect(html).toContain(`href="/demo?rubro=${key}"`);
+    expect(html).toContain('<a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>');
+    // Cada pestaña de rubro lleva a su demo (viva.js arma el enlace con el id de la pestaña).
+    for (const key of DEMO_KEYS) expect(html).toContain(`id="t-${key}"`);
+    expect(html).toContain('href="/demo?rubro=dental"');
     expect(html).toContain('data-cta="nav_probar_demo"');
-    expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
   });
 
   it('llms.txt ya no promete asistentes de voz que contestan llamadas', async () => {
     expect(await page('/llms.txt')).not.toMatch(/contestan llamadas/);
   });
 
-  it('el inicio muestra la llamada de ejemplo y el voicebot del Plan Experto queda a pedido', async () => {
+  it('en el inicio el voicebot del Plan Experto queda a pedido', async () => {
     const html = await page('/');
-    expect(html).toContain('<div class="hp-phone" data-hp="2"');
-    expect(html).toMatch(/data-hp="2" aria-pressed="false"><svg[^]*?<\/svg> Llamada</);
-    expect(html).toContain('voicebot del Plan Experto');
     expect(html).toContain('Voicebot para llamadas a pedido: se arma y activa al contratar');
     expect(html).toContain('Voicebot para llamadas a pedido');
     expect(html).not.toContain('Messenger y llamadas</span>');
@@ -275,9 +273,11 @@ describe('página /demo y llamados a probar', () => {
 
   it('Recomendado y Experto incluyen atención personalizada directa con nuestro equipo; el Básico no', async () => {
     const html = await page('/');
-    expect(html.match(/<span>Atención personalizada directa con nuestro equipo<\/span>/g)).toHaveLength(2);
+    const tarjeta = (n) => html.slice(html.indexOf(`<b class="plan-name">${n}</b>`)).split('</article>')[0];
+    expect(tarjeta('Recomendado')).toContain('<li>Atención directa con nuestro equipo</li>');
+    expect(tarjeta('Experto')).toContain('<li>Todo lo del plan Recomendado</li>');
     // El Básico no la incluye.
-    const basico = html.slice(html.indexOf('<b class="plan-name">Básico</b>'), html.indexOf('<b class="plan-name">Recomendado</b>'));
-    expect(basico).not.toContain('Atención personalizada');
+    const basico = tarjeta('Básico');
+    expect(basico).not.toContain('Atención directa');
   });
 });

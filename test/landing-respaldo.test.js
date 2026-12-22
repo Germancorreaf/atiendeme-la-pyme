@@ -16,6 +16,14 @@ describe('respaldo de Meta y Google en la portada', () => {
     expect(html).toContain('Agenda en tu Google Calendar');
   });
 
+  it('los logos son de los productos con los que funciona, con su nombre al lado y el aviso de marcas', async () => {
+    const html = visible(await page('/'));
+    const logos = html.split('<ul class="logos">')[1].split('</ul>')[0];
+    for (const n of ['WhatsApp', 'Messenger', 'Instagram', 'Google Calendar']) expect(logos).toContain(`</svg>${n}</li>`);
+    expect(html).toContain('son marcas de Meta Platforms, Inc.');
+    expect(html).toContain('Google Calendar es una marca de Google LLC');
+  });
+
   it('no afirma lo que no se puede comprobar ni usa sellos de partner', async () => {
     const html = visible(await page('/')).toLowerCase();
     for (const frase of ['certificad', 'certificación', 'certificaciones', 'partner', 'socio oficial', 'google verific']) {

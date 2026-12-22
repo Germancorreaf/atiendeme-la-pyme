@@ -44,6 +44,10 @@ describe('portada viva', () => {
     const hay = Object.keys(import.meta.glob('../public/landing/tex/*.webp')).map((f) => f.replace('../public', ''));
     expect(rutas).toHaveLength(19);
     for (const r of rutas) expect(hay).toContain(r);
+    // Se piden todas juntas al empezar (una tras otra, el 3D tardaba ~7 s en aparecer).
+    const fuente = (await import('../landing3d/escena.js?raw')).default;
+    expect(fuente.indexOf('.forEach(carga)')).toBeGreaterThan(-1);
+    expect(fuente.indexOf('.forEach(carga)')).toBeLessThan(fuente.indexOf('new WebGLRenderer'));
   });
 
   it('los textos que se encienden con el scroll se leen también antes de encenderse', async () => {

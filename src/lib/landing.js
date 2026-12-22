@@ -185,10 +185,16 @@ document.addEventListener('click', function(e){
   }
 
   atpBtn.addEventListener('click', () => {
+    opened = true;
     atpPanel.classList.add('open');
     setTimeout(()=>atpInput.focus(), 250);
-    if (!opened) {
-      opened = true;
+  });
+
+  /* El saludo se escribe recién cuando la persona entra a "Chatear aquí", para que lo vea llegar. */
+  let greeted = false;
+  function greet() {
+    if (greeted) return;
+    greeted = true;
       const greetings = [
         {
           first: '¡Hola! Soy Dominga, la asistente de IA de Atiéndeme la Pyme 👋',
@@ -214,17 +220,17 @@ document.addEventListener('click', function(e){
       const rg = greetings[Math.floor(Math.random() * greetings.length)];
       (async () => {
         showTyping();
-        await wait(700);
+        await wait(900);
         hideTyping();
-        addBubble(rg.first, 'bot');
-        await wait(500);
+        await typeBubble(rg.first);
+        await wait(350);
         showTyping();
-        await wait(Math.min(typingTime(rg.second), 2500));
+        await wait(1100);
         hideTyping();
-        addBubble(rg.second, 'bot');
+        await typeBubble(rg.second);
       })();
-    }
-  });
+  }
+  document.getElementById('atp-chat-aqui').addEventListener('click', greet);
 
   function closeAtpChat(){ atpPanel.classList.remove('open'); atpBtn.focus(); }
   atpClose.addEventListener('click', closeAtpChat);
@@ -274,6 +280,20 @@ document.addEventListener('click', function(e){
     return div;
   }
 
+  /* El mensaje de Dominga se va escribiendo palabra por palabra, como si lo fuera diciendo.
+     aria-busy hace que el lector de pantalla lo lea una sola vez, ya completo. */
+  async function typeBubble(text) {
+    if (reduceMotion) { addBubble(text, 'bot'); return; }
+    atpMessages.setAttribute('aria-busy', 'true');
+    const div = addBubble('', 'bot');
+    for (const piece of text.split(/(\\s+)/)) {
+      div.textContent += piece;
+      atpMessages.scrollTop = atpMessages.scrollHeight;
+      if (piece.trim()) await wait(/[.!?,:]$/.test(piece) ? 220 : 75);
+    }
+    atpMessages.setAttribute('aria-busy', 'false');
+  }
+
   /* Ritmo de conversación: globo con tres puntos mientras Dominga "escribe", una
      pausa según el largo del mensaje y las respuestas largas en varios globos.
      Sigue siendo una asistente de IA (se presenta como tal); esto solo evita que
@@ -317,9 +337,9 @@ document.addEventListener('click', function(e){
     const scale = total > 18000 ? 18000 / total : 1;
     for (let i = 0; i < parts.length; i++) {
       showTyping();
-      await wait(delays[i] * scale);
+      await wait(delays[i] * scale * 0.5);
       hideTyping();
-      addBubble(parts[i], 'bot');
+      await typeBubble(parts[i]);
     }
   }
 

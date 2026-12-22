@@ -40,6 +40,16 @@ describe('portada viva', () => {
     expect(viva).toContain("if(document.body.classList.contains('chat-abierto'))return;");
   });
 
+  it('el recorrido del inicio tiene paradas: el scroll elige la escena y todo descansa hasta la siguiente', async () => {
+    // Germán (22-dic): "que en algún momento esté parado y no sea solo como con el scroll".
+    const lista = (n) => JSON.parse(viva.match(new RegExp(`${n}=(\\[[\\d.,]+\\])`))[1].replace(/([[,])\./g, '$10.'));
+    const paradas = lista('PARADAS'); const cambios = lista('CAMBIOS');
+    expect(cambios).toHaveLength(paradas.length - 1);
+    const alto = Number((await page('/')).match(/\.viaje\{position:relative;height:(\d+)vh/)[1]) / 100 - 1;
+    // Cada escena, incluida la última, se queda al menos una pantalla completa de scroll.
+    [...cambios, alto].slice(1).forEach((c, k) => expect(c - cambios[k]).toBeGreaterThanOrEqual(1));
+  });
+
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {
     const hrs = (await page('/')).split('<div class="hrs" aria-hidden="true">')[1].split('</div>')[0];
     expect(hrs.match(/<i/g)).toHaveLength(168);

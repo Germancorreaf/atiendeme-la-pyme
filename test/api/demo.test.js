@@ -244,9 +244,10 @@ describe('página /demo y llamados a probar', () => {
   it('cada rubro invita a probar su demo en la web y por WhatsApp', async () => {
     for (const key of DEMO_KEYS) {
       const html = await page(`/${DEMO_BUSINESSES[key].slug}`);
-      expect(html).toContain(`href="/demo?rubro=${key}" class="btn-primary"`);
+      expect(html).toContain(`<a class="btn" href="/demo?rubro=${key}">Probar demo gratis</a>`);
       expect(html).toContain(`href="${demoWhatsappLink(key)}"`);
-      expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
+      // Las preguntas sugeridas llegan a la demo ya escritas.
+      expect(html).toContain(`href="/demo?rubro=${key}&amp;pregunta=`);
     }
   });
 

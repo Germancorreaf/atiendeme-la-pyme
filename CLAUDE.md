@@ -23,15 +23,18 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
 ## Mapa
 - `src/index.js` — enrutador y páginas legales/onboarding/404 (HTML en strings, incluye imágenes en base64). La portada
   vive en `src/lib/landing.js` (textos y chat) y `src/lib/landingCss.js` (estilos), con diseño propio desde el 22-dic-2026;
-  su movimiento está en `public/landing/viva.js`. El diseño común de las demás páginas públicas (negro y naranja, como la portada: colores,
-  fuentes, encabezado, pie y menú) está en `src/lib/almacenTheme.js`. Es enorme: no lo
+  su movimiento está en `public/landing/viva.js`. Las demás páginas públicas usan las mismas piezas: `src/lib/sitioCss.js`
+  (colores, botones, tarjetas, planes, pie), `src/lib/bloques.js` (HTML de planes, preguntas, tarjetas y cierre) y
+  `src/lib/almacenTheme.js` (encabezado, pie, apertura oscura, páginas de texto); su movimiento, en `public/landing/paginas.js`.
+  El teléfono y las tarjetas de cada rubro salen de `src/lib/escenasRubros.js`: si cambia una conversación `fono`, corre
+  `npm run rubros` (regenera `public/landing/rubros/*.webp`). `index.js` es enorme: no lo
   reformatees ni lo muevas de sitio sin un motivo concreto.
 - `src/api/` — `chat.js` (web), `meta-webhook.js` (Messenger + Instagram), `whatsapp.js`, `meta-connect.js` y
   `whatsapp-connect.js` (conexión de cuentas), `admin.js` (panel, incluye el simulador `/admin/clientes/probar`),
   `schedule.js` (agenda), `approve.js` (aprobación manual), `widget.js` (chat web incrustable de cada cliente:
   `/widget/<token>.js` + `/api/widget/<token>/chat`, token con alcance `widget:`; apariencia por cliente en `clientes.widget_apariencia`, ver `lib/widgetLook.js`), `panel.js` (panel de solo lectura del cliente
   `/panel/<token>` y su CSV), `dashboard.js` (panel del dueño incrustado en SU sitio: `/dashboard/<token>.js` + API `/api/dueno/<token>/…`, login por enlace al correo de avisos en `lib/ownerAuth.js`, CORS solo al origen de `clientes.panel_url`), `stats.js` (CSV de estadísticas del admin), `onboarding.js`.
-- `public/` — archivos estáticos que sirve Cloudflare directo (`[assets]` en `wrangler.toml`). `public/landing/escena.js` se
+- `public/` — archivos estáticos que sirve Cloudflare directo (`[assets]` en `wrangler.toml`; caché de la letra en `_headers`). `public/landing/escena.js` se
   genera con `npm run escena` desde `landing3d/escena.js` (teléfono 3D con three.js) y `texturas.js` con
   `landing3d/texturas.mjs` (necesita Playwright; las pantallas del teléfono están en `landing3d/pantallas.mjs`). No se editan a mano.
 - `src/lib/sitemap.js` — `/sitemap.xml` con `lastmod` automático: hash del contenido visible de cada página guardado en KV (`sitemap-lastmod:<ruta>`); la fecha cambia solo si cambia el texto. Las páginas se listan en `sitemapPages()` (`index.js`).

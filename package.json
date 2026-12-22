@@ -8,7 +8,8 @@
     "dev": "wrangler dev",
     "test": "vitest run",
     "test:watch": "vitest",
-    "escena": "esbuild landing3d/escena.js --bundle --minify --format=iife --global-name=ESCENA --target=safari16 --alias:three=three/src/Three.js --outfile=public/landing/escena.js"
+    "escena": "esbuild landing3d/escena.js --bundle --minify --format=iife --global-name=ESCENA --target=safari16 --alias:three=three/src/Three.js --outfile=public/landing/escena.js",
+    "rubros": "node landing3d/rubros.mjs"
   },
   "dependencies": {
     "postal-mime": "^4.0.11"

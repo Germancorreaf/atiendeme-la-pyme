@@ -8,19 +8,11 @@
 //  - El chat de Dominga es el mismo de siempre (/api/chat, chat en vivo con el equipo,
 //    agenda): primero se elige el canal (aquí, WhatsApp, Facebook o Instagram).
 
-import { siteFooter } from './almacenTheme.js';
+import { FUENTE, siteHeader, siteFooter } from './almacenTheme.js';
+import { I, TRIO, planes, preguntas } from './bloques.js';
 import { CONSENT_SNIPPET } from './consent.js';
 import { LANDING_CSS } from './landingCss.js';
 
-const icono = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I = {
-  wa: icono('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', 1.9),
-  ig: icono('<rect width="20" height="20" x="2" y="2" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.5 6.5h.01"/>', 1.9),
-  fb: icono('<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>', 1.9),
-  web: icono('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>', 1.9),
-  chev: icono('<path d="m9 5 7 7-7 7"/>', 2.2),
-  down: icono('<path d="m5 9 7 7 7-7"/>', 2),
-};
 const WA_DOMINGA = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
 
 // Negocios ficticios (los mismos de /demo): rubro de /demo, nombre, pregunta y respuesta.
@@ -47,11 +39,6 @@ const FAQ = [
 const FAQ_JSONLD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: FAQ.map(([name, a]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) });
 
-const inc = { basico: ['Responde en tu sitio web', 'Paso a una persona cuando hace falta', 'Panel con conversaciones y contactos', 'Capacitación de tu equipo', 'Primeros 30 días de soporte'],
-  recomendado: ['Sitio web, WhatsApp, Instagram y Facebook', 'Agenda automática en Google Calendar (AgendaPro a pedido)', 'Recordatorio por correo el día antes', 'Panel con conversaciones, contactos y citas', 'Capacitación de tu equipo', 'Atención directa con nuestro equipo'],
-  experto: ['Todo lo del plan Recomendado', 'Voicebot para llamadas a pedido: se arma y activa al contratar'] };
-const plan = (k, nombre, interes, para, dias) => `<article class="plan ${k}"><h3 class="plan-tag"><b class="plan-name">${nombre}</b></h3><p class="para">${para}</p><p class="mes">{{${k}.mes}}</p><p class="uni">al mes + IVA, más un pago único de {{${k}.unico}} + IVA</p><a class="btn ${k === 'recomendado' ? 'bl' : 'gris'} plan-btn" href="#contacto" data-plan="${interes}">Contratar ${nombre}</a><ul><li>Listo en ${dias}</li>${inc[k].map((t) => `<li>${t}</li>`).join('')}</ul></article>`;
-
 export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <html lang="es" class="quieto"><head>
 <meta charset="UTF-8">
@@ -76,9 +63,7 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="canonical" href="https://atiendemelapyme.cl/">
 <meta property="og:url" content="https://atiendemelapyme.cl/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+${FUENTE}
 <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='js'</script>
 <style>
 ${LANDING_CSS}</style>
@@ -96,8 +81,7 @@ gtag('config', 'G-V709QK49JE');
 </script>
 </head>
 <body>
-<a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="top"><div class="in"><a class="logo" href="#inicio" translate="no">Atiéndeme la Pyme</a><nav aria-label="Secciones"><a href="#solucion">Funciones</a><a href="#probar">Rubros</a><a href="#precios">Precios</a><a href="#faq">Preguntas</a></nav><a class="btn" href="/demo" data-cta="nav_probar_demo">Probar gratis</a><details class="menu"><summary aria-label="Menú">${I.down}</summary><div><a href="#solucion">Funciones</a><a href="#probar">Rubros</a><a href="#precios">Precios</a><a href="#faq">Preguntas</a><a href="#contacto">Agendar llamada</a></div></details></div></header>
+${siteHeader({ home: true })}
 <main id="contenido">
 <section class="viaje" id="inicio"><i id="solucion" style="top:120vh"></i><div class="esc"><div class="disco"></div><div class="disco d1"></div><div class="disco d2"></div><div class="tit"><div class="in"><h1><span>Tu equipo se fue a casa.</span><span>Tu IA, no.</span></h1><p class="sub">Un asistente que responde y agenda a tus clientes por WhatsApp, Instagram, Facebook y tu sitio web.</p><div class="acc"><a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a><a class="mas" href="${WA_DOMINGA}" data-cta="hero_probar_whatsapp" target="_blank" rel="noopener">Pruébala en WhatsApp${I.chev}</a></div></div></div><img class="foto" src="/landing/final.webp" width="800" height="1100" loading="lazy" alt="">
 <div class="tx3 cap i"><small class="h">23:47</small><h2>Una clienta pregunta.</h2></div><div class="tx3 cap d"><small class="h">23:48</small><h2>Tu asistente responde.</h2><p>Precios, horarios y servicios, con la información que tú le das.</p></div><div class="tx3 cap i"><small class="h">23:49</small><h2>La hora queda tomada.</h2></div>
@@ -112,9 +96,9 @@ gtag('config', 'G-V709QK49JE');
 <section class="sec rub crece" id="probar"><div class="in cen"><h2>Pregúntale como si fueras tu cliente.</h2><div class="tabs" role="tablist" aria-label="Rubros"><u></u>${RUBROS.map(([k, n, q, a], x) => `<button type="button" role="tab" id="t-${k}" aria-controls="conv" aria-selected="${x === 1}" tabindex="${x === 1 ? 0 : -1}" data-q="${q}" data-a="${a}">${n}</button>`).join('')}</div>
 <div class="conv" id="conv" role="tabpanel" aria-labelledby="t-dental"><p class="a">${RUBROS[1][2]}</p><p class="b">${RUBROS[1][3]}</p></div><p class="pie-r"><a class="mas" id="ir" href="/demo?rubro=dental" data-cta="home_demo_rubro"><span>Seguir la conversación</span>${I.chev}</a></p></div></section>
 <section class="sec"><div class="in"><h2 class="cen">Tú nos cuentas. Nosotros lo armamos.</h2><div class="pas"><div class="linea" aria-hidden="true"></div><div class="tres"><div><h3>Conversamos</h3><p>En 20 minutos vemos qué te preguntan más, tus horarios y cómo agendas hoy.</p></div><div><h3>Lo configuramos</h3><p>Cargamos tus servicios y precios, y revisamos contigo cómo responde.</p></div><div><h3>Empieza a atender</h3><p>Entre 1 y 3 semanas después, según el plan. Autorizas tus canales desde un enlace.</p></div></div></div></div></section>
-<section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos.</p><div class="planes">${plan('basico', 'Básico', 'Básico', 'Para responder en tu sitio web.', '1 semana')}${plan('recomendado', 'Recomendado', 'Recomendado (IA + Agenda + RRSS)', 'Para responder y agendar en todos tus canales.', '2 semanas')}${plan('experto', 'Experto', 'Experto (con voicebot)', 'Para sumar también las llamadas.', '3 semanas')}</div><p class="web">¿También necesitas una página web? La hacemos en 1 semana por {{landing.unico}} + IVA.<br><a class="mas plan-btn" href="#contacto" data-plan="Landing page profesional">Pedir mi página web${I.chev}</a></p></div></section>
-<section class="sec" id="faq"><div class="in"><h2 class="cen">Preguntas frecuentes.</h2><div class="faq">${FAQ.map(([q, a]) => `<details><summary>${q}${I.down}</summary><p>${a}</p></details>`).join('')}</div></div></section>
-<section class="sec fin crece" id="contacto"><div class="in"><h2>Esta noche, nadie queda sin respuesta.</h2><p class="lead">En una llamada de 20 minutos vemos cómo respondería tu asistente.</p><div class="acc"><a class="btn bl" href="#contacto" id="cta-final-agendar">Agendar llamada gratis</a><a class="mas" href="/demo" data-cta="final_probar_demo">Probar demo gratis${I.chev}</a></div></div><div class="fin3" aria-hidden="true"><img src="/landing/trio.webp" alt="" loading="lazy" width="2210" height="1300"></div></section>
+<section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos.</p>${planes('#contacto')}<p class="web">¿También necesitas una página web? La hacemos en 1 semana por {{landing.unico}} + IVA.<br><a class="mas plan-btn" href="#contacto" data-plan="Landing page profesional">Pedir mi página web${I.chev}</a></p></div></section>
+<section class="sec" id="faq"><div class="in"><h2 class="cen">Preguntas frecuentes.</h2>${preguntas(FAQ)}</div></section>
+<section class="sec fin crece" id="contacto"><div class="in"><h2>Esta noche, nadie queda sin respuesta.</h2><p class="lead">En una llamada de 20 minutos vemos cómo respondería tu asistente.</p><div class="acc"><a class="btn bl" href="#contacto" id="cta-final-agendar">Agendar llamada gratis</a><a class="mas" href="/demo" data-cta="final_probar_demo">Probar demo gratis${I.chev}</a></div></div>${TRIO}</section>
 </main>
 ${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
 <div class="flotante">

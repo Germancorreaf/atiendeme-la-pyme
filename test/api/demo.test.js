@@ -30,7 +30,7 @@ describe('negocios de ejemplo', () => {
 
   it('el prompt de demo avisa que el negocio es ficticio y no cambia el de los clientes reales', () => {
     const demo = demoBot('dental', 'whatsapp').systemPrompt;
-    expect(demo).toContain('Clínica Dental Diente de León');
+    expect(demo).toContain('Clínica Dental Sonrisa');
     expect(demo).toContain('MODO DEMOSTRACIÓN');
     expect(demo).toContain('negocio ficticio');
     expect(demo).toContain('SALIR');

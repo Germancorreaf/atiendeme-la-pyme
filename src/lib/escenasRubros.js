@@ -9,7 +9,7 @@
 
 export const ESCENAS = {
   'chatbot-ia-para-clinicas-dentales': {
-    fono: { hora: '22:16', nombre: 'Diente de León', canal: 'WhatsApp', ini: 'DL', msgs: [['h', 'Hoy, 22:14'], ['y', 'Se me salió una tapadura y me duele'], ['b', 'Hola, soy la asistente de IA de la clínica. Las urgencias se atienden el mismo día si hay cupo, desde $25.000.'], ['b', '¿Te busco la primera hora de mañana?'], ['y', 'Sí, por favor'], ['b', 'Hay cupo a las 9:00 y a las 9:30.'], ['y', 'A las 9'], ['b', 'Listo, te esperamos mañana a las 9:00.']] },
+    fono: { hora: '22:16', nombre: 'Clínica Dental Sonrisa', canal: 'WhatsApp', ini: 'CD', msgs: [['h', 'Hoy, 22:14'], ['y', 'Se me salió una tapadura y me duele'], ['b', 'Hola, soy la asistente de IA de la clínica. Las urgencias se atienden el mismo día si hay cupo, desde $25.000.'], ['b', '¿Te busco la primera hora de mañana?'], ['y', 'Sí, por favor'], ['b', 'Hay cupo a las 9:00 y a las 9:30.'], ['y', 'A las 9'], ['b', 'Listo, te esperamos mañana a las 9:00.']] },
     vis: [
       ['agenda', 'dur', [['9:00', 'Control', 'Paula'], ['10:00', 'Evaluación', 'Rodrigo'], ['11:00', 'Limpieza', 'Camila', 1], ['12:30', 'Ortodoncia', 'Antonia']]],
       ['chat', 'mar', ['¿Atienden con bono Fonasa?', 'La atención es particular. Te damos boleta para pedir reembolso a tu isapre o seguro.']],

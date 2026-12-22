@@ -1,5 +1,5 @@
 // src/lib/landing.js
-// La página principal (/), versión "viva" (Germán, 22-dic-2026): azul marino y coral, un
+// La página principal (/), versión "viva" (Germán, 22-dic-2026): negro y naranja, un
 // teléfono 3D que acompaña el scroll y conversaciones que se escriben solas.
 //  - Estilos: lib/landingCss.js. Movimiento: public/landing/viva.js (lo sirve Cloudflare
 //    como archivo estático). Escena 3D: landing3d/ → `npm run escena`.
@@ -59,7 +59,7 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <title>Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme</title>
 <meta name="description" content="Chatbot con IA para tu pyme: responde WhatsApp, Instagram y tu web, y agenda horas también de noche y fines de semana. Desde {{basico.unico}} + IVA.">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0B1740">
+<meta name="theme-color" content="#121214">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atiéndeme la Pyme">
 <meta property="og:title" content="Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme">

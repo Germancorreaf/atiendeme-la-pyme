@@ -1,14 +1,16 @@
 // src/lib/landingCss.js
-// Estilos de la portada "viva" (22-dic-2026): azul marino y coral, un teléfono 3D que
+// Estilos de la portada "viva" (22-dic-2026): negro y naranja, un teléfono 3D que
 // acompaña el scroll (public/landing/viva.js) y el chat de Dominga. El resto del sitio
 // público sigue con lib/almacenTheme.js.
 // La clase del <html> manda: "js" = con movimiento; "quieto" = página estática, para quien
 // pidió menos movimiento, no tiene WebGL o no tiene JavaScript.
 
+import { PIE_CSS } from './almacenTheme.js';
+
 export const LANDING_CSS = `/* Variables que usan el chat y el aviso de cookies (consent.js), con los colores de esta página */
-:root{--am:#fff;--ink:var(--az);--rojo:var(--ro);--rojo-osc:var(--ro2);--blanco:#fff;--gris:#ECEFF7;--suave:var(--gr);--suave-osc:var(--cl);--linea:var(--li);--borde:var(--li);--cartel:var(--texto);--texto:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--bg:#fff;--panel:#fff;--text:var(--az);--line-hard:var(--az)}
+:root{--am:#fff;--ink:var(--az);--rojo:var(--ro);--rojo-osc:var(--ro2);--blanco:#fff;--gris:#EFEFF1;--suave:var(--gr);--suave-osc:var(--cl);--linea:var(--li);--borde:var(--li);--cartel:var(--texto);--texto:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--bg:#fff;--panel:#fff;--text:var(--az);--line-hard:var(--az)}
 button,input{font-family:inherit}.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
-:root{color-scheme:light;--az:#0B1740;--az2:#142563;--ro:#DC3418;--ro2:#B92710;--pa:#FFE6DE;--fo:#F3F5FB;--tx:var(--az);--gr:#56607F;--cl:#C9D2F0;--li:#CFD6EA;--lu:#DDE3F3;--pt:#5A4A5E;--pu:#8E97B5;--ease:cubic-bezier(.2,.75,.15,1)}
+:root{color-scheme:light;--az:#121214;--az2:#26262A;--ro:#CC4306;--ro2:#A63504;--pa:#FFE8D9;--fo:#F5F5F6;--tx:var(--az);--gr:#5E5E66;--cl:#D2D2D8;--li:#D7D7DC;--lu:#E4E4E8;--pt:#5C4C42;--pu:#96969E;--ease:cubic-bezier(.2,.75,.15,1)}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:60px;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--tx);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;letter-spacing:-.016em;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -58,12 +60,7 @@ p{text-wrap:pretty}.in{max-width:1068px;margin:auto;padding-inline:22px}.cen{tex
 .web{margin-top:36px;text-align:center}
 .faq{max-width:780px;margin:clamp(40px,5vw,64px) auto 0}.faq details{border-top:1px solid var(--li)}.faq details:last-child{border-bottom:1px solid var(--li)}.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:12px 0;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.3}.faq summary::-webkit-details-marker{display:none}.faq summary svg{width:20px;flex:none;color:var(--gr);transition:transform .25s}.faq [open] summary svg{transform:rotate(180deg)}.faq p{padding:0 44px 26px 0;color:var(--gr);font-size:18px;line-height:1.47}
 .fin{background:var(--ro);color:#fff;text-align:center;padding-bottom:0;overflow:hidden}.fin .lead{color:#fff}.fin3{position:relative;height:clamp(440px,64vh,680px);margin-top:20px}.fin h2{font-size:clamp(42px,6.6vw,80px)}.fin .mas{color:#fff}
-.pie{background:var(--az);color:var(--cl);font-size:15px;line-height:1.45;padding:clamp(56px,6vw,88px) 0 104px}.pie a{color:inherit;text-decoration:none;transition:color .2s}.pie a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}.pie ul{list-style:none;margin:0;padding:0}
-.pie .in{max-width:1240px}.pie .cols{display:grid;grid-template-columns:1.3fr .75fr 2.1fr .55fr auto;gap:40px clamp(24px,3vw,48px)}.pie .logo{display:inline-block;min-height:0;color:#fff;font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2}.pie .logo:hover{text-decoration:none}.pie .marca p{margin:14px 0 0;max-width:27em;text-wrap:pretty}
-.pie .redes{display:flex;gap:10px;margin-top:24px}.pie .redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff1f;color:#fff;font-size:20px;transition:background-color .2s}.pie .redes a:hover{background:var(--ro)}
-.pie .col-t{margin:4px 0 10px;color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.4}.pie li a{display:inline-flex;align-items:center;gap:10px;min-height:36px}.pie .pie-rubros ul{columns:2;column-gap:24px}.pie .pie-rubros li{break-inside:avoid;line-height:1.3}.pie .contacto-pie a{white-space:nowrap}.pie .contacto-pie .ico{font-size:18px;color:#fff}
-.pie .pie-fin{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin-top:clamp(40px,5vw,64px);padding-top:22px;border-top:1px solid #ffffff2e;font-size:13px}.pie .pie-fin p{margin:0}
-@media(max-width:1100px){.pie .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.pie .marca,.pie .col:nth-of-type(3){grid-column:1/-1}.pie .col:nth-of-type(3){order:1}.pie .col:nth-of-type(5){order:2;grid-column:1/-1}}@media(max-width:834px){.pie li a{min-height:44px}}
+${PIE_CSS}
 
 /* movimiento */
 .js .ap{opacity:0;transform:translateY(44px);transition:opacity .8s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}.js .ap.si{opacity:1;transform:none}

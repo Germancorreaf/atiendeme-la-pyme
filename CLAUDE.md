@@ -23,7 +23,7 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
 ## Mapa
 - `src/index.js` — enrutador y páginas legales/onboarding/404 (HTML en strings, incluye imágenes en base64). La portada
   vive en `src/lib/landing.js` (textos y chat) y `src/lib/landingCss.js` (estilos), con diseño propio desde el 22-dic-2026;
-  su movimiento está en `public/landing/viva.js`. El diseño común de las demás páginas públicas ("almacén": colores,
+  su movimiento está en `public/landing/viva.js`. El diseño común de las demás páginas públicas (negro y naranja, como la portada: colores,
   fuentes, encabezado, pie y menú) está en `src/lib/almacenTheme.js`. Es enorme: no lo
   reformatees ni lo muevas de sitio sin un motivo concreto.
 - `src/api/` — `chat.js` (web), `meta-webhook.js` (Messenger + Instagram), `whatsapp.js`, `meta-connect.js` y

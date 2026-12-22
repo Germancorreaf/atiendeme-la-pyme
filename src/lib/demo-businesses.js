@@ -128,6 +128,65 @@ Horario: lunes a viernes de 8:00 a 20:00 y sábado de 9:00 a 13:00.
 Pagos: débito, crédito y transferencia.
 Qué traer: ropa cómoda y exámenes previos si los tienes (resonancia, radiografía).`
   },
+  nutricion: {
+    rubro: 'Nutrición',
+    nombre: 'Consulta Nutricional Raíz',
+    emoji: '🥗',
+    slug: 'chatbot-ia-para-nutricionistas',
+    palabras: /nutri/i,
+    sugerencias: ['¿Valor consulta?', '¿Atienden online?', '¿Tienen planes?'],
+    info: `Consulta de nutrición en Santiago (negocio de ejemplo).
+Atenciones y precios:
+- Primera consulta con evaluación de composición corporal (bioimpedancia): $35.000 (60 min)
+- Control: $25.000 (40 min)
+- Plan de 3 controles: $65.000
+- Consulta online por videollamada: mismo valor que la presencial
+- Atendemos adultos y adolescentes desde 14 años. Nutrición deportiva, vegetariana y vegana.
+Fonasa e Isapres: la atención es particular; entregamos boleta para pedir reembolso a tu Isapre o seguro complementario.
+Horario: lunes a viernes de 9:00 a 19:00 y sábado de 9:00 a 13:00.
+Pagos: débito, crédito y transferencia.
+Qué traer: exámenes de sangre recientes si los tienes, y ropa liviana para la bioimpedancia.
+Importante: no damos pautas ni indicaciones de alimentación por chat; eso se ve en la consulta.`
+  },
+  podologia: {
+    rubro: 'Podología',
+    nombre: 'Podología Paso Firme',
+    emoji: '🦶',
+    slug: 'chatbot-ia-para-podologos',
+    palabras: /pod[oó]l/i,
+    sugerencias: ['¿Van a domicilio?', '¿Uña encarnada?', '¿Hay hora mañana?'],
+    info: `Centro de podología en Santiago (negocio de ejemplo).
+Atenciones y precios:
+- Atención podológica completa (corte de uñas, durezas y callosidades): $18.000 (45 min)
+- Uña encarnada: desde $25.000 según el caso (se confirma en la atención)
+- Pie diabético: $20.000 (60 min)
+- Ortonixia (corrección de uña con brackets): $30.000 la instalación
+- Atención a domicilio en Providencia, Ñuñoa y Las Condes: $25.000
+Horario: lunes a sábado de 9:00 a 19:00.
+Pagos: débito, crédito y transferencia.
+Cancelaciones: avisar con 12 horas de anticipación.
+Importante: si alguien cuenta que tiene una herida que no cicatriza, fiebre, o mucho dolor e hinchazón, recomiéndale consultar con un médico o en un servicio de urgencia.`
+  },
+  fono: {
+    rubro: 'Fonoaudiología',
+    nombre: 'Centro Terapéutico Crecer',
+    emoji: '🗣️',
+    slug: 'chatbot-ia-para-fonoaudiologos-y-terapeutas',
+    palabras: /fono|ocupacional|terapeut/i,
+    sugerencias: ['¿Valor evaluación?', '¿Atienden niños?', '¿Hacen informes?'],
+    info: `Centro de fonoaudiología y terapia ocupacional en Santiago (negocio de ejemplo).
+Atenciones y precios:
+- Evaluación fonoaudiológica infantil o adulta: $30.000 (60 min)
+- Sesión de fonoaudiología (lenguaje, habla, voz o deglución): $25.000 (45 min)
+- Evaluación de terapia ocupacional infantil: $35.000 (60 min)
+- Sesión de terapia ocupacional (integración sensorial): $28.000 (45 min)
+- Pack de 8 sesiones: 10% de descuento
+Atendemos niños desde los 2 años y adultos.
+Informes para el colegio: después de la evaluación, se piden con una semana de anticipación.
+Fonasa e Isapres: la atención es particular; entregamos boleta para pedir reembolso.
+Horario: lunes a viernes de 9:00 a 19:00 y sábado de 9:00 a 13:00.
+Pagos: débito, crédito y transferencia.`
+  },
   psicologo: {
     rubro: 'Psicología',
     nombre: 'Centro de Psicología Brújula',
@@ -164,6 +223,27 @@ Gift cards: de cualquier servicio, por transferencia; se envían por correo o Wh
 Horario: martes a domingo de 11:00 a 21:00. Lunes cerrado.
 Llegar 10 minutos antes. Avisar si estás embarazada o tienes alguna lesión, para adaptar el masaje.
 Pagos: débito, crédito y transferencia.`
+  },
+  pilates: {
+    rubro: 'Pilates y yoga',
+    nombre: 'Estudio Equilibrio',
+    emoji: '🧘',
+    slug: 'chatbot-ia-para-estudios-de-pilates-y-yoga',
+    palabras: /pilates|yoga/i,
+    sugerencias: ['¿Clase de prueba?', '¿Valor planes?', '¿Horarios?'],
+    info: `Estudio de pilates y yoga en Santiago (negocio de ejemplo).
+Clases y precios:
+- Clase de prueba de reformer: $8.000 (50 min, una por persona)
+- Clase suelta de pilates reformer: $15.000 (50 min, grupos de hasta 6 personas)
+- Clase suelta de yoga: $10.000 (60 min)
+- Plan mensual de 8 clases de reformer: $90.000; de 12 clases: $120.000
+- Plan mensual de yoga ilimitado: $55.000
+- Sesión privada de reformer: $30.000 (50 min)
+Horario de clases: lunes a viernes de 7:00 a 21:00 y sábado de 9:00 a 13:00.
+Reservas: la clase de prueba y las sesiones privadas se agendan por este chat; las clases grupales de los planes se reservan en la app del estudio.
+Cancelaciones: hasta 6 horas antes de la clase; si no, se descuenta del plan.
+Pagos: débito, crédito y transferencia.
+Qué traer: calcetines antideslizantes para reformer (también se venden a $5.000) y ropa cómoda. Si tienes una lesión o estás embarazada, avísanos antes de la clase.`
   }
 };
 

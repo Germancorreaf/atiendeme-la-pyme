@@ -23,8 +23,12 @@ const RUBROS = [
   ['estetica', 'Estética', '¿Qué hago antes de la depilación láser?', 'No tomes sol los 15 días previos y ven con la zona rasurada.'],
   ['veterinaria', 'Veterinaria', '¿Cuánto cuesta la vacuna antirrábica?', 'Cuesta $12.000. Atendemos de lunes a sábado, de 10:00 a 20:00.'],
   ['kine', 'Kinesiología', '¿Necesito orden médica?', 'Para usar bono Fonasa o pedir reembolso, sí. Si pagas particular, no es obligatoria.'],
+  ['nutricion', 'Nutrición', '¿Atienden online?', 'Sí, por videollamada, con el mismo valor que la presencial. La primera consulta cuesta $35.000.'],
+  ['podologia', 'Podología', '¿Van a domicilio?', 'Sí, en Providencia, Ñuñoa y Las Condes. La atención a domicilio cuesta $25.000.'],
+  ['fono', 'Fonoaudiología', '¿Atienden niños?', 'Sí, desde los 2 años. La evaluación dura 60 minutos y cuesta $30.000.'],
   ['psicologo', 'Psicología', '¿Tienen sesiones online?', 'Sí, por videollamada. La sesión dura 50 minutos y cuesta $35.000.'],
   ['spa', 'Spa', '¿Tienen gift cards?', 'Sí, de cualquier servicio. Se envían el mismo día y duran 6 meses.'],
+  ['pilates', 'Pilates y yoga', '¿Tienen clase de prueba?', 'Sí, de reformer: dura 50 minutos y cuesta $8.000.'],
 ];
 const PREG = [['wa', '¿Cuánto sale una limpieza?'], ['ig', 'Hola! hacen mechas?'], ['web', '¿Atienden por Fonasa?'], ['fb', '¿Abren el sábado?'], ['wa', '¿Tienen hora para mañana?'], ['ig', '¿Tienen gift cards?'], ['fb', '¿Dónde están ubicados?'], ['web', '¿Tienen sesiones online?'], ['ig', '¿Cuánto sale corte y barba?'], ['wa', '¿Puedo cambiar mi hora?'], ['wa', '¿Necesito orden médica?'], ['fb', '¿Cuánto cuesta la vacuna antirrábica?'], ['web', '¿Tienen estacionamiento?'], ['ig', '¿Me pueden ver hoy?'], ['fb', '¿Hasta qué hora atienden?'], ['wa', '¿Aceptan tarjeta?']];
 const FAQ = [
@@ -44,7 +48,7 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme</title>
-<meta name="description" content="Chatbot con IA para tu pyme: responde WhatsApp, Instagram y tu web, y agenda horas también de noche y fines de semana. Desde {{basico.unico}} + IVA.">
+<meta name="description" content="Chatbot con IA que responde el WhatsApp, Instagram y la web de tu pyme y agenda horas, también de noche. Desde {{basico.unico}} + IVA. Prueba la demo gratis.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#121214">
 <meta property="og:type" content="website">

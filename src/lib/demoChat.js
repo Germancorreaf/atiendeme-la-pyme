@@ -67,7 +67,7 @@ const exitReply = () => ({
 });
 
 const demoMenu = () => ({
-  bubbles: ['¿De qué rubro quieres probar la demo? Escribe, por ejemplo, "demo peluquería", "demo dental" o "demo veterinaria". También hay centro médico, estética, kinesiología, psicología y spa.'],
+  bubbles: ['¿De qué rubro quieres probar la demo? Escribe, por ejemplo, "demo peluquería", "demo dental" o "demo veterinaria". También hay centro médico, estética, kinesiología, nutrición, podología, fonoaudiología, psicología, spa y pilates.'],
   options: []
 });
 

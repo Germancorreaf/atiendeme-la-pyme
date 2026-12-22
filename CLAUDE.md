@@ -38,7 +38,7 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   genera con `npm run escena` desde `landing3d/escena.js` (teléfono 3D con three.js) y `texturas.js` + `tex/*.webp` con
   `landing3d/texturas.mjs` (necesita Playwright; las pantallas del teléfono están en `landing3d/pantallas.mjs`). No se editan a mano.
 - `src/lib/sitemap.js` — `/sitemap.xml` con `lastmod` automático: hash del contenido visible de cada página guardado en KV (`sitemap-lastmod:<ruta>`); la fecha cambia solo si cambia el texto. Las páginas se listan en `sitemapPages()` (`index.js`).
-- `src/lib/vertical-pages.js` — páginas de contenido SEO: los 8 rubros en `VERTICALS` y las páginas por tema (hoy `/chatbot-whatsapp-para-pymes`) en `TOPIC_PAGES`, con la misma plantilla. `CONTENT_PAGE_SLUGS` reúne ambas para el sitemap y las redirecciones.
+- `src/lib/vertical-pages.js` — páginas de contenido SEO: los 12 rubros en `VERTICALS` y las páginas por tema (hoy `/chatbot-whatsapp-para-pymes`) en `TOPIC_PAGES`, con la misma plantilla. `CONTENT_PAGE_SLUGS` reúne ambas para el sitemap y las redirecciones.
   `src/lib/icons.js` — `/favicon.ico` y `/icon-192.png` (Google no rastrea favicons en data: URI).
 - `src/lib/alerts.js` — `reportIncident`: anota fallos (KV) y avisa por correo, uno por tipo cada hora; se ve en Sistema → Estado.
   `weeklySummary.js` — resumen semanal por correo (lunes, en el cron diario). `drafts.js`/`draftSender.js`/`holidays.js` —

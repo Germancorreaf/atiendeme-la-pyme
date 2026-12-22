@@ -117,6 +117,10 @@ export const RUBRO_LINKS = [
   ['/chatbot-ia-para-kinesiologos', 'Kinesiólogos'],
   ['/chatbot-ia-para-psicologos', 'Psicólogos'],
   ['/chatbot-ia-para-spa-y-masajes', 'Spa y masajes'],
+  ['/chatbot-ia-para-nutricionistas', 'Nutricionistas'],
+  ['/chatbot-ia-para-podologos', 'Podólogos'],
+  ['/chatbot-ia-para-fonoaudiologos-y-terapeutas', 'Fonoaudiólogos y terapeutas'],
+  ['/chatbot-ia-para-estudios-de-pilates-y-yoga', 'Pilates y yoga'],
 ];
 
 const ICON = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;

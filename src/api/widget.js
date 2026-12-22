@@ -215,7 +215,7 @@ export function widgetScript(config) {
     + '.owner{align-self:flex-start;background:#e8f4ec;border:1px solid #cfe6d7}.owner small{display:block;font-size:11px;color:#3d6b4f;margin-bottom:2px}'
     + '.note{align-self:center;font-size:12px;color:#6b6b6b;text-align:center}'
     + '.dot{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#E8A33D;border:2px solid #fff;display:none}.btn.unread .dot{display:block}'
-    + '.typing{opacity:.6;font-style:italic}'
+    + '.typing{display:flex;align-items:center;gap:5px;padding:13px 14px}.typing i{width:7px;height:7px;border-radius:50%;background:#8a8a8a;animation:p 1.2s ease-in-out infinite}.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}@keyframes p{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}@media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.7}}'
     + '.opts{display:flex;flex-wrap:wrap;gap:6px}'
     + '.opt{border:1px solid var(--c);background:#fff;color:#111;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}'
     + '.row{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e5e3;background:#fff}'
@@ -282,6 +282,46 @@ export function widgetScript(config) {
     msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
   }
   function note(text) { var d = bubble(text, 'note'); d.className = 'note'; }
+
+  /* Ritmo de conversación: globo de tres puntos, pausa según el largo y un globo a la vez.
+     Sigue siendo un asistente de IA (lo dice el encabezado); esto solo evita que la respuesta aparezca de golpe. */
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 1500) : ms); }); }
+  /* Lo que tardaría una persona en escribirlo, un poco más rápido (~240 palabras por minuto). */
+  function pause(t) { return Math.min(8000, 500 + String(t).length * 50) + Math.random() * 300; }
+  /* Los bloques largos salen en mensajes de ~140 caracteres, cortados donde termina una oraci\u00f3n. */
+  function chunk(list) {
+    var out = [];
+    list.forEach(function (part) {
+      var cur = '';
+      String(part).split(' ').forEach(function (w) {
+        var next = cur ? cur + ' ' + w : w;
+        if (cur && next.length > 140 && /[.!?:]$/.test(cur)) { out.push(cur); cur = w; } else cur = next;
+      });
+      if (cur) out.push(cur);
+    });
+    return out.length > 6 ? out.slice(0, 5).concat([out.slice(5).join(' ')]) : out;
+  }
+  function typingBubble() {
+    var d = bubble('', 'bot typing');
+    d.setAttribute('role', 'status');
+    d.setAttribute('aria-label', 'El asistente est\u00e1 escribiendo');
+    for (var k = 0; k < 3; k++) d.appendChild(document.createElement('i'));
+    return d;
+  }
+  function deliver(list, elapsed) {
+    list = chunk(list);
+    var delays = list.map(function (b, i) { var t = pause(b); return i === 0 ? t - Math.min(elapsed * 0.3, t * 0.4) : t * 0.9; });
+    var total = delays.reduce(function (x, y) { return x + y; }, 0), scale = total > 18000 ? 18000 / total : 1;
+    var p = Promise.resolve();
+    list.forEach(function (b, i) {
+      p = p.then(function () {
+        var t = typingBubble();
+        return wait(delays[i] * scale).then(function () { t.remove(); bubble(b, 'bot'); });
+      });
+    });
+    return p;
+  }
   var polling = false;
   function poll() {
     if (polling || document.hidden || !store(CHATTED)) return;
@@ -309,20 +349,23 @@ export function widgetScript(config) {
     root.querySelectorAll('.opts').forEach(function (n) { n.remove(); });
     bubble(text, 'me');
     store(CHATTED, '1');
-    var typing = bubble('escribiendo…', 'bot typing');
+    var t0 = Date.now(), typing = null;
+    var typingTimer = setTimeout(function () { typing = typingBubble(); }, 700);
+    function stopTyping() { clearTimeout(typingTimer); if (typing) { typing.remove(); typing = null; } }
     fetch(CFG.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: text, sessionId: sid })
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        typing.remove();
+        stopTyping();
         if (!res.ok) { bubble((res.d && res.d.error) || 'No pude responder ahora. Intenta de nuevo en un momento.', 'bot'); return; }
-        (res.d.bubbles || []).forEach(function (b) { bubble(b, 'bot'); });
-        options(res.d.options);
-        if (res.d.humano && !humanNoted) { humanNoted = true; note('Te est\u00e1 atendiendo una persona del equipo de ' + CFG.name + '.'); }
+        return deliver(res.d.bubbles || [], Date.now() - t0).then(function () {
+          options(res.d.options);
+          if (res.d.humano && !humanNoted) { humanNoted = true; note('Te est\u00e1 atendiendo una persona del equipo de ' + CFG.name + '.'); }
+        });
       })
-      .catch(function () { typing.remove(); bubble('No pude conectarme. Revisa tu conexión e intenta de nuevo.', 'bot'); })
+      .catch(function () { stopTyping(); bubble('No pude conectarme. Revisa tu conexión e intenta de nuevo.', 'bot'); })
       .then(function () { busy = false; send.disabled = false; input.focus(); });
   }
 
@@ -331,7 +374,7 @@ export function widgetScript(config) {
     btn.setAttribute('aria-expanded', 'true');
     if (!greeted) {
       greeted = true;
-      CFG.greetings.forEach(function (g) { bubble(g, 'bot'); });
+      deliver(CFG.greetings, 6000);
     }
     btn.classList.remove('unread');
     poll();

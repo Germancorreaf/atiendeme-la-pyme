@@ -96,12 +96,37 @@ components:
     textColor: "{colors.paper-white}"
 ---
 
+> **22-dic-2026: todo el sitio público es negro y naranja** (Germán: "negro y naranja con fondo oscuro, por mientras").
+> Negro `#121214`, naranja `#CC4306` (hover `#A63504`), naranja pálido `#FFE8D9`, letra Inter servida desde `public/fuentes/` en todo el sitio, encabezado y pie
+> oscuros, botones en píldora, sin sombras duras. La portada vive en `src/lib/landingCss.js`, `public/landing/` y
+> `landing3d/`. Lo compartido por todo el sitio (colores, botones, tarjetas, planes, pie) está en `src/lib/sitioCss.js` y
+> `src/lib/bloques.js`; lo propio de las páginas interiores, en `src/lib/almacenTheme.js`.
+>
+> **Páginas interiores (22-dic-2026).** Germán rechazó la versión que solo cambiaba colores: una página nueva se arma con las
+> piezas de la portada, no se pinta encima. Apertura oscura con título a la izquierda y teléfono 3D sobre un disco naranja,
+> cortado por el borde; el problema en letra grande que se enciende al bajar; conversación en burbujas grandes sobre negro;
+> mosaico de cuatro tarjetas (durazno, negro, naranja, gris) con una escena cada una; lista con el título fijo a la izquierda;
+> planes de la portada; cierre naranja a todo el ancho. Las páginas de texto llevan índice fijo y columna de 680 px.
+> **Letra y espacios (22-dic-2026, revisión con las skills de diseño).** Los tamaños salen de la escala de `sitioCss.js`
+> (`--t1` 14, `--t2` 16, `--t3` 18, `--t4` 20, `--tl` bajada, `--h3b`, `--h3`, `--h2b`): no agregar tamaños sueltos. Texto naranja sobre
+> fondo claro usa `--ro2`. Sin rebotes: todo se mueve con `--ease`. Revisar a 320, 390, 768, 844x390, 1024 y 1440.
+> Cambiar de paleta incluye `landing3d/pantallas.mjs`, los colores del teléfono en `landing3d/escena.js` y volver a
+> generar texturas, escena e imágenes `.webp`. Lo de abajo sobre "almacén" es historial.
+
 > **Diciembre 2026: el sitio público usa el diseño "almacén".** Todo lo de abajo (fondo negro de terminal,
 > Space Grotesk y JetBrains Mono) es el diseño anterior y queda como historial. La fuente de verdad ahora es
 > `src/lib/almacenTheme.js`: fondo mostaza `--am #E2BF5E`, tinta `--ink #211D18`, acento `--rojo #A8432B`,
 > papel `--blanco #FBF7EE`; títulos en Anton en mayúsculas (`--cartel`), texto en Archivo (`--texto`) y notas a
 > mano en Caveat (`--mano`); tarjetas blancas con borde de 3px y sombra dura, botones redondeados. Cambiar de
 > paleta es cambiar esas variables. La landing está en `src/lib/landing.js`.
+>
+> **Movimiento (dic 2026).** Cuatro movimientos, todos apagados con `prefers-reduced-motion` y sin librerías:
+> 1) *Crossfade*: las pestañas del ejemplo del inicio (celular) y los rubros de `/demo` cambian con un fundido
+> (`fundir()` = View Transitions). 2) *Elemento compartido*: entre páginas el contenido se funde
+> (`@view-transition`) y el rubro que se toca en el inicio viaja hasta el rubro marcado en `/demo`
+> (`view-transition-name: rubro-elegido`). 3) *Magnificación*: solo la fila de canales de la banda negra
+> (`data-dock`) crece bajo el mouse o el dedo; los botones siguen sin crecer al pasar el mouse. 4) *Desenfoque*:
+> con el chat abierto en escritorio, la página de atrás se desenfoca (`.atp-velo`) y tocarla cierra el chat.
 
 
 # Design System: Atiéndeme la Pyme

@@ -10,7 +10,7 @@ import { callClaude } from './anthropic.js';
 import { withAiDisclosure } from './dominga-prompt.js';
 import { splitReply } from './chatSessions.js';
 import { checkRateLimit } from './rateLimit.js';
-import { demoBot, demoWelcome, getDemoBusiness, isDemoExit, parseDemoTrigger } from './demo-businesses.js';
+import { demoBot, demoWelcome, getDemoBusiness, isDemoExit, isGenericDemoRequest, parseDemoTrigger } from './demo-businesses.js';
 
 export const DEMO_MAX_TURNS = 12;
 export const DEMO_MAX_CHARS = 600;
@@ -83,8 +83,8 @@ export async function handleWhatsappDemo({ env, phoneNumberId, from, text, send,
   if (!kv || !text) return null;
   const stateKey = `wa-demo:${phoneNumberId}:${from}`;
 
-  // "Otra demo" (botón de salida) muestra los rubros.
-  if (/^\s*otra demo\s*[.!?]*\s*$/i.test(text)) {
+  // "Otra demo" (botón de salida) o "Quiero probar una demo" sin rubro muestran los rubros.
+  if (/^\s*otra demo\s*[.!?]*\s*$/i.test(text) || isGenericDemoRequest(text)) {
     const parts = demoMenu();
     await send(parts);
     return { kind: 'menu', key: null, userText: text, botText: parts.bubbles.join('\n\n') };

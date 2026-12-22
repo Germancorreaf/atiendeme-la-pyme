@@ -22,16 +22,16 @@ export const CONSENT_SNIPPET = `<style>
 /* Barra baja y compacta: no tapa los botones del inicio. En escritorio queda a la
    derecha, al lado del botón del chat; en móvil ocupa el borde inferior y sube el
    botón del chat y la barra "Probar demo gratis" mientras está abierta. */
-#cookie-banner{position:fixed;left:auto;right:104px;bottom:24px;z-index:45;width:min(640px,52vw);display:flex;align-items:center;gap:12px 20px;padding:14px 18px;background:var(--panel);border:3px solid var(--line-hard);border-radius:6px;box-shadow:6px 6px 0 var(--line-hard);font-size:15px;font-weight:600;line-height:1.5;color:var(--text);}
+#cookie-banner{position:fixed;left:auto;right:104px;bottom:24px;z-index:45;width:min(640px,52vw);display:flex;align-items:center;gap:12px 20px;padding:14px 18px;background:var(--panel);border:1px solid var(--linea,#D7D7DC);border-radius:18px;box-shadow:0 20px 60px -20px #0005;font-size:15px;font-weight:400;line-height:1.5;color:var(--text);}
 #cookie-banner[hidden]{display:none;}
 #cookie-banner p{margin:0;flex:1;min-width:0;}
-#cookie-banner a{color:var(--text);font-weight:800;text-decoration:underline;text-underline-offset:3px;}
+#cookie-banner a{color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
 #cookie-banner .cookie-actions{display:flex;gap:10px;flex-shrink:0;}
-#cookie-banner button{min-height:44px;padding:10px 18px;background:var(--panel);color:var(--text);border:3px solid var(--line-hard);border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;}
+#cookie-banner button{min-height:44px;padding:10px 18px;background:var(--panel);color:var(--text);border:1px solid var(--line-hard);border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;}
 #cookie-banner #cookie-accept{background:var(--line-hard);color:var(--bg);}
-#cookie-banner button:hover{transform:rotate(-1.5deg);}
+#cookie-banner button:hover{opacity:.82;}
 @media (max-width:768px){
-  #cookie-banner{left:0;right:0;bottom:0;width:auto;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:13px;line-height:1.4;gap:8px;border:none;border-top:3px solid var(--line-hard);border-radius:0;box-shadow:none;}
+  #cookie-banner{left:0;right:0;bottom:0;width:auto;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:13px;line-height:1.4;gap:8px;border:none;border-top:1px solid var(--linea,#D7D7DC);border-radius:0;box-shadow:none;}
   #cookie-banner p{flex-basis:100%;}
   #cookie-banner .cookie-actions{width:100%;}
   #cookie-banner button{flex:1;font-size:14px;padding:8px 14px;}

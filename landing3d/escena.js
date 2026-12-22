@@ -14,8 +14,8 @@ export const crea=async(T)=>{
   const std=(color,metalness,roughness,envMapIntensity=1)=>new MeshStandardMaterial({color,metalness,roughness,envMap,envMapIntensity});
   const marco=new ExtrudeGeometry(rr(W-.28,H-.28,1),{depth:D-.28,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:8,curveSegments:32});marco.translate(0,0,-(D-.28)/2);
   const cara=new ShapeGeometry(rr(W-.16,H-.16,1.06),32),pant=uv(new ShapeGeometry(rr(SW,SH,.93),32),SW,SH);
-  const metal=std(0x77736f,1,.27,1.25),vidrio=std(0,0,.08,.5),boton=std(0x6d6965,1,.3),atras=std(0xd92c10,.25,.38,2.1),lente=std(0x05070f,.4,.08,1.4);
-  atras.toneMapped=false;atras.color.set(0xdc3418);atras.emissive.set(0xdc3418);atras.emissiveIntensity=.82;atras.envMapIntensity=.4;atras.roughness=.55;atras.metalness=0;
+  const metal=std(0x77736f,1,.27,1.25),vidrio=std(0,0,.08,.5),boton=std(0x6d6965,1,.3),atras=std(0xbd3d04,.25,.38,2.1),lente=std(0x05070f,.4,.08,1.4);
+  atras.toneMapped=false;atras.color.set(0xcc4306);atras.emissive.set(0xcc4306);atras.emissiveIntensity=.82;atras.envMapIntensity=.4;atras.roughness=.55;atras.metalness=0;
   const lc=document.createElement('canvas');lc.width=1024;lc.height=160;const lx=lc.getContext('2d');lx.font='600 104px -apple-system,Inter,sans-serif';lx.textAlign='center';lx.textBaseline='middle';lx.fillStyle='#fff';lx.letterSpacing='-3px';lx.fillText('Atiéndeme la Pyme',512,84);const logo=new CanvasTexture(lc);logo.colorSpace=SRGBColorSpace;
   const fono=(n)=>{const g=new Group();g.add(new Mesh(marco,metal));const v=new Mesh(cara,vidrio);v.position.z=D/2+.004;g.add(v);
     const s=new Mesh(pant,new MeshBasicMaterial({map:f[n],toneMapped:false}));s.position.z=Z;g.add(s);g.pantalla=s.material;

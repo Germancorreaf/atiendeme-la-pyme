@@ -96,10 +96,12 @@ components:
     textColor: "{colors.paper-white}"
 ---
 
-> **22-dic-2026: la portada (`/`) tiene diseño propio, "viva".** Azul marino `#0B1740`, coral `#DC3418`, coral pálido
-> `#FFE6DE` y blanco; Inter; botones redondos; un teléfono 3D en vivo que acompaña el scroll y secciones que se mueven
-> solas (con botón de pausa y versión estática para `prefers-reduced-motion`). Fuente: `src/lib/landing.js`,
-> `src/lib/landingCss.js`, `public/landing/` y `landing3d/`. Las demás páginas públicas siguen con "almacén".
+> **22-dic-2026: todo el sitio público es negro y naranja** (Germán: "negro y naranja con fondo oscuro, por mientras").
+> Negro `#121214`, naranja `#CC4306` (hover `#A63504`), naranja pálido `#FFE8D9`, letra del sistema, encabezado y pie
+> oscuros, botones en píldora, sin sombras duras. La portada vive en `src/lib/landingCss.js`, `public/landing/` y
+> `landing3d/`; el resto en `src/lib/almacenTheme.js` (ahí está también el pie compartido, `PIE_CSS`).
+> Cambiar de paleta incluye `landing3d/pantallas.mjs`, los colores del teléfono en `landing3d/escena.js` y volver a
+> generar texturas, escena e imágenes `.webp`. Lo de abajo sobre "almacén" es historial.
 
 > **Diciembre 2026: el sitio público usa el diseño "almacén".** Todo lo de abajo (fondo negro de terminal,
 > Space Grotesk y JetBrains Mono) es el diseño anterior y queda como historial. La fuente de verdad ahora es

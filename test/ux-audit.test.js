@@ -142,9 +142,9 @@ describe('landing con menos ruido (15-dic-2026)', () => {
 });
 
 describe('onboarding: contraste y avisos (15-dic-2026)', () => {
-  it('el enlace de ayuda va en tinta (el rojo sobre mostaza no llega a 4,5:1) y los avisos no son una barra lateral', async () => {
+  it('el enlace de ayuda va en blanco sobre la portada oscura y los avisos no son una barra lateral', async () => {
     const html = await page('/onboarding');
-    expect(html).toContain('.ob-help a{color:var(--ink);font-weight:800;');
+    expect(html).toContain('.ob-help a{color:#fff}');
     expect(html).not.toContain('.ob-help a{color:var(--rojo)');
     expect(html).not.toContain('border-left-width:8px');
   });
@@ -161,11 +161,11 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
 });
 
 describe('auditoría Unslop (15-dic-2026)', () => {
-  it('Anton no recibe negrita falsa: solo existe en peso 400', async () => {
+  it('las páginas usan la letra del sistema de la portada, sin fuentes externas', async () => {
     const html = await page('/demo');
-    expect(html).toContain('font:500 17px/1.55 var(--texto);font-synthesis:none;');
-    expect(html).toContain('family=Archivo:wght@400;500;600;800');
-    expect(html).toContain('.logo{font-family:var(--cartel);font-weight:400;');
+    expect(html).toContain('font:400 17px/1.5 var(--texto);');
+    expect(html).not.toContain('fonts.googleapis.com');
+    expect(html).not.toContain('Anton');
   });
 
   it('ningún rubro usa el ícono de destellos, la señal más típica de "hecho con IA"', async () => {
@@ -175,25 +175,17 @@ describe('auditoría Unslop (15-dic-2026)', () => {
 
   it('botones con un solo radio: el de la demo es igual en el menú y en la portada', async () => {
     const html = await page('/demo');
-    expect(html).toMatch(/\.btn\{[^}]*border-radius:12px/);
-    expect(html).toMatch(/\.top nav \.cta\{[^}]*border-radius:12px/);
-    expect(html).not.toMatch(/\.top nav \.cta\{[^}]*border-radius:999px/);
+    expect(html).toMatch(/\.btn\{[^}]*border-radius:99px/);
+    expect(html).toMatch(/\.top nav \.cta\{[^}]*border-radius:99px/);
   });
 
-  it('sin hover que gira o crece, sin halo que late y sin decoraciones vacías', async () => {
-    const html = await page('/terminos');
-    expect(html).not.toContain('rotate(-1.5deg) scale(1.03)');
-    expect(html).not.toContain('scale(1.02)');
-    expect(html).toContain('.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);background:var(--ink);color:var(--am)}');
-    expect(html).not.toContain('attnPulse');
+  it('sin hover que gira o crece, sin halo que late, sin sombras duras', async () => {
+    for (const path of ['/terminos', '/demo', '/onboarding', '/chatbot-ia-para-clinicas-dentales']) {
+      const html = await page(path);
+      expect(html, path).not.toMatch(/rotate\(-1\.?5?deg\)|scale\(1\.0\d\)|attnPulse/);
+      expect(html, path).not.toMatch(/box-shadow:\d+px \d+px 0 var/);
+    }
     expect(await page('/')).toContain('#atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}');
-  });
-
-  it('el botón se hunde 2 px contra su sombra al pasar el mouse, sin giro ni escala', async () => {
-    const html = await page('/demo');
-    expect(html).toContain('.btn{');
-    expect(html).toMatch(/\.btn\{[^}]*box-shadow:4px 4px 0 var\(--ink\)/);
-    expect(html).not.toContain('.btn:hover{transform:rotate');
   });
 });
 

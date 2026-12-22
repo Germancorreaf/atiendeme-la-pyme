@@ -4,7 +4,7 @@ import viva from '../public/landing/viva.js?raw';
 import { MSGS } from '../landing3d/pantallas.mjs';
 
 // Portada "viva" (Germán, 22-dic-2026: "esta increible, dale un par de pruebas y subela"):
-// azul marino y coral, un teléfono 3D que acompaña el scroll y conversaciones que se escriben solas.
+// negro y naranja, un teléfono 3D que acompaña el scroll y conversaciones que se escriben solas.
 const page = async (path) => (await SELF.fetch('https://example.com' + path)).text();
 const visible = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 
@@ -72,5 +72,25 @@ describe('portada viva', () => {
     const html = await page('/');
     for (const id of ['inicio', 'solucion', 'canales', 'probar', 'precios', 'faq', 'contacto']) expect(html).toContain(`id="${id}"`);
     for (const [, id] of html.matchAll(/href="#([a-z]+)"/g)) expect(html, id).toContain(`id="${id}"`);
+  });
+
+  it('el pie es el de columnas, igual al de las demás páginas, y los colores salen de una sola paleta', async () => {
+    const html = await page('/');
+    const pie = html.split('<footer class="pie">')[1].split('</footer>')[0];
+    for (const t of ['Producto', 'Rubros', 'Legal', 'Contacto']) expect(pie).toContain(`<h2 class="col-t">${t}</h2>`);
+    for (const red of ['WhatsApp', 'Instagram', 'Facebook']) expect(pie).toContain(`aria-label="${red}"`);
+    expect(pie).toContain('<li><a href="#" class="cookie-settings">Cookies</a></li>');
+    // Negro y naranja se escriben solo en :root: cambiar de paleta es cambiar esa línea.
+    const css = html.split('<style').slice(1).map((x) => x.split('</style>')[0]).join('');
+    for (const c of ['#121214', '#CC4306']) expect(css.split(c).length - 1, c).toBe(1);
+  });
+
+  it('las demás páginas públicas usan la misma paleta, el mismo pie y el mismo estilo', async () => {
+    for (const path of ['/demo', '/onboarding', '/terminos', '/privacidad', '/no-existe', '/chatbot-whatsapp-para-pymes']) {
+      const html = await page(path);
+      expect(html, path).toContain('--az:#121214;--ro:#CC4306;');
+      expect(html, path).toContain('.pie .cols{display:grid;grid-template-columns:1.3fr .75fr 2.1fr .55fr auto;');
+      expect(html, path).not.toMatch(/#C8412B|#0F1B2D|#DC3418|#0B1740/i);
+    }
   });
 });

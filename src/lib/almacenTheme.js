@@ -50,7 +50,7 @@ ${COOKIES_CSS}
 .dicho{margin-top:clamp(36px,4.4vw,60px);display:grid;gap:clamp(36px,4.4vw,60px)}
 .dicho p:first-child{font-size:clamp(24px,2.9vw,38px);font-weight:500;letter-spacing:-.028em;line-height:1.26}
 .dicho p:last-child{justify-self:end;width:min(100%,31em);font-size:var(--tl);line-height:1.45;color:var(--gr)}
-.dicho i{font-style:normal;transition:opacity .8s}.js .dicho i:not(.v){opacity:.16}
+.dicho i{font-style:normal;transition:opacity .8s}.js .dicho i:not(.v){opacity:.5}
 
 /* conversación que se escribe sola */
 .cnv{position:relative;max-width:560px;min-height:0}.cnv p{max-width:80%}

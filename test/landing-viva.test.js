@@ -34,6 +34,26 @@ describe('portada viva', () => {
     expect(viva).toContain("raiz.classList.replace('js','quieto')");
   });
 
+  it('las imágenes del teléfono 3D van como archivos sueltos y no en base64 dentro del JS', async () => {
+    // Revisión de rendimiento (22-dic-2026): texturas.js pesaba 470 KB de base64 que el celular tenía que interpretar.
+    const tex = (await import('../public/landing/texturas.js?raw')).default;
+    expect(tex.length).toBeLessThan(5000);
+    expect(tex).not.toContain('data:image');
+    const T = JSON.parse(tex.replace(/^window\.TEX=/, ''));
+    const rutas = [...Object.values(T.f), ...[...T.m, ...T.h, T.t, T.cita, T.nota].map((p) => p.s)];
+    const hay = Object.keys(import.meta.glob('../public/landing/tex/*.webp')).map((f) => f.replace('../public', ''));
+    expect(rutas).toHaveLength(19);
+    for (const r of rutas) expect(hay).toContain(r);
+  });
+
+  it('los textos que se encienden con el scroll se leen también antes de encenderse', async () => {
+    // Lighthouse mide la página sin scroll: el estado "apagado" también debe tener contraste suficiente.
+    const lum = (h) => { const c = h.match(/\w\w/g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const html = await page('/');
+    const apagado = html.match(/\.js \.tres>div:not\(\.on\) h3,\.js \.tres>div:not\(\.on\) p\{color:#(\w{6})/)[1];
+    expect(1.05 / (lum(apagado) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('sin GPU (WebGL por software) no arranca la escena 3D: el celular sigue respondiendo', () => {
     // Revisión de rendimiento (22-dic-2026): con SwiftShader la escena dejaba 18 s de bloqueo en PageSpeed móvil.
     const gl = new Function('document', viva.match(/const gl=(\(\(\)=>\{[\s\S]*?\}\)\(\));/)[1].replace(/^/, 'return '));

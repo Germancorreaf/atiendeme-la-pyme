@@ -31,7 +31,7 @@ export const crea=async(T)=>{
   pz.t=await pieza(T.t,uno);pz.cita=await pieza(T.cita,uno);pz.nota=await pieza(T.nota,uno);pz.cita.sale=5;pz.nota.sale=5;
   const puntos=[0,1,2].map((k)=>{const d=new Mesh(new CircleGeometry(4*U,20),new MeshBasicMaterial({color:0x8e8e93,toneMapped:false,transparent:true}));d.position.set((k-1)*13*U,0,.01);d.renderOrder=90;pz.t.m.add(d);return d});
   const yT=(k)=>(426-T.m[k].y-T.t.h/2)*U;
-  const resorte=(p,dt,k=170,c=17)=>{const a=((p.on?1:0)-p.v)*k-p.d*c;p.d+=a*dt;p.v+=p.d*dt;const v=p.v,m=p.m;m.visible=v>.02;if(!m.visible)return;m.scale.setScalar(Math.max(.01,.45+.55*v));m.position.z=Z+.02+Math.max(0,1-v)*p.sale;m.material.opacity=Math.max(0,Math.min(1,v*2.2))};
+  const resorte=(p,dt,k=70,c=16)=>{const a=((p.on?1:0)-p.v)*k-p.d*c;p.d+=a*dt;p.v+=p.d*dt;const v=p.v,m=p.m;m.visible=v>.02;if(!m.visible)return;m.scale.setScalar(Math.max(.01,.45+.55*v));m.position.z=Z+.02+Math.max(0,1-v)*p.sale;m.material.opacity=Math.max(0,Math.min(1,v*2.2))};
   const lc2=document.createElement('canvas');lc2.width=lc2.height=128;const sx=lc2.getContext('2d'),gr=sx.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(5,10,35,.55)');gr.addColorStop(.55,'rgba(5,10,35,.2)');gr.addColorStop(1,'rgba(5,10,35,0)');sx.fillStyle=gr;sx.fillRect(0,0,128,128);const somT=new CanvasTexture(lc2);
   const sombra=()=>{const m=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map:somT,transparent:true,depthWrite:false,toneMapped:false}));m.renderOrder=-1;return m};
   const viaje=new Scene();viaje.add(uno);const so=sombra();viaje.add(so);
@@ -46,8 +46,8 @@ export const crea=async(T)=>{
     cuadroViaje(e,dt,t){pon(uno,e.x,e.y,e.al,e.rx,e.ry,e.rz);const s=uno.scale.x;so.position.copy(uno.position);so.position.y-=1.1*s;so.position.z=-3;so.scale.set((4+8*Math.abs(Math.cos(e.ry)))*s,18*s,1);
       const c=Math.max(0,Math.min(2,Math.floor((e.ry+Math.PI)/(2*Math.PI))));uno.pantalla.map=[f.chat,f.agenda,f.aviso][c];
       pz.m.forEach((p,k)=>{p.on=e.msg[k];resorte(p,dt)});pz.h.forEach((p,k)=>{p.v=1;p.on=true;resorte(p,dt);p.m.visible=c===0&&k===e.hora});
-      pz.t.on=e.escribe>=0;if(pz.t.on)pz.t.m.position.y=yT(e.escribe);resorte(pz.t,dt,240,22);puntos.forEach((d,k)=>{const o=Math.max(0,Math.sin(t*6.5-k*.9));d.position.y=o*4*U;d.material.opacity=(.45+.55*o)*Math.min(1,pz.t.v)});
-      pz.cita.on=e.cita;resorte(pz.cita,dt,90,13);pz.nota.on=e.nota;resorte(pz.nota,dt,120,13);
+      pz.t.on=e.escribe>=0;if(pz.t.on)pz.t.m.position.y=yT(e.escribe);resorte(pz.t,dt,110,20);puntos.forEach((d,k)=>{const o=Math.max(0,Math.sin(t*4.5-k*.9));d.position.y=o*4*U;d.material.opacity=(.45+.55*o)*Math.min(1,pz.t.v)});
+      pz.cita.on=e.cita;resorte(pz.cita,dt,50,13);pz.nota.on=e.nota;resorte(pz.nota,dt,60,14);
       if(c!==0){pz.m.forEach((p)=>{p.m.visible=false});pz.t.m.visible=false}if(c!==1)pz.cita.m.visible=false;if(c!==2)pz.nota.m.visible=false;
       R.render(viaje,cam)},
     cuadroFinal(ps){const F=final();F.l.forEach((g,k)=>pon(g,...ps[k]));F.l[1].position.z=2;R.render(F.s,cam)}};

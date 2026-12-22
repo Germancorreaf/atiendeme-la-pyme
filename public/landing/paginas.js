@@ -26,21 +26,12 @@
     els.forEach((e) => o.observe(e));
   };
 
-  /* Títulos palabra por palabra y bloques que suben */
-  $$('.sec h2').forEach((h) => {
-    if (h.closest('.texto')) return;
-    const palabras = h.textContent.trim().split(/\s+/);
-    h.replaceChildren(...palabras.flatMap((p, k) => {
-      const o = document.createElement('span'), i = document.createElement('span');
-      o.className = 'pl'; o.style.setProperty('--p', k); i.textContent = p; o.append(i);
-      return k ? [' ', o] : [o];
-    }));
-  });
+  /* Los títulos están quietos; solo suben suave los bloques de apoyo */
   $$('.caja,.plan,.faq details,.renglones li,.otros a,.lead,.prueba,.fin .acc,.fin3 img,.duda .btn').forEach((e) => {
     e.classList.add('ap');
     if (e.matches('details,li,.otros a,.plan')) e.style.setProperty('--d', Math.min(0.4, [...e.parentNode.children].indexOf(e) * 0.06) + 's');
   });
-  alEntrar($$('.ap,.sec h2'), (e) => e.classList.add('si'));
+  alEntrar($$('.ap'), (e) => e.classList.add('si'));
 
   /* El teléfono de la apertura sigue al puntero y se queda atrás al bajar */
   const fono = $('.fono>span');
@@ -79,9 +70,9 @@
     for (const p of [...conv.children]) {
       if (p.matches('.b')) {
         const t = document.createElement('p'); t.className = 'b t'; t.setAttribute('aria-hidden', 'true'); t.append(...[1, 2, 3].map(() => document.createElement('i')));
-        t.style.top = p.offsetTop + 'px'; conv.append(t); await espera(30); t.classList.add('v'); await espera(1150); t.remove();
+        t.style.top = p.offsetTop + 'px'; conv.append(t); await espera(30); t.classList.add('v'); await espera(1900); t.remove();
       }
-      p.classList.add('v'); await espera(p.matches('.a') ? 650 : 1500);
+      p.classList.add('v'); await espera(p.matches('.a') ? 1100 : 2600);
     }
   }, '0px 0px -30% 0px');
 
@@ -92,18 +83,23 @@
     pausa = !pausa; raiz.classList.toggle('detenido', pausa);
     boton.setAttribute('aria-pressed', pausa); boton.setAttribute('aria-label', pausa ? 'Reanudar animaciones' : 'Pausar animaciones');
   });
+  /* Corren una vez, con calma, y quedan quietas. Solo el saludo que rota se repite */
+  const LENTO = 1.7;
   const ojo = new IntersectionObserver((es) => es.forEach((e) => e.target.alVer(e.isIntersecting)), { threshold: 0.25 });
   $$('[data-loop]').forEach((c) => {
-    const piezas = [...c.querySelectorAll('[data-t]')]; let ts = [];
+    const piezas = [...c.querySelectorAll('[data-t]')]; let ts = [], listo = false;
+    const rota = c.matches('.gira3'), fin = Math.max(...piezas.map((p) => p.dataset.t * LENTO));
     const corre = () => {
       ts.forEach(clearTimeout); ts = [];
       piezas.forEach((p) => {
-        p.classList.remove('v'); ts.push(setTimeout(() => p.classList.add('v'), +p.dataset.t));
-        if (p.dataset.h) ts.push(setTimeout(() => p.classList.remove('v'), +p.dataset.h));
+        p.classList.remove('v'); ts.push(setTimeout(() => p.classList.add('v'), p.dataset.t * LENTO));
+        if (p.dataset.h) ts.push(setTimeout(() => p.classList.remove('v'), p.dataset.h * LENTO));
       });
-      ts.push(setTimeout(function sigue() { if (pausa) ts.push(setTimeout(sigue, 500)); else corre(); }, +c.dataset.loop));
+      ts.push(setTimeout(function sigue() {
+        if (!rota) listo = true; else if (pausa) ts.push(setTimeout(sigue, 500)); else corre();
+      }, rota ? c.dataset.loop * LENTO : fin));
     };
-    c.alVer = (v) => { if (v) corre(); else ts.forEach(clearTimeout); };
+    c.alVer = (v) => { if (listo) return; if (v) corre(); else ts.forEach(clearTimeout); };
     ojo.observe(c);
   });
 })();

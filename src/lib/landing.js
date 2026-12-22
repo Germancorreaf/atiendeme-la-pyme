@@ -289,7 +289,7 @@ document.addEventListener('click', function(e){
     for (const piece of text.split(/(\\s+)/)) {
       div.textContent += piece;
       atpMessages.scrollTop = atpMessages.scrollHeight;
-      if (piece.trim()) await wait(/[.!?,:]$/.test(piece) ? 220 : 75);
+      if (piece.trim()) await wait(/[.!?,:]$/.test(piece) ? 380 : 115);
     }
     atpMessages.setAttribute('aria-busy', 'false');
   }

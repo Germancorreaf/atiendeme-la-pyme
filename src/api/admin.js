@@ -75,6 +75,10 @@ function clienteFormHtml(c = {}, connections = [], link = '', panelLink = '', da
           <label>Página del panel en el sitio del cliente (https; el dueño entra con su correo de avisos)<input name="panel_url" type="url" value="${escHtml(c.panel_url || '')}" placeholder="https://sunegocio.cl/panel"></label>
           ${dashboardSrc && c.panel_url ? `<label>Código para pegar en esa página<input readonly value="${escHtml(`<script src="${dashboardSrc}" defer></script>`)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}` : ''}
           ${'widget_apariencia' in c ? widgetLookFieldsHtml(c) : ''}
+          ${'instagram_comentarios_palabras' in c ? `<input type="hidden" name="ig_comentarios_form" value="1">
+          <label>Comentarios de Instagram que reciben mensaje privado (palabras separadas por coma)<input name="instagram_comentarios_palabras" maxlength="300" value="${escHtml(c.instagram_comentarios_palabras || '')}" placeholder="precio, hora, info"></label>
+          <label>Mensaje privado para quien comenta<textarea name="instagram_comentarios_mensaje" rows="2" maxlength="900" placeholder="Vacío = ¡Hola! Vi tu comentario en nuestra publicación. ¿Te ayudo con precios u horas disponibles?">${escHtml(c.instagram_comentarios_mensaje || '')}</textarea></label>
+          <p class="cli-hint">Vacío = apagado. Un mensaje por comentario y por persona al día. Si el texto no dice que es IA, se antepone "Soy la asistente de IA de…". Necesita el permiso de comentarios aprobado por Meta.</p>` : ''}
           ${c.id ? `<p class="cli-hint">Cuentas conectadas: ${accounts.length ? accounts.join(', ') : 'ninguna todavía'}.</p>
           <label>Link de onboarding para el cliente (sus respuestas, su calendario y conectar Instagram o Facebook)<input readonly value="${escHtml(link)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>
           ${panelLink ? `<label>Link del panel del cliente (solo lectura: sus conversaciones, estadísticas y respuestas por aprobar)<input readonly value="${escHtml(panelLink)}" onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value);this.nextElementSibling.textContent='Copiado';"><span class="cli-hint"></span></label>` : ''}
@@ -222,6 +226,7 @@ async function onRequestPostClienteSave(context) {
             horario: Object.keys(horario).length ? horario : null,
             // Solo se envían si el formulario los trae: sin la columna (SQL sin correr) no se rompe el guardado.
             ...(form.has('resumen_form') ? { resumen_semanal: form.get('resumen_semanal') === 'on', email_resumen: text('email_resumen', 200) || null } : {}),
+            ...(form.has('ig_comentarios_form') ? { instagram_comentarios_palabras: text('instagram_comentarios_palabras', 300) || null, instagram_comentarios_mensaje: text('instagram_comentarios_mensaje', 900) || null } : {}),
             ...(form.has('aprobacion_form') ? { aprobacion_manual: form.get('aprobacion_manual') === 'on', email_aprobacion: text('email_aprobacion', 200) || null } : {}),
             ...(form.has('avisos_form') ? { email_avisos: text('email_avisos', 200) || null } : {}),
             ...(form.has('panel_url_form') ? { panel_url: panelUrlField(text('panel_url', 300)) } : {}),

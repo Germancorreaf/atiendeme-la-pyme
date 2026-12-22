@@ -1036,6 +1036,10 @@ const LLMS_TXT = `# Atiéndeme la Pyme
 - [Chatbot con IA para kinesiólogos](https://atiendemelapyme.cl/chatbot-ia-para-kinesiologos)
 - [Chatbot con IA para psicólogos](https://atiendemelapyme.cl/chatbot-ia-para-psicologos)
 - [Chatbot con IA para spa y masajes](https://atiendemelapyme.cl/chatbot-ia-para-spa-y-masajes)
+- [Chatbot con IA para nutricionistas](https://atiendemelapyme.cl/chatbot-ia-para-nutricionistas)
+- [Chatbot con IA para podólogos](https://atiendemelapyme.cl/chatbot-ia-para-podologos)
+- [Chatbot con IA para fonoaudiólogos y terapeutas](https://atiendemelapyme.cl/chatbot-ia-para-fonoaudiologos-y-terapeutas)
+- [Chatbot con IA para estudios de pilates y yoga](https://atiendemelapyme.cl/chatbot-ia-para-estudios-de-pilates-y-yoga)
 
 ## Precios
 

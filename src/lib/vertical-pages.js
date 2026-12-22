@@ -111,6 +111,34 @@ const VERTICAL_CHECKLISTS = {
     "Si atiendes parejas o grupos, y con cuánta anticipación",
     "Qué debe traer la persona y a qué hora llegar",
     "Política de cancelación y reagendamiento"
+  ],
+  "chatbot-ia-para-nutricionistas": [
+    "Valor de la primera consulta, de los controles y de los planes de controles",
+    "Si atiendes online, presencial o ambas, y dirección de la consulta",
+    "Qué incluye la primera consulta, como bioimpedancia o pauta",
+    "Boletas, reembolsos e isapres con las que trabajas",
+    "Qué exámenes o datos debe traer la persona a la primera consulta"
+  ],
+  "chatbot-ia-para-podologos": [
+    "Atenciones y valores: atención completa, uña encarnada, pie diabético y ortonixia",
+    "Comunas y valor de la atención a domicilio",
+    "Duración de cada atención, para no topar las horas",
+    "Cuándo derivar a un médico, como una herida que no cicatriza",
+    "Formas de pago y política de cancelación"
+  ],
+  "chatbot-ia-para-fonoaudiologos-y-terapeutas": [
+    "Evaluaciones y sesiones que haces, con valor y duración",
+    "Edades que atiendes y áreas, como lenguaje, voz, deglución o integración sensorial",
+    "Si emites informes para el colegio y con cuánta anticipación se piden",
+    "Boletas, reembolsos y packs de sesiones",
+    "Profesionales del centro y qué días atiende cada uno"
+  ],
+  "chatbot-ia-para-estudios-de-pilates-y-yoga": [
+    "Tipos de clase, horarios y cupo de cada una",
+    "Valor de la clase de prueba, la clase suelta y los planes mensuales",
+    "Cómo se reservan las clases grupales hoy, por ejemplo una app o un enlace",
+    "Política de cancelación y qué pasa con las clases no usadas del plan",
+    "Qué debe traer la persona y qué avisar si tiene una lesión o está embarazada"
   ]
 };
 
@@ -118,8 +146,8 @@ const VERTICALS = {
   'chatbot-ia-para-centros-esteticos': {
     rubro: 'centros estéticos',
     singular: 'tu centro estético',
-    metaTitle: 'Chatbot con IA para Centros Estéticos en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que responde consultas y agenda tratamientos por WhatsApp, Instagram y tu web, también de noche y el fin de semana. Para centros estéticos en Chile.',
+    metaTitle: 'Chatbot para Centros Estéticos con IA | WhatsApp e Instagram',
+    metaDesc: 'Asistente de IA que responde precios de tratamientos y agenda horas por Instagram, WhatsApp y tu web, también de noche. Prueba la demo gratis, sin registro.',
     h1: 'Chatbot con IA para centros estéticos',
     sub: 'Responde consultas y agenda tratamientos de noche y el fin de semana, en WhatsApp, Instagram y tu sitio web.',
     intro: [
@@ -148,8 +176,8 @@ const VERTICALS = {
   'chatbot-ia-para-clinicas-dentales': {
     rubro: 'clínicas dentales',
     singular: 'tu clínica dental',
-    metaTitle: 'Chatbot con IA para Clínicas Dentales en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que agenda horas y responde dudas de pacientes por WhatsApp, Instagram y tu web, también fuera de horario. Para clínicas dentales.',
+    metaTitle: 'Chatbot para Clínicas Dentales con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que agenda horas y responde a pacientes por WhatsApp, Instagram y tu web, también fuera de horario. Prueba la demo gratis, sin registro.',
     h1: 'Chatbot con IA para clínicas dentales',
     sub: 'Agenda horas y responde dudas de pacientes, también fuera del horario de atención.',
     intro: [
@@ -178,8 +206,8 @@ const VERTICALS = {
   'chatbot-ia-para-veterinarias': {
     rubro: 'veterinarias',
     singular: 'tu veterinaria',
-    metaTitle: 'Chatbot con IA para Veterinarias en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que agenda controles, vacunas y peluquería canina, y responde a los tutores por WhatsApp, Instagram y tu web a cualquier hora. Para veterinarias en Chile.',
+    metaTitle: 'Chatbot para Veterinarias con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que agenda vacunas, controles y peluquería, y responde a los tutores por WhatsApp e Instagram a cualquier hora. Prueba la demo gratis.',
     h1: 'Chatbot con IA para veterinarias',
     sub: 'Agenda controles, vacunas y peluquería, y responde las consultas de los tutores a cualquier hora.',
     intro: [
@@ -208,8 +236,8 @@ const VERTICALS = {
   'chatbot-ia-para-centros-medicos': {
     rubro: 'centros médicos',
     singular: 'tu centro médico',
-    metaTitle: 'Chatbot para Centros Médicos: Agenda Horas con IA | Atiéndeme la Pyme',
-    metaDesc: 'Chatbot con IA que agenda horas por especialidad y responde a pacientes por WhatsApp, Instagram y tu web, también fuera de horario. Para centros médicos.',
+    metaTitle: 'Chatbot para Centros Médicos con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que agenda horas por especialidad y responde sobre Fonasa, bonos y exámenes por WhatsApp y tu web, también de noche. Prueba la demo gratis.',
     h1: 'Chatbot con IA para centros médicos',
     sub: 'Responde las consultas de tus pacientes y agenda horas con tus profesionales, también fuera de horario.',
     intro: [
@@ -238,8 +266,8 @@ const VERTICALS = {
   'chatbot-ia-para-peluquerias-y-barberias': {
     rubro: 'peluquerías y barberías',
     singular: 'tu peluquería o barbería',
-    metaTitle: 'Chatbot con IA para Peluquerías y Barberías | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que agenda horas por WhatsApp e Instagram mientras atiendes o de noche. Responde precios y servicios con la información de tu peluquería o barbería.',
+    metaTitle: 'Chatbot para Peluquerías y Barberías con IA | Chile',
+    metaDesc: 'Asistente de IA que responde precios y agenda horas por Instagram y WhatsApp mientras cortas o de noche. Para peluquerías y barberías. Prueba la demo gratis.',
     h1: 'Chatbot con IA para peluquerías y barberías',
     sub: 'Tus clientes reservan hora por WhatsApp o Instagram aunque estés atendiendo o sea de noche.',
     intro: [
@@ -268,8 +296,8 @@ const VERTICALS = {
   'chatbot-ia-para-kinesiologos': {
     rubro: 'kinesiólogos',
     singular: 'tu consulta de kinesiología',
-    metaTitle: 'Chatbot para Kinesiólogos: Agenda Sesiones con IA | Atiéndeme la Pyme',
-    metaDesc: 'Chatbot con IA que agenda sesiones y responde sobre valores, bonos y atención a domicilio mientras atiendes, por WhatsApp, Instagram y tu web.',
+    metaTitle: 'Chatbot para Kinesiólogos con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que agenda sesiones y responde sobre valores, bonos y atención a domicilio mientras atiendes, por WhatsApp y tu web. Prueba la demo gratis.',
     h1: 'Chatbot con IA para kinesiólogos',
     sub: 'Agenda sesiones y responde consultas mientras atiendes a tus pacientes.',
     intro: [
@@ -298,8 +326,8 @@ const VERTICALS = {
   'chatbot-ia-para-psicologos': {
     rubro: 'psicólogos',
     singular: 'tu consulta de psicología',
-    metaTitle: 'Chatbot con IA para Psicólogos en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que responde consultas sobre valores, modalidad y reembolsos, y agenda sesiones mientras atiendes. Para psicólogos y centros de psicología en Chile.',
+    metaTitle: 'Chatbot para Psicólogos con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que responde sobre valores, modalidad online y reembolsos, y agenda sesiones mientras atiendes. Para psicólogos. Prueba la demo gratis.',
     h1: 'Chatbot con IA para psicólogos',
     sub: 'Responde consultas sobre tus sesiones y agenda horas sin interrumpir tu trabajo con los pacientes.',
     intro: [
@@ -328,8 +356,8 @@ const VERTICALS = {
   'chatbot-ia-para-spa-y-masajes': {
     rubro: 'spa y centros de masajes',
     singular: 'tu spa o centro de masajes',
-    metaTitle: 'Chatbot con IA para Spa y Centros de Masajes | Atiéndeme la Pyme',
-    metaDesc: 'Asistente de IA que agenda masajes y tratamientos e informa sobre gift cards por WhatsApp, Instagram y tu web, también de noche y el fin de semana.',
+    metaTitle: 'Chatbot para Spa y Masajes con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que agenda masajes, responde precios e informa sobre gift cards por Instagram, WhatsApp y tu web, también de noche. Prueba la demo gratis.',
     h1: 'Chatbot con IA para spa y centros de masajes',
     sub: 'Responde consultas, informa sobre gift cards y agenda masajes y tratamientos a cualquier hora.',
     intro: [
@@ -354,6 +382,128 @@ const VERTICALS = {
       { q: '¿Puede ofrecer promociones?', a: 'Sí. Las incluimos en la información del asistente y las menciona cuando corresponde.' },
       { q: '¿Funciona con mi agenda actual?', a: 'La agenda automática funciona con Google Calendar, y AgendaPro se integra a pedido. Si usas otro sistema, lo revisamos contigo en la demo.' }
     ]
+  },
+  'chatbot-ia-para-nutricionistas': {
+    rubro: 'nutricionistas',
+    singular: 'tu consulta de nutrición',
+    metaTitle: 'Chatbot para Nutricionistas con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que agenda consultas y controles, y responde sobre valores, planes y atención online por WhatsApp, Instagram y tu web. Prueba la demo gratis.',
+    h1: 'Chatbot con IA para nutricionistas',
+    sub: 'Agenda consultas y controles, y responde sobre valores y modalidades mientras atiendes.',
+    intro: [
+      'Muchas personas deciden pedir hora con una nutricionista un domingo en la noche o después de ver una publicación en Instagram. Preguntan cuánto cuesta la primera consulta, si atiendes online, si trabajas con isapres o si haces nutrición deportiva. Si la respuesta llega al día siguiente, muchas ya agendaron en otra consulta.',
+      'Tu asistente de IA responde en el momento con la información real de tu consulta (valores, planes de controles, modalidades y horarios) y deja la hora agendada en tu calendario. Tú te concentras en tus pacientes y revisas todo desde un panel.'
+    ],
+    example: [
+      ['cli', 'Hola! ¿Cuánto sale la primera consulta? ¿Atienden online?'],
+      ['bot', 'Hola, soy la asistente de IA de la consulta. La primera consulta cuesta $35.000, dura 60 minutos e incluye bioimpedancia. También puede ser online por videollamada. Hay hora el jueves a las 18:00 o el sábado a las 11:00, ¿cuál te acomoda?'],
+      ['cli', 'El sábado a las 11'],
+      ['bot', 'Listo, quedaste agendada el sábado a las 11:00. Si tienes exámenes de sangre recientes, tráelos.']
+    ],
+    solves: [
+      { t: 'Agenda consultas y controles', d: 'directo en Google Calendar, sin dobles reservas.' },
+      { t: 'Responde valores y modalidades', d: 'primera consulta, controles, planes, atención online y reembolsos, con tu información.' },
+      { t: 'Te deja el caso ordenado', d: 'motivo de consulta, modalidad y datos de contacto antes de la primera hora.' },
+      { t: 'Te avisa cuando hace falta tu criterio', d: 'deja anotadas las preguntas sobre alimentación o salud para que las respondas tú.' }
+    ],
+    faqs: [
+      { q: '¿Puede dar pautas de alimentación o recomendar dietas?', a: 'No. No entrega indicaciones clínicas ni pautas: informa sobre tu servicio, agenda y deja anotadas las preguntas sobre alimentación para que las veas tú en la consulta.' },
+      { q: '¿Sirve si atiendo online y presencial?', a: 'Sí. Informa ambas modalidades, pregunta cuál prefiere la persona y deja la hora agendada con ese dato.' },
+      { q: '¿Puede informar planes o packs de controles?', a: 'Sí. Los incluimos en la información del asistente y los menciona cuando corresponde. Cuando cambian, se actualizan.' },
+      { q: '¿Funciona con mi agenda actual?', a: 'La agenda automática funciona con Google Calendar, y AgendaPro se integra a pedido. Si usas otro sistema, lo revisamos contigo en la demo.' }
+    ]
+  },
+  'chatbot-ia-para-podologos': {
+    rubro: 'podólogos',
+    singular: 'tu centro de podología',
+    metaTitle: 'Chatbot para Podólogos con IA | Agenda por WhatsApp',
+    metaDesc: 'Asistente de IA que agenda atenciones, también a domicilio, y responde valores y dudas por WhatsApp, Instagram y tu web mientras atiendes. Prueba la demo gratis.',
+    h1: 'Chatbot con IA para podólogos',
+    sub: 'Agenda atenciones en la consulta y a domicilio, y responde valores mientras tienes las manos ocupadas.',
+    intro: [
+      'Mientras atiendes no puedes tomar el celular, y muchas consultas llegan justo entonces: cuánto cuesta la atención completa, si van a domicilio, si atienden pie diabético o si hay hora mañana. Muchas veces escribe un hijo o una hija para pedir hora para su papá o su mamá, y si nadie responde, busca a otra persona.',
+      'Tu asistente de IA responde en el momento con la información real de tu centro (atenciones, valores, comunas que cubres y horarios) y deja la hora agendada en tu calendario, con la dirección si es a domicilio.'
+    ],
+    example: [
+      ['cli', 'Hola, ¿van a domicilio? Es para mi papá, tiene diabetes'],
+      ['bot', 'Hola, soy la asistente de IA de la podología. Sí, vamos a domicilio en Providencia, Ñuñoa y Las Condes por $25.000, y atendemos pie diabético. El jueves hay hora a las 9:00 o a las 11:30, ¿cuál les acomoda?'],
+      ['cli', 'A las 9, en Ñuñoa'],
+      ['bot', 'Listo, quedó agendada la atención a domicilio el jueves a las 9:00. ¿Me dejas la dirección?']
+    ],
+    solves: [
+      { t: 'Agenda en tu calendario', d: 'atenciones en la consulta y a domicilio, directo en Google Calendar y sin dobles reservas.' },
+      { t: 'Responde valores y servicios', d: 'atención completa, uña encarnada, pie diabético y domicilio, con tu información.' },
+      { t: 'Te deja la visita ordenada', d: 'nombre, comuna, dirección y motivo, para que llegues con todo claro.' },
+      { t: 'Te avisa cuando hace falta una persona', d: 'si alguien describe algo que necesita tu evaluación o la de un médico, queda anotado.' }
+    ],
+    faqs: [
+      { q: '¿Puede decir qué tratamiento necesita una uña o una herida?', a: 'No. No entrega indicaciones clínicas: informa tus servicios y valores, agenda y, si alguien describe una herida o un dolor fuerte, le entrega el mensaje de derivación que tú definas y lo deja anotado.' },
+      { q: '¿Sirve si atiendo a domicilio?', a: 'Sí. Informa las comunas que cubres y el valor de la visita, y pide la dirección para dejarla en la hora agendada.' },
+      { q: '¿Puede atender a familiares que piden hora para otra persona?', a: 'Sí. Pregunta el nombre de quien se atiende y deja el contacto de quien escribe.' },
+      { q: '¿Funciona con mi agenda actual?', a: 'La agenda automática funciona con Google Calendar, y AgendaPro se integra a pedido. Si usas otro sistema, lo revisamos contigo en la demo.' }
+    ]
+  },
+  'chatbot-ia-para-fonoaudiologos-y-terapeutas': {
+    rubro: 'fonoaudiólogos y terapeutas',
+    singular: 'tu centro terapéutico',
+    crumb: 'Fonoaudiólogos y terapeutas',
+    metaTitle: 'Chatbot para Fonoaudiólogos y Terapeutas con IA | Chile',
+    metaDesc: 'Asistente de IA que agenda evaluaciones y sesiones, y responde a mamás y papás sobre valores, edades e informes por WhatsApp y tu web. Prueba la demo gratis.',
+    h1: 'Chatbot con IA para fonoaudiólogos y terapeutas',
+    sub: 'Agenda evaluaciones y sesiones, y responde a las familias mientras estás en terapia.',
+    intro: [
+      'Las familias suelen escribir de noche, cuando los niños ya están acostados: si atiendes a niños de cierta edad, cuánto cuesta la evaluación, si haces informes para el colegio o si hay hora en la tarde. Durante una sesión no puedes responder, y una mamá o un papá preocupado no siempre espera.',
+      'Tu asistente de IA responde en el momento con la información real de tu centro (evaluaciones, sesiones, valores, edades y horarios) y deja la hora agendada en tu calendario. Sirve para fonoaudiología, terapia ocupacional y centros que trabajan con ambas.'
+    ],
+    example: [
+      ['cli', 'Hola, mi hijo de 4 años habla poco, ¿lo pueden evaluar?'],
+      ['bot', 'Hola, soy la asistente de IA del centro. Sí, atendemos niños desde los 2 años. La evaluación fonoaudiológica dura 60 minutos y cuesta $30.000. Hay hora el martes a las 17:00 o el miércoles a las 18:00, ¿cuál les acomoda?'],
+      ['cli', 'El martes'],
+      ['bot', 'Listo, los esperamos el martes a las 17:00.']
+    ],
+    solves: [
+      { t: 'Agenda evaluaciones y sesiones', d: 'directo en Google Calendar, con el profesional y el horario que correspondan.' },
+      { t: 'Responde a las familias', d: 'valores, edades que atiendes, informes para el colegio y reembolsos, con tu información.' },
+      { t: 'Te deja el caso ordenado', d: 'nombre y edad del niño o la niña, quién es el apoderado y motivo de consulta.' },
+      { t: 'Te avisa cuando hace falta tu criterio', d: 'si una familia pregunta qué terapia necesita su hijo, queda anotado para que respondas tú.' }
+    ],
+    faqs: [
+      { q: '¿Puede decir si un niño necesita terapia?', a: 'No. No entrega indicaciones clínicas ni diagnostica: informa tus servicios, agenda la evaluación y deja anotadas las preguntas que requieren tu criterio.' },
+      { q: '¿Sirve para terapia ocupacional y otras terapias?', a: 'Sí. Responde con la información de cada servicio y profesional de tu centro, sea fonoaudiología, terapia ocupacional u otra área.' },
+      { q: '¿Puede informar sobre informes para el colegio?', a: 'Sí, con lo que le entregues: quién los emite, cuánto cuestan y con cuánta anticipación se piden.' },
+      { q: '¿Funciona con mi agenda actual?', a: 'La agenda automática funciona con Google Calendar, y AgendaPro se integra a pedido. Si usas otro sistema, lo revisamos contigo en la demo.' }
+    ]
+  },
+  'chatbot-ia-para-estudios-de-pilates-y-yoga': {
+    rubro: 'estudios de pilates y yoga',
+    singular: 'tu estudio',
+    crumb: 'Pilates y yoga',
+    metaTitle: 'Chatbot para Estudios de Pilates y Yoga con IA | Chile',
+    metaDesc: 'Asistente de IA que responde horarios, planes y clases de prueba por Instagram y WhatsApp, y agenda clases de prueba y sesiones privadas. Prueba la demo gratis.',
+    h1: 'Chatbot con IA para estudios de pilates y yoga',
+    sub: 'Responde horarios, planes y clases de prueba por Instagram y WhatsApp mientras haces clases.',
+    intro: [
+      'Casi todas las consultas de un estudio llegan por Instagram: cuánto cuesta el plan mensual, si hay clase de prueba, a qué hora son las clases de reformer o si sirve para alguien que nunca ha hecho pilates. Muchas llegan mientras estás haciendo clases, y si la respuesta tarda, esa persona sigue mirando otros estudios.',
+      'Tu asistente de IA responde en el momento con la información real de tu estudio (clases, horarios, planes y reglas de cancelación), agenda la clase de prueba o la sesión privada en tu calendario y, para las clases grupales, entrega el enlace con que reservas hoy.'
+    ],
+    example: [
+      ['cli', 'Hola! ¿Tienen clase de prueba de reformer? Nunca he hecho pilates'],
+      ['bot', 'Hola, soy la asistente de IA del estudio. Sí, la clase de prueba cuesta $8.000 y dura 50 minutos, en grupos de hasta 6 personas; es ideal para partir. Mañana hay a las 7:00 o a las 19:00, ¿cuál te acomoda?'],
+      ['cli', 'A las 19'],
+      ['bot', 'Listo, quedaste agendada para tu clase de prueba mañana a las 19:00. Trae calcetines antideslizantes.']
+    ],
+    solves: [
+      { t: 'Responde horarios y planes', d: 'clases, planes mensuales, clase de prueba y reglas de cancelación, con tu información.' },
+      { t: 'Agenda clases de prueba y sesiones privadas', d: 'directo en Google Calendar, sin dobles reservas.' },
+      { t: 'Ordena a quién responder primero', d: 'sabes qué clase o plan le interesa a cada persona y cómo contactarla.' },
+      { t: 'Te avisa cuando hace falta una persona', d: 'si alguien tiene una lesión, está embarazada o pregunta algo que no está en la información.' }
+    ],
+    faqs: [
+      { q: '¿Puede manejar los cupos de las clases grupales?', a: 'Hoy la agenda automática reserva horas libres de Google Calendar, como clases de prueba o sesiones privadas. Para las clases grupales con cupos, el asistente informa horarios y entrega el enlace o la app con que reservas hoy.' },
+      { q: '¿Sirve si mis alumnas me escriben por Instagram?', a: 'Sí. Responde mensajes directos de Instagram, además de WhatsApp, Facebook y el chat de tu sitio web, según el plan que elijas.' },
+      { q: '¿Puede recomendar ejercicios si alguien tiene una lesión?', a: 'No. No entrega indicaciones clínicas ni de ejercicio: le pide que te avise antes de la clase y deja la consulta anotada para que la respondas tú.' },
+      { q: '¿Puede informar promociones o planes nuevos?', a: 'Sí. Los incluimos en la información del asistente y los menciona cuando corresponde. Cuando cambian, se actualizan.' }
+    ]
   }
 };
 
@@ -368,8 +518,8 @@ const TOPIC_PAGES = {
     singular: 'tu pyme',
     crumb: 'WhatsApp para pymes',
     badge: 'asistente de IA para WhatsApp',
-    metaTitle: 'Chatbot de WhatsApp con IA para Pymes en Chile | Atiéndeme la Pyme',
-    metaDesc: 'Chatbot con IA que responde el WhatsApp de tu pyme, entiende notas de voz y agenda horas en tu calendario, también de noche y fines de semana. Hecho en Chile.',
+    metaTitle: 'Chatbot de WhatsApp con IA para Pymes en Chile',
+    metaDesc: 'Chatbot con IA que responde el WhatsApp de tu pyme, entiende notas de voz y agenda horas en tu calendario, también de noche. Prueba la demo gratis.',
     h1: 'Chatbot de WhatsApp con IA para pymes',
     sub: 'Responde el WhatsApp de tu negocio con tu información, entiende notas de voz y agenda horas, también de noche y el fin de semana.',
     problemTitle: 'Los mensajes de WhatsApp que quedan sin respuesta',

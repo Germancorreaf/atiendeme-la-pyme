@@ -9,11 +9,11 @@ const visibleText = (html) => html
   .replace(/<[^>]+>/g, ' ')
   .replace(/\s+/g, ' ');
 
-const HEALTH = ['clinicas-dentales', 'veterinarias', 'centros-medicos', 'kinesiologos', 'psicologos'];
+const HEALTH = ['clinicas-dentales', 'veterinarias', 'centros-medicos', 'kinesiologos', 'psicologos', 'nutricionistas', 'podologos', 'fonoaudiologos-y-terapeutas'];
 
 describe('páginas por rubro (SEO)', () => {
-  it('hay 8 rubros', () => {
-    expect(VERTICAL_SLUGS).toHaveLength(8);
+  it('hay 12 rubros (nutrición, podología, fono y pilates desde el 22-dic-2026)', () => {
+    expect(VERTICAL_SLUGS).toHaveLength(12);
   });
 
   it.each(VERTICAL_SLUGS)('%s: título con la búsqueda, contenido suficiente y datos estructurados', async (slug) => {
@@ -91,7 +91,7 @@ describe('páginas por rubro (SEO)', () => {
 describe('página de WhatsApp para pymes (SEO)', () => {
   const slug = 'chatbot-whatsapp-para-pymes';
 
-  it('existe aparte de los 8 rubros', () => {
+  it('existe aparte de los 12 rubros', () => {
     expect(TOPIC_SLUGS).toEqual([slug]);
     expect(VERTICAL_SLUGS).not.toContain(slug);
   });

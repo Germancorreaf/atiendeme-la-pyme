@@ -80,6 +80,42 @@ export const ESCENAS = {
       ['aviso', '', ['Una persona te necesita', 'Isidora quiere reservar para un grupo de ocho. Quedó anotado su teléfono.']]
     ]
   },
+  'chatbot-ia-para-nutricionistas': {
+    fono: { hora: '21:24', nombre: 'Raíz', canal: 'Instagram', ini: 'RZ', cls: 'ig', msgs: [['h', 'Hoy, 21:22'], ['y', 'Hola! cuánto sale la primera consulta?'], ['b', 'Hola, soy la asistente de IA de la consulta. La primera consulta cuesta $35.000 e incluye bioimpedancia.'], ['b', 'Dura 60 minutos y también puede ser online. ¿Te busco una hora?'], ['y', 'Sí, el sábado'], ['b', 'El sábado hay a las 9:00 y a las 11:00.'], ['y', 'A las 11'], ['b', 'Listo, te esperamos el sábado a las 11:00.']] },
+    vis: [
+      ['agenda', 'dur', [['9:00', 'Control', 'Paula'], ['10:00', 'Control online', 'Diego'], ['11:00', 'Primera consulta', 'Camila', 1], ['12:00', 'Control', 'Antonia']]],
+      ['chat', 'mar', ['¿Tienen planes de controles?', 'Sí, el plan de 3 controles cuesta $65.000. Cada control dura 40 minutos.']],
+      ['ficha', 'ne', [['Paciente', 'Camila Soto'], ['Motivo', 'Nutrición deportiva'], ['Modalidad', 'Presencial'], ['Hora', 'Sábado, 11:00']]],
+      ['aviso', '', ['Una persona te necesita', 'Diego pregunta qué puede comer con su diabetes. Quedó anotado para que le respondas tú.']]
+    ]
+  },
+  'chatbot-ia-para-podologos': {
+    fono: { hora: '20:58', nombre: 'Paso Firme', canal: 'WhatsApp', ini: 'PF', msgs: [['h', 'Hoy, 20:56'], ['y', '¿Atienden a domicilio? Es para mi mamá'], ['b', 'Hola, soy la asistente de IA de la podología. Sí, en Providencia, Ñuñoa y Las Condes.'], ['b', 'La atención a domicilio cuesta $25.000. ¿Qué día les acomoda?'], ['y', 'El jueves en la mañana'], ['b', 'El jueves hay a las 9:00 y a las 11:30.'], ['y', 'A las 9'], ['b', 'Listo, quedó agendada el jueves a las 9:00.']] },
+    vis: [
+      ['agenda', 'dur', [['9:00', 'Domicilio, Ñuñoa', 'Rosa', 1], ['10:30', 'Uña encarnada', 'Diego'], ['12:00', 'Atención completa', 'Paula'], ['16:00', 'Pie diabético', 'Jorge']]],
+      ['chat', 'mar', ['¿Cuánto sale la atención completa?', 'Cuesta $18.000 y dura 45 minutos. Incluye corte de uñas y durezas.']],
+      ['ficha', 'ne', [['Paciente', 'Rosa Muñoz'], ['Atención', 'A domicilio'], ['Comuna', 'Ñuñoa'], ['Hora', 'Jueves, 9:00']]],
+      ['aviso', '', ['Una persona te necesita', 'Jorge tiene una herida en el pie que no cicatriza. Quedó anotado su teléfono.']]
+    ]
+  },
+  'chatbot-ia-para-fonoaudiologos-y-terapeutas': {
+    fono: { hora: '21:47', nombre: 'Crecer', canal: 'WhatsApp', ini: 'CR', msgs: [['h', 'Hoy, 21:45'], ['y', 'Hola, mi hijo de 4 años habla poco, ¿lo pueden evaluar?'], ['b', 'Hola, soy la asistente de IA del centro. Sí, atendemos niños desde los 2 años.'], ['b', 'La evaluación dura 60 minutos y cuesta $30.000. ¿Te busco una hora?'], ['y', 'Sí, en la tarde'], ['b', 'Hay hora el martes a las 17:00 o el miércoles a las 18:00.'], ['y', 'El martes'], ['b', 'Listo, los esperamos el martes a las 17:00.']] },
+    vis: [
+      ['agenda', 'dur', [['9:00', 'Sesión de voz', 'Paula'], ['15:00', 'Integración sensorial', 'Tomás'], ['17:00', 'Evaluación', 'Benja', 1], ['18:00', 'Sesión de lenguaje', 'Sofi']]],
+      ['chat', 'mar', ['¿Hacen informes para el colegio?', 'Sí, después de la evaluación. Se piden con una semana de anticipación.']],
+      ['ficha', 'ne', [['Paciente', 'Benjamín, 4 años'], ['Apoderada', 'Camila Soto'], ['Motivo', 'Evaluación de lenguaje'], ['Hora', 'Martes, 17:00']]],
+      ['aviso', '', ['Una persona te necesita', 'Paula pregunta si su hija necesita terapia ocupacional. Quedó anotado para que le respondas tú.']]
+    ]
+  },
+  'chatbot-ia-para-estudios-de-pilates-y-yoga': {
+    fono: { hora: '22:05', nombre: 'Equilibrio', canal: 'Instagram', ini: 'EQ', cls: 'ig', msgs: [['h', 'Hoy, 22:03'], ['y', 'Hola! tienen clase de prueba de reformer?'], ['b', 'Hola, soy la asistente de IA del estudio. Sí, la clase de prueba cuesta $8.000.'], ['b', 'Dura 50 minutos, en grupos de hasta 6 personas. ¿Para qué día?'], ['y', 'Mañana en la tarde'], ['b', 'Mañana hay a las 18:00 y a las 19:00.'], ['y', 'A las 19'], ['b', 'Listo, quedaste agendada mañana a las 19:00.']] },
+    vis: [
+      ['chat', 'mar', ['¿Cuánto sale el plan de 8 clases?', 'El plan mensual de 8 clases de reformer cuesta $90.000.']],
+      ['agenda', 'dur', [['8:00', 'Sesión privada', 'Paula'], ['18:00', 'Clase de prueba', 'Diego'], ['19:00', 'Clase de prueba', 'Camila', 1], ['20:00', 'Sesión privada', 'Antonia']]],
+      ['lista', 'ne', [['Camila', 'Clase de prueba'], ['Paula', 'Plan 8 clases'], ['Isidora', 'Yoga, clase suelta']]],
+      ['aviso', '', ['Una persona te necesita', 'Antonia está embarazada y pregunta qué clase le conviene. Quedó anotado para que le respondas tú.']]
+    ]
+  },
   'chatbot-whatsapp-para-pymes': {
     fono: { hora: '21:42', nombre: 'Lavandería Espuma', canal: 'WhatsApp', ini: 'LE', msgs: [['h', 'Hoy, 21:40'], ['y', '¿Retiran a domicilio? Tengo dos plumones'], ['b', 'Hola, soy la asistente de IA de la lavandería. Sí, el retiro en Providencia y Ñuñoa es gratis desde $20.000.'], ['b', 'Dos plumones de dos plazas son $24.000.'], ['y', '¿Pueden venir mañana?'], ['b', 'Mañana pasamos entre 10:00 y 12:00 o entre 17:00 y 19:00.'], ['y', 'En la tarde'], ['b', 'Listo, quedó el retiro para mañana en la tarde.']] },
     vis: [

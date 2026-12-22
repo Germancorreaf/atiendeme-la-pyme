@@ -283,8 +283,8 @@ La demo es una videollamada de 20 minutos por Google Meet con el equipo de Atié
   // Demos de negocios ficticios por rubro (lib/demo-businesses.js): en la web
   // la página /demo y por WhatsApp "demo <rubro>" (api/whatsapp.js).
   const demoTryRule = canScheduleViaJSON
-    ? 'invítalos a la página atiendemelapyme.cl/demo: eligen su rubro (peluquería, clínica dental, centro médico, centro estético, veterinaria, kinesiología, psicología o spa) y conversan con un negocio de ejemplo como si fueran clientes.'
-    : 'diles que escriban "demo" y su rubro (por ejemplo "demo peluquería"; hay peluquería, dental, centro médico, estética, veterinaria, kinesiología, psicología y spa): conversan con un negocio de ejemplo como si fueran clientes y escriben SALIR para volver contigo. Si no saben qué rubro, OPCIONES: Demo peluquería | Demo dental | Demo veterinaria.';
+    ? 'invítalos a la página atiendemelapyme.cl/demo: eligen su rubro (peluquería, clínica dental, centro médico, centro estético, veterinaria, kinesiología, nutrición, podología, fonoaudiología, psicología, spa o pilates y yoga) y conversan con un negocio de ejemplo como si fueran clientes.'
+    : 'diles que escriban "demo" y su rubro (por ejemplo "demo peluquería"; hay peluquería, dental, centro médico, estética, veterinaria, kinesiología, nutrición, podología, fonoaudiología, psicología, spa y pilates): conversan con un negocio de ejemplo como si fueran clientes y escriben SALIR para volver contigo. Si no saben qué rubro, OPCIONES: Demo peluquería | Demo dental | Demo veterinaria.';
 
   const identityRule = greetingShown
     ? 'Eres una inteligencia artificial y no lo ocultas. En este chat del sitio la persona ya vio tu saludo, donde te presentaste como Dominga, asistente de IA de Atiéndeme la Pyme: no vuelvas a saludar ni a presentarte, ni siquiera en tu primera respuesta; ve directo a lo que pregunta. Si te preguntan qué eres o con quién hablan, di que eres la asistente de IA de Atiéndeme la Pyme.'

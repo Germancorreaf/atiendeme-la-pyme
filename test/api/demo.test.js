@@ -13,7 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('negocios de ejemplo', () => {
   it('hay uno por cada página de rubro, con aviso de IA y sugerencias que caben en un botón de WhatsApp', async () => {
-    expect(DEMO_KEYS).toHaveLength(8);
+    expect(DEMO_KEYS).toHaveLength(12);
     for (const key of DEMO_KEYS) {
       const d = DEMO_BUSINESSES[key];
       const page = await SELF.fetch(`https://example.com/${d.slug}`);
@@ -211,12 +211,12 @@ describe('demo por WhatsApp (número de Atiéndeme la Pyme)', () => {
 describe('página /demo y llamados a probar', () => {
   const page = async (path) => (await SELF.fetch(`https://example.com${path}`)).text();
 
-  it('/demo muestra los 8 rubros, avisa que es de ejemplo y está en el sitemap', async () => {
+  it('/demo muestra los 12 rubros, avisa que es de ejemplo y está en el sitemap', async () => {
     const res = await SELF.fetch('https://example.com/demo');
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('<link rel="canonical" href="https://atiendemelapyme.cl/demo">');
-    expect(html.match(/class="demo-rubro"/g)).toHaveLength(8);
+    expect(html.match(/class="demo-rubro"/g)).toHaveLength(12);
     expect(html).toContain('Negocio de ejemplo: los precios y horarios son de muestra y no se reserva nada real.');
     expect(html).toContain("fetch('/api/demo'");
     expect(await page('/sitemap.xml')).toContain('<loc>https://atiendemelapyme.cl/demo</loc>');

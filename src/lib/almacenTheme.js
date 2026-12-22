@@ -20,6 +20,8 @@ export const VIDA_JS = '<script src="/landing/paginas.js" defer></script>';
 
 export const THEME_CSS = `${BASE_CSS}
 ${BLOQUES_CSS}${PIE_CSS}
+/* sin teléfono 3D (solo la portada carga viva.js): se muestra la imagen */
+.fin3{height:auto;margin-top:50px}.js .fin .fin3 img{display:block;width:100%;max-width:1105px;height:auto;margin-inline:auto}
 
 ${MOVIMIENTO_CSS}
 ${COOKIES_CSS}

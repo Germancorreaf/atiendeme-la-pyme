@@ -246,7 +246,8 @@ describe('página /demo y llamados a probar', () => {
       const html = await page(`/${DEMO_BUSINESSES[key].slug}`);
       expect(html).toContain(`href="/demo?rubro=${key}" class="btn-primary"`);
       expect(html).toContain(`href="${demoWhatsappLink(key)}"`);
-      }
+      expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
+    }
   });
 
   it('el inicio lleva a la demo desde el encabezado, el hero, la sección de rubros y el menú', async () => {
@@ -256,7 +257,6 @@ describe('página /demo y llamados a probar', () => {
     for (const key of DEMO_KEYS) expect(html).toContain(`id="t-${key}"`);
     expect(html).toContain('href="/demo?rubro=dental"');
     expect(html).toContain('data-cta="nav_probar_demo"');
-    expect(html).toContain('<a href="/demo">Probar demo gratis</a>');
   });
 
   it('llms.txt ya no promete asistentes de voz que contestan llamadas', async () => {

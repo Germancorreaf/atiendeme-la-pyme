@@ -1,37 +1,40 @@
 import { describe, it, expect } from 'vitest';
 import { SELF } from 'cloudflare:test';
 
-// Germán (22-dic-2026) pidió decir que somos Tech Provider de Meta y mostrar respaldo de Google.
-// Solo lo comprobable: Meta aprobó acceso avanzado a WhatsApp, Instagram y Messenger y el negocio
-// está verificado; con Google solo hay integración con Calendar, no una certificación.
+// Germán (22-dic-2026) pidió decir que somos Tech Provider de Meta, con logos y "muy pro", y sin Google.
+// Solo lo comprobable: Meta aprobó acceso avanzado a WhatsApp, Instagram y Messenger y el negocio está
+// verificado. Los logos son los de los kits de marca de Meta, con su nombre al lado; sin sellos de partner.
 const page = async (path) => (await SELF.fetch('https://example.com' + path)).text();
 const visible = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+const seccion = (html) => html.split('<section class="sec meta" id="meta"')[1].split('</section>')[0];
 
-describe('respaldo de Meta y Google en la portada', () => {
-  it('muestra Tech Provider de Meta, empresa verificada y Google Calendar', async () => {
-    const html = visible(await page('/'));
-    expect(html).toContain('class="respaldo"');
-    expect(html).toContain('Tech Provider de Meta');
-    expect(html).toContain('Empresa verificada por Meta');
-    expect(html).toContain('Agenda en tu Google Calendar');
+describe('respaldo de Meta en la portada', () => {
+  it('dice Tech Provider de Meta, acceso avanzado y empresa verificada', async () => {
+    const s = seccion(visible(await page('/')));
+    expect(s).toContain('Somos Tech Provider de Meta.');
+    expect(s).toContain('Acceso avanzado');
+    expect(s).toContain('Empresa verificada');
+    expect(s).toContain('HIGH LIFE SpA');
   });
 
-  it('los logos son de los productos con los que funciona, con su nombre al lado y el aviso de marcas', async () => {
-    const html = visible(await page('/'));
-    const logos = html.split('<ul class="logos">')[1].split('</ul>')[0];
-    for (const n of ['WhatsApp', 'Messenger', 'Instagram', 'Google Calendar']) expect(logos).toContain(`</svg>${n}</li>`);
-    expect(html).toContain('son marcas de Meta Platforms, Inc.');
-    expect(html).toContain('Google Calendar es una marca de Google LLC');
+  it('muestra los logos de WhatsApp, Messenger e Instagram con sus colores y su nombre', async () => {
+    const s = seccion(visible(await page('/')));
+    for (const n of ['WhatsApp', 'Messenger', 'Instagram']) expect(s).toContain(`</svg></span>${n}</li>`);
+    expect(s).toContain('fill="#25d366"');
+    expect(s).toContain('fill="#0866ff"');
+    expect(s).toContain('id="ig-a"');
+    expect(s).toContain('son marcas de Meta Platforms, Inc.');
   });
 
-  it('no afirma lo que no se puede comprobar ni usa sellos de partner', async () => {
-    const html = visible(await page('/')).toLowerCase();
-    for (const frase of ['certificad', 'certificación', 'certificaciones', 'partner', 'socio oficial', 'google verific']) {
-      expect(html).not.toContain(frase);
+  it('no habla de Google ni afirma certificaciones o alianzas que no existen', async () => {
+    const html = visible(await page('/'));
+    expect(seccion(html)).not.toContain('Google');
+    for (const frase of ['certificad', 'certificación', 'certificaciones', 'partner', 'socio oficial']) {
+      expect(html.toLowerCase()).not.toContain(frase);
     }
   });
 
-  it('la pregunta frecuente de las claves repite lo mismo para Google', async () => {
+  it('la pregunta frecuente de las claves lo repite para buscadores', async () => {
     const html = await page('/');
     const datos = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     const faq = datos.find((d) => d['@type'] === 'FAQPage');

@@ -22,6 +22,7 @@ describe('respaldo de Meta en la portada', () => {
     expect(s).toContain('fill="#25d366"');
     expect(s).toContain('fill="#0866ff"');
     expect(s).toContain('id="ig-a"');
+    expect(s).toContain('class="meta-logo"');
     expect(s).toContain('son marcas de Meta Platforms, Inc.');
   });
 

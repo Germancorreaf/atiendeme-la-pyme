@@ -35,7 +35,7 @@ Estilistas: Cata (color y mechas) y Nico (cortes de hombre y barba).`
   },
   dental: {
     rubro: 'Clínica dental',
-    nombre: 'Clínica Dental Diente de León',
+    nombre: 'Clínica Dental Sonrisa',
     emoji: '🦷',
     slug: 'chatbot-ia-para-clinicas-dentales',
     palabras: /dent|odont/i,

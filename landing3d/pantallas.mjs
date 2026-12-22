@@ -19,7 +19,7 @@ ${ev(9, 1, '', 'Evaluación', 'Rodrigo')}${ev(10, .75, '', 'Control', 'Paula')}$
 export const aviso = () => `<div class="s lock">${barra('')}<p class="lk-d">Miércoles 13 de enero</p><p class="lk-h">8:12</p>
 <div class="lk-n"><span class="lk-i">${I.mail()}</span><div><b>Una persona te necesita</b><p>Camila pregunta por su seguro. Tu asistente no tenía ese dato y te dejó el mensaje.</p></div><small>ahora</small></div></div>`;
 export const MSGS = [['h', 'Hoy, 23:47'], ['y', '¿Cuánto sale una limpieza?'], ['b', 'Hola, soy la asistente de IA de la clínica. La limpieza cuesta $35.000 y dura 45 minutos.'], ['b', '¿Te busco una hora?'], ['y', 'Sí, el jueves en la mañana'], ['b', 'Tengo libre a las 11:00 y a las 12:00.'], ['y', 'A las 11'], ['b', 'Listo, quedaste para el jueves a las 11:00.']];
-const cli = { nombre: 'Diente de León', canal: 'WhatsApp', ini: 'DL' };
+const cli = { nombre: 'Clínica Dental Sonrisa', canal: 'WhatsApp', ini: 'CD' };
 export const A = chat({ hora: '23:49', ...cli, msgs: MSGS });
 export const estado = (n, t, hora) => chat({ hora, ...cli, msgs: [...MSGS.slice(0, n + 1), ...(t ? [['b t', '<i></i><i></i><i></i>']] : [])] });
 export const B = chat({ hora: '22:15', nombre: 'Tijera Feliz', canal: 'Instagram', ini: 'TF', cls: 'ig', msgs: [['h', 'Hoy, 22:15'], ['y', 'Hola! hacen mechas?'], ['b', 'Hola, soy la asistente de IA de la peluquería. Sí, desde $45.000 según el largo.'], ['b', 'Primero hacemos una evaluación gratis de 10 minutos.'], ['y', 'Puede ser el sábado?'], ['b', 'El sábado abrimos de 10:00 a 20:00. ¿Prefieres mañana o tarde?'], ['y', 'Tarde']] });

@@ -49,7 +49,7 @@ describe('portada viva', () => {
   it('toda primera respuesta de ejemplo se presenta como IA y los ejemplos se rotulan como ficticios', async () => {
     expect(MSGS.find(([quien]) => quien === 'b')[1]).toMatch(/soy la asistente de IA/);
     const html = await page('/');
-    expect(html.match(/Hola, soy la asistente de IA de la (clínica|peluquería|veterinaria)\./g)).toHaveLength(3);
+    expect(html).not.toContain('Siempre dice que es una IA'); // Germán (22-dic) sacó esa tarjeta
     expect(html).toContain('Los ejemplos de esta página son de negocios ficticios.');
   });
 

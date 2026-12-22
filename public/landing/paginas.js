@@ -83,21 +83,19 @@
     pausa = !pausa; raiz.classList.toggle('detenido', pausa);
     boton.setAttribute('aria-pressed', pausa); boton.setAttribute('aria-label', pausa ? 'Reanudar animaciones' : 'Pausar animaciones');
   });
-  /* Corren una vez, con calma, y quedan quietas. Solo el saludo que rota se repite */
-  const LENTO = 1.7;
+  /* Corren una vez, con calma, y quedan quietas */
+  const LENTO = 2.1;
   const ojo = new IntersectionObserver((es) => es.forEach((e) => e.target.alVer(e.isIntersecting)), { threshold: 0.25 });
   $$('[data-loop]').forEach((c) => {
     const piezas = [...c.querySelectorAll('[data-t]')]; let ts = [], listo = false;
-    const rota = c.matches('.gira3'), fin = Math.max(...piezas.map((p) => p.dataset.t * LENTO));
+    const fin = Math.max(...piezas.map((p) => p.dataset.t * LENTO));
     const corre = () => {
       ts.forEach(clearTimeout); ts = [];
       piezas.forEach((p) => {
         p.classList.remove('v'); ts.push(setTimeout(() => p.classList.add('v'), p.dataset.t * LENTO));
         if (p.dataset.h) ts.push(setTimeout(() => p.classList.remove('v'), p.dataset.h * LENTO));
       });
-      ts.push(setTimeout(function sigue() {
-        if (!rota) listo = true; else if (pausa) ts.push(setTimeout(sigue, 500)); else corre();
-      }, rota ? c.dataset.loop * LENTO : fin));
+      ts.push(setTimeout(() => { listo = true; }, fin));
     };
     c.alVer = (v) => { if (listo) return; if (v) corre(); else ts.forEach(clearTimeout); };
     ojo.observe(c);

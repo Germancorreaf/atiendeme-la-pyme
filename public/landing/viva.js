@@ -2,7 +2,8 @@
 {
 const $=(s)=>document.querySelector(s),$$=(s)=>[...document.querySelectorAll(s)],raiz=document.documentElement;
 const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),tramo=(p,a,b)=>lim((p-a)/(b-a)),suave=(t)=>t*t*(3-2*t),mez=(a,b,t)=>a+(b-a)*t;
-const gl=(()=>{try{return!!document.createElement('canvas').getContext('webgl2')}catch{return false}})();
+/* Sin GPU (WebGL por software: SwiftShader, llvmpipe) la escena 3D ocupa el procesador entero y el celular no responde: queda la página estática */
+const gl=(()=>{try{const c=document.createElement('canvas').getContext('webgl2');if(!c)return false;const d=c.getExtension('WEBGL_debug_renderer_info'),r=d?c.getParameter(d.UNMASKED_RENDERER_WEBGL):'';c.getExtension('WEBGL_lose_context')?.loseContext();return!/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)}catch{return false}})();
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches||!gl;
 raiz.classList.remove('js','quieto');raiz.classList.add(quieto?'quieto':'js');
 let pausa=false;const vistos=new Set(),ojo=new IntersectionObserver((es)=>es.forEach((e)=>{vistos[e.isIntersecting?'add':'delete'](e.target);e.target.alVer?.(e.isIntersecting)}));

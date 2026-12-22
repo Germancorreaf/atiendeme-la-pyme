@@ -5,7 +5,7 @@ import { SELF } from 'cloudflare:test';
 // proveedores reales, panel del negocio, transferencia al extranjero y la ley nueva.
 describe('política de privacidad publicada', () => {
   it('lista los proveedores y usos que el sistema tiene hoy', async () => {
-    const html = await (await SELF.fetch('https://example.com/privacidad')).text();
+    const html = (await (await SELF.fetch('https://example.com/privacidad')).text()).replaceAll('&nbsp;', ' ');
     for (const text of ['Instagram, Facebook Messenger y WhatsApp', 'Resend', 'Google Calendar', 'panel de solo lectura', 'fuera de Chile', 'Ley N.° 21.719', '15 de octubre de 2027', 'Última actualización: 15 de diciembre de 2026']) {
       expect(html).toContain(text);
     }

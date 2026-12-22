@@ -99,7 +99,14 @@ components:
 > **22-dic-2026: todo el sitio público es negro y naranja** (Germán: "negro y naranja con fondo oscuro, por mientras").
 > Negro `#121214`, naranja `#CC4306` (hover `#A63504`), naranja pálido `#FFE8D9`, letra del sistema, encabezado y pie
 > oscuros, botones en píldora, sin sombras duras. La portada vive en `src/lib/landingCss.js`, `public/landing/` y
-> `landing3d/`; el resto en `src/lib/almacenTheme.js` (ahí está también el pie compartido, `PIE_CSS`).
+> `landing3d/`. Lo compartido por todo el sitio (colores, botones, tarjetas, planes, pie) está en `src/lib/sitioCss.js` y
+> `src/lib/bloques.js`; lo propio de las páginas interiores, en `src/lib/almacenTheme.js`.
+>
+> **Páginas interiores (22-dic-2026).** Germán rechazó la versión que solo cambiaba colores: una página nueva se arma con las
+> piezas de la portada, no se pinta encima. Apertura oscura con título a la izquierda y teléfono 3D sobre un disco naranja,
+> cortado por el borde; el problema en letra grande que se enciende al bajar; conversación en burbujas grandes sobre negro;
+> mosaico de cuatro tarjetas (durazno, negro, naranja, gris) con una escena cada una; lista con el título fijo a la izquierda;
+> planes de la portada; cierre naranja a todo el ancho. Las páginas de texto llevan índice fijo y columna de 680 px.
 > Cambiar de paleta incluye `landing3d/pantallas.mjs`, los colores del teléfono en `landing3d/escena.js` y volver a
 > generar texturas, escena e imágenes `.webp`. Lo de abajo sobre "almacén" es historial.
 

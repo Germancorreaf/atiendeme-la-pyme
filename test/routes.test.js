@@ -108,7 +108,8 @@ describe('static/public routes', () => {
     const res = await SELF.fetch('https://example.com/esto-no-existe');
     expect(res.status).toBe(404);
     const html = await res.text();
-    expect(html).toContain('404');
+    expect(html).toContain('aria-label="Error 404"');
+    expect(html).toContain('Esta página no existe.');
   });
 
   it('redirects www to the apex domain', async () => {

@@ -85,7 +85,7 @@ describe('ritmo de conversación en los canales', () => {
   it('el chat de /demo y el de la landing hacen lo mismo', async () => {
     const demo = await (await SELF.fetch('https://example.com/demo')).text();
     expect(demo).toContain('function dots()');
-    expect(demo).toContain('demo-punto');
+    expect(demo).toContain('.demo-msg.typing i{');
     expect(demo).toContain('function chunk(list)');
     expect(demo).not.toContain("add('bot typing', 'Escribiendo…')");
     const home = await (await SELF.fetch('https://example.com/')).text();

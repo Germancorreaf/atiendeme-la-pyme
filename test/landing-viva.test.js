@@ -88,7 +88,7 @@ describe('portada viva', () => {
   it('las demás páginas públicas usan la misma paleta, el mismo pie y el mismo estilo', async () => {
     for (const path of ['/demo', '/onboarding', '/terminos', '/privacidad', '/no-existe', '/chatbot-whatsapp-para-pymes']) {
       const html = await page(path);
-      expect(html, path).toContain('--az:#121214;--ro:#CC4306;');
+      expect(html, path).toContain('--az:#121214;--az2:#26262A;--ro:#CC4306;');
       expect(html, path).toContain('.pie .cols{display:grid;grid-template-columns:1.3fr .75fr 2.1fr .55fr auto;');
       expect(html, path).not.toMatch(/#C8412B|#0F1B2D|#DC3418|#0B1740/i);
     }

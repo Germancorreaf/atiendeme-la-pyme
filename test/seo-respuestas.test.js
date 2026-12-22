@@ -40,7 +40,7 @@ describe('SEO: respuesta directa y datos de la empresa', () => {
 
   it.each([...VERTICAL_SLUGS, ...TOPIC_SLUGS])('%s: explica qué no hace el asistente y enlaza la misma organización', async (slug) => {
     const html = await page(`/${slug}`);
-    expect(html).toContain('<summary>¿Qué no hace el asistente?</summary>');
+    expect(html).toContain('<summary>¿Qué no hace el asistente?<');
     const ld = jsonLd(html);
     const faq = ld.find((x) => x['@type'] === 'FAQPage');
     expect(faq.mainEntity.map((q) => q.name)).toContain('¿Qué no hace el asistente?');

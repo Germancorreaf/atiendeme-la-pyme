@@ -25,7 +25,7 @@ import { fillPrices } from './lib/pricing.js';
 import { checkSessionAuth } from './lib/adminSession.js';
 import { FAVICON_ICO_BASE64, ICON_192_PNG_BASE64 } from './lib/icons.js';
 import { buildSitemap } from './lib/sitemap.js';
-import { THEME_CSS, PAGE_CSS, THEME_COLOR, FONT_LINKS, siteHeader, siteFooter, MENU_JS } from './lib/almacenTheme.js';
+import { THEME_CSS, PAGE_CSS, THEME_COLOR, CLASE_JS, VIDA_JS, siteHeader, siteFooter, MENU_JS, conIndice } from './lib/almacenTheme.js';
 import { LANDING_TEMPLATE } from './lib/landing.js';
 
 export { ChatRoom } from './durable-objects/ChatRoom.js';
@@ -71,7 +71,7 @@ function routeToChatRoom(env, sessionId, role, request) {
     return stub.fetch(new Request(roomUrl, request));
 }
 
-const TERMS_OF_SERVICE = `<!DOCTYPE html><html lang="es"><head>
+const TERMS_OF_SERVICE = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Términos y Condiciones — Atiéndeme la Pyme</title>
@@ -85,7 +85,7 @@ const TERMS_OF_SERVICE = `<!DOCTYPE html><html lang="es"><head>
 <meta property="og:description" content="Términos y condiciones del servicio de agentes de IA de Atiéndeme la Pyme para pymes en Chile.">
 <meta property="og:url" content="https://atiendemelapyme.cl/terminos">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
-${FONT_LINKS}
+${CLASE_JS}
 <style>
 ${THEME_CSS}
 ${PAGE_CSS}
@@ -93,133 +93,111 @@ ${PAGE_CSS}
 </head>
 <body>
 ${siteHeader()}
-<main id="contenido" class="wrap">
+<main id="contenido">
+<section class="por corta"><div class="in"><div class="tx"><p class="migas">Última actualización: 20 de octubre de 2026</p><h1>Términos y condiciones</h1><p class="sub">Estas son las condiciones bajo las cuales Atiéndeme la Pyme presta sus servicios de agentes de inteligencia artificial a pequeñas y medianas empresas en Chile.</p></div></div></section>
 
-  <section class="legal-hero">
-    <span class="sign-badge"><span class="dot"></span>Última actualización: 20 de octubre de 2026</span>
-    <h1>Términos y condiciones</h1>
-    <p class="sub">Estas son las condiciones bajo las cuales Atiéndeme la Pyme presta sus servicios de agentes de inteligencia artificial a pequeñas y medianas empresas en Chile.</p>
-  </section>
-
-  <section class="legal-body">
-
+  ${conIndice(`
     <div class="clause">
-      <span class="num">01</span>
       <h2>Quiénes somos y aceptación</h2>
       <p>Atiéndeme la Pyme es un servicio de HIGH LIFE SpA, RUT 77.794.178-K ("nosotros", "el proveedor"), que ofrece agentes de inteligencia artificial (chat y voz) para automatizar la atención al cliente, ventas y agendamiento de citas de pequeñas y medianas empresas en Chile, a través de canales como sitio web, WhatsApp, Instagram, Facebook Messenger y correo electrónico. Al contratar nuestros servicios o usar este sitio, aceptas estos Términos y Condiciones. Si no estás de acuerdo, no uses el servicio.</p>
     </div>
 
     <div class="clause">
-      <span class="num">02</span>
       <h2>Naturaleza del servicio</h2>
       <p>El servicio consiste en la configuración, entrenamiento e implementación de asistentes de inteligencia artificial que responden consultas, califican leads y agendan citas en nombre del cliente contratante ("el Cliente"), según el plan contratado. Las respuestas del asistente de IA se generan de forma automatizada y pueden requerir supervisión humana; no garantizamos exactitud absoluta en cada interacción.</p>
     </div>
 
     <div class="clause">
-      <span class="num">03</span>
       <h2>Planes, precios y forma de pago</h2>
       <p>Los precios publicados en el sitio son en pesos chilenos (CLP), incluyen o excluyen IVA según se indique, y están sujetos a cambio sin previo aviso para nuevos contratos (no afectan contratos vigentes). El pago único cubre la configuración inicial; el cobro mensual cubre mantención, hosting y uso continuo de la plataforma. La falta de pago puede resultar en la suspensión del servicio, previo aviso al correo de contacto del Cliente.</p>
     </div>
 
     <div class="clause">
-      <span class="num">04</span>
       <h2>Duración y término</h2>
       <p>El servicio no exige contratos de permanencia mínima forzosa. El Cliente puede solicitar la cancelación en cualquier momento, sin penalización, mediante comunicación escrita a hola@atiendemelapyme.cl. La cancelación aplica al ciclo de facturación siguiente al aviso; no se realizan devoluciones proporcionales de mensualidades ya facturadas, salvo que la ley chilena disponga lo contrario.</p>
     </div>
 
     <div class="clause">
-      <span class="num">05</span>
       <h2>Obligaciones del cliente</h2>
       <p>El Cliente es responsable de: (a) entregar información veraz sobre su negocio para el entrenamiento del asistente; (b) contar con las cuentas y permisos necesarios en WhatsApp Business, Instagram, Facebook u otros canales que desee integrar; (c) supervisar razonablemente las interacciones automatizadas con sus propios clientes finales; y (d) cumplir con la normativa aplicable a su rubro (por ejemplo, si opera en salud, retail regulado u otros sectores con requisitos específicos).</p>
     </div>
 
     <div class="clause">
-      <span class="num">06</span>
       <h2>Limitación de responsabilidad</h2>
       <p>El servicio se entrega "tal cual" ("as is"), sin garantías de disponibilidad ininterrumpida. No nos hacemos responsables por: (a) decisiones comerciales tomadas por el Cliente en base a las interacciones del asistente de IA; (b) pérdidas derivadas de fallas de terceros (WhatsApp, Meta, Google, proveedores de hosting o de modelos de IA); o (c) contenido generado por el asistente que se desvíe de la información proporcionada por el Cliente para su entrenamiento, en la medida permitida por la ley chilena. Nada en esta cláusula limita responsabilidades que, conforme a la Ley N.° 19.496 sobre Protección de los Derechos de los Consumidores, no puedan renunciarse anticipadamente.</p>
     </div>
 
     <div class="clause">
-      <span class="num">07</span>
       <h2>Protección de datos personales</h2>
       <p>El tratamiento de datos personales de los usuarios finales que interactúan con los asistentes de IA se rige por nuestra <a href="/privacidad">Política de Privacidad</a>, elaborada conforme a la Ley N.° 19.628 sobre Protección de la Vida Privada y, en lo que corresponda según su entrada en vigencia, la Ley N.° 21.719 que Regula la Protección y el Tratamiento de los Datos Personales y crea la Agencia de Protección de Datos Personales. El Cliente, como responsable de los datos de sus propios clientes finales, debe asegurarse de contar con las bases de licitud correspondientes para el tratamiento de dichos datos a través de nuestros servicios.</p>
     </div>
 
     <div class="clause">
-      <span class="num">08</span>
       <h2>Derechos del consumidor (Ley N.° 19.496)</h2>
       <p>Conforme a la Ley N.° 19.496 sobre Protección de los Derechos de los Consumidores, el Cliente tiene derecho a: (a) información veraz y oportuna sobre las condiciones del servicio; (b) no ser discriminado arbitrariamente por proveedores de bienes y servicios; (c) la reparación e indemnización adecuada por todos los daños materiales y morales en caso de incumplimiento; y (d) retracto y otros derechos que la ley establezca según corresponda a la modalidad de contratación. Ante cualquier controversia, el Cliente puede recurrir al Servicio Nacional del Consumidor (SERNAC).</p>
     </div>
 
     <div class="clause">
-      <span class="num">09</span>
       <h2>Contratación electrónica y validez de comunicaciones</h2>
       <p>Las comunicaciones, aceptaciones y confirmaciones realizadas por correo electrónico o a través de nuestro sitio web tienen valor conforme a la Ley N.° 19.799 sobre Documentos Electrónicos, Firma Electrónica y Servicios de Certificación de dicha Firma, en lo que resulte aplicable a la naturaleza de este servicio.</p>
     </div>
 
     <div class="clause">
-      <span class="num">10</span>
       <h2>Propiedad intelectual</h2>
       <p>El software, la plataforma, el diseño del sitio y la tecnología subyacente son de propiedad de Atiéndeme la Pyme o de sus licenciantes, y están protegidos conforme a la Ley N.° 17.336 sobre Propiedad Intelectual. La información y contenidos que el Cliente entrega para entrenar su asistente (textos, precios, horarios, marca) permanecen de propiedad del Cliente; el Cliente nos otorga una licencia limitada para usarlos únicamente con el fin de operar su asistente de IA.</p>
     </div>
 
     <div class="clause">
-      <span class="num">11</span>
       <h2>Uso aceptable</h2>
       <p>El Cliente no debe utilizar el servicio para fines ilícitos, para difundir contenido que infrinja derechos de terceros, ni para actividades contrarias al orden público o las buenas costumbres. Nos reservamos el derecho de suspender el servicio ante un uso que incumpla esta cláusula, previa notificación cuando sea razonablemente posible.</p>
     </div>
 
     <div class="clause">
-      <span class="num">12</span>
       <h2>Modificaciones a estos términos</h2>
       <p>Podemos actualizar estos Términos y Condiciones ocasionalmente. Los cambios sustanciales serán notificados a los Clientes activos por correo electrónico. La fecha de "Última actualización" refleja la versión vigente. El uso continuado del servicio tras una actualización constituye aceptación de los nuevos términos.</p>
     </div>
 
     <div class="clause">
-      <span class="num">13</span>
       <h2>Ley aplicable y jurisdicción</h2>
       <p>Estos Términos y Condiciones se rigen por las leyes de la República de Chile. Cualquier controversia derivada de estos términos que no pueda resolverse de forma directa entre las partes, o a través de SERNAC en el caso de consumidores, será sometida a los tribunales ordinarios de justicia con asiento en Santiago de Chile, sin perjuicio de las normas de competencia que la ley establezca en favor del consumidor.</p>
     </div>
 
     <div class="clause">
-      <span class="num">14</span>
       <h2>Contacto</h2>
       <p>Si tienes preguntas sobre estos Términos y Condiciones: <strong>hola@atiendemelapyme.cl</strong></p>
     </div>
-
-  </section>
-
-  <section class="legal-cta">
-    <p>¿Tienes dudas sobre estos términos? Escríbenos y te respondemos el mismo día.</p>
-    <a href="mailto:hola@atiendemelapyme.cl" class="btn-primary">Escribir a hola@atiendemelapyme.cl</a>
-  </section>
+`)}
+<section class="sec duda"><div class="in"><h2>¿Dudas sobre estos términos?</h2><p class="lead">Escríbenos y te respondemos el mismo día.</p><div class="acc"><a class="btn" href="mailto:hola@atiendemelapyme.cl">hola@atiendemelapyme.cl</a></div></div></section>
 
 </main>
 ${siteFooter()}
 <script>
 ${MENU_JS}
 </script>
+${VIDA_JS}
 ${PIXEL_IF_CONSENTED}
 </body></html>
 `;
 
-const NOT_FOUND_PAGE = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Página no encontrada — Atiéndeme la Pyme</title><meta name="robots" content="noindex, follow"><meta name="theme-color" content="${THEME_COLOR}">
-${FONT_LINKS}
+const NOT_FOUND_PAGE = `<!DOCTYPE html><html lang="es" class="quieto"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Página no encontrada — Atiéndeme la Pyme</title><meta name="robots" content="noindex, follow"><meta name="theme-color" content="${THEME_COLOR}">
+${CLASE_JS}
 <style>
 ${THEME_CSS}
-.nf{max-width:760px;margin:0 auto;padding:72px 28px 96px;text-align:center}
-.nf .code{font-weight:600;letter-spacing:-.03em;font-size:clamp(96px,22vw,200px);line-height:.9;color:var(--rojo)}
-.nf h1{margin-top:12px;font-weight:600;letter-spacing:-.03em;font-size:clamp(36px,6vw,64px);line-height:.95}
-.nf p{margin:18px auto 0;max-width:46ch;font-size:19px}
-.nf .btns{justify-content:center;margin-top:32px}
+.nf{min-height:100svh;display:grid;place-items:center;text-align:center;padding:52px 0 72px}
+.nf>.in{display:block;min-height:0;padding-top:24px}
+.nf .cifra{position:relative;display:flex;justify-content:center;align-items:center;font-size:min(40vw,400px);font-weight:700;letter-spacing:-.07em;line-height:.9;color:var(--ro)}
+.nf .cifra img{height:1.12em;width:auto;margin:0 -.02em 0 .05em}
+.js .nf .cifra img{animation:llega 1.2s var(--ease) backwards}
+.nf h1{margin-top:clamp(20px,3vw,34px);font-size:clamp(34px,5vw,64px)}
+.nf .sub{margin-inline:auto}.nf .acc{justify-content:center}
 </style></head><body>
 ${siteHeader()}
-<main id="contenido" class="nf"><div class="code" aria-hidden="true">404</div><h1>Esta página no existe</h1><p>La ruta que buscas no está disponible. Puede que el enlace esté roto o que la página se haya movido.</p><div class="btns"><a href="/" class="btn solid">Volver al inicio</a><a href="/#contacto" class="btn">Agendar llamada</a></div></main>
+<main id="contenido"><section class="por nf"><div class="in"><div class="cifra" role="img" aria-label="Error 404">4<img src="/landing/final.webp" width="800" height="1100" alt="">4</div><h1>Esta página no existe.</h1><p class="sub">Puede que el enlace esté roto o que la página se haya movido.</p><div class="acc"><a href="/" class="btn">Volver al inicio</a><a href="/demo" class="mas">Probar demo gratis<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></div></div></section></main>
 ${siteFooter()}
 <script>${MENU_JS}</script>
 ${PIXEL_IF_CONSENTED}</body></html>`;
 
-const PRIVACY_POLICY = `<!DOCTYPE html><html lang="es"><head>
+const PRIVACY_POLICY = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de Privacidad — Atiéndeme la Pyme</title>
@@ -233,7 +211,7 @@ const PRIVACY_POLICY = `<!DOCTYPE html><html lang="es"><head>
 <meta property="og:description" content="Política de privacidad de Atiéndeme la Pyme: qué datos recopilamos, cómo los usamos y tus derechos.">
 <meta property="og:url" content="https://atiendemelapyme.cl/privacidad">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
-${FONT_LINKS}
+${CLASE_JS}
 <style>
 ${THEME_CSS}
 ${PAGE_CSS}
@@ -241,24 +219,16 @@ ${PAGE_CSS}
 </head>
 <body>
 ${siteHeader()}
-<main id="contenido" class="wrap">
+<main id="contenido">
+<section class="por corta"><div class="in"><div class="tx"><p class="migas">Última actualización: 15 de diciembre de 2026</p><h1>Política de privacidad</h1><p class="sub">Qué datos recopilamos cuando interactúas con nuestros agentes de IA, para qué los usamos y cómo puedes ejercer tus derechos conforme a la normativa chilena.</p></div></div></section>
 
-  <section class="legal-hero">
-    <span class="sign-badge"><span class="dot"></span>Última actualización: 15 de diciembre de 2026</span>
-    <h1>Política de privacidad</h1>
-    <p class="sub">Qué datos recopilamos cuando interactúas con nuestros agentes de IA, para qué los usamos y cómo puedes ejercer tus derechos conforme a la normativa chilena.</p>
-  </section>
-
-  <section class="legal-body">
-
+  ${conIndice(`
     <div class="clause">
-      <span class="num">01</span>
       <h2>Quiénes somos</h2>
       <p>Atiéndeme la Pyme es un servicio de HIGH LIFE SpA, RUT 77.794.178-K ("nosotros"), responsable del tratamiento de los datos descritos en esta política, que ofrece agentes de inteligencia artificial para automatizar la atención al cliente de pequeñas y medianas empresas en Chile, a través de canales como WhatsApp, Instagram, Facebook Messenger y correo electrónico.</p>
     </div>
 
     <div class="clause">
-      <span class="num">02</span>
       <h2>Qué datos recopilamos</h2>
       <p>Cuando un usuario interactúa con nuestro asistente de IA a través de Instagram, Facebook Messenger, WhatsApp o el chat de nuestro sitio web, podemos recopilar:</p>
       <ul>
@@ -272,7 +242,6 @@ ${siteHeader()}
     </div>
 
     <div class="clause">
-      <span class="num">03</span>
       <h2>Para qué usamos los datos</h2>
       <ul>
         <li>Responder consultas sobre nuestros servicios de forma automatizada</li>
@@ -283,7 +252,6 @@ ${siteHeader()}
     </div>
 
     <div class="clause">
-      <span class="num">04</span>
       <h2>Con quién compartimos los datos</h2>
       <p>Para operar el servicio, utilizamos los siguientes proveedores externos:</p>
       <ul>
@@ -301,7 +269,6 @@ ${siteHeader()}
     </div>
 
     <div class="clause">
-      <span class="num">05</span>
       <h2>Almacenamiento y seguridad</h2>
       <p>Si nos envías una nota de voz por WhatsApp, la convertimos a texto para poder responderte. El audio se procesa en el momento y no se guarda: solo conservamos el texto transcrito, como parte de la conversación.</p>
       <p>Los proveedores indicados en la sección anterior tienen sus servidores fuera de Chile, por lo que los datos se transfieren al extranjero para poder prestar el servicio.</p>
@@ -309,7 +276,6 @@ ${siteHeader()}
     </div>
 
     <div class="clause">
-      <span class="num">06</span>
       <h2>Derechos del usuario (Ley N.° 19.628 de Chile)</h2>
       <p>De acuerdo con la Ley N.° 19.628 sobre Protección de la Vida Privada de Chile, el usuario tiene derecho a:</p>
       <ul>
@@ -322,42 +288,34 @@ ${siteHeader()}
     </div>
 
     <div class="clause">
-      <span class="num">07</span>
       <h2>Retención de datos</h2>
       <p>Conservamos datos mientras la relación esté activa o según lo requiera la ley. El usuario puede solicitar eliminación anticipada en cualquier momento.</p>
     </div>
 
     <div class="clause">
-      <span class="num">08</span>
       <h2>Menores de edad</h2>
       <p>Nuestros servicios están dirigidos a empresas y clientes adultos. No recopilamos intencionalmente datos de menores de 18 años.</p>
     </div>
 
     <div class="clause">
-      <span class="num">09</span>
       <h2>Cambios a esta política</h2>
       <p>Podemos actualizar esta política ocasionalmente. La fecha de "Última actualización" refleja la versión vigente.</p>
       <p>La Ley N.° 21.719 sobre protección de datos personales entrará en vigencia el 15 de octubre de 2027. Revisaremos esta política para adecuarla a esa ley antes de esa fecha.</p>
     </div>
 
     <div class="clause">
-      <span class="num">10</span>
       <h2>Contacto</h2>
       <p>Si tienes preguntas: <strong>hola@atiendemelapyme.cl</strong></p>
     </div>
-
-  </section>
-
-  <section class="legal-cta">
-    <p>¿Quieres ejercer tus derechos sobre tus datos o tienes dudas? Escríbenos y te respondemos el mismo día.</p>
-    <a href="mailto:hola@atiendemelapyme.cl" class="btn-primary">Escribir a hola@atiendemelapyme.cl</a>
-  </section>
+`)}
+<section class="sec duda"><div class="in"><h2>¿Dudas sobre tus datos?</h2><p class="lead">Para ejercer tus derechos o resolver una duda, escríbenos y te respondemos el mismo día.</p><div class="acc"><a class="btn" href="mailto:hola@atiendemelapyme.cl">hola@atiendemelapyme.cl</a></div></div></section>
 
 </main>
 ${siteFooter()}
 <script>
 ${MENU_JS}
 </script>
+${VIDA_JS}
 ${PIXEL_IF_CONSENTED}
 </body></html>
 `;
@@ -369,7 +327,7 @@ const OG_IMAGE_PNG_BASE64 = "iVBORw0KGgoAAAANSUhEUgAABLAAAAJ2CAIAAADAIuwLAACRmEl
 // Manual de onboarding para clientes nuevos (/onboarding). Página estática
 // autocontenida: las respuestas viven solo en el navegador del cliente
 // (localStorage), no se envían a ningún servidor. noindex.
-const ONBOARDING_HTML = `<!DOCTYPE html><html lang="es"><head>
+const ONBOARDING_HTML = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manual de Onboarding — Atiéndeme la Pyme</title>
@@ -377,204 +335,81 @@ const ONBOARDING_HTML = `<!DOCTYPE html><html lang="es"><head>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="${THEME_COLOR}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
-${FONT_LINKS}
+${CLASE_JS}
 <style>
 ${THEME_CSS}
 ${PAGE_CSS}
-/* onboarding: marco del sitio, pero el formulario se lee en letra normal */
-:root{--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
-.save-pill{color:var(--ok);font-size:11px;letter-spacing:.1em;opacity:0;transition:opacity 200ms var(--ease);}
-.save-pill.show{opacity:1;}
-.legal-hero .sub{font-family:var(--sans);font-size:15.5px;line-height:1.7;color:var(--muted);max-width:60ch;}
-.ob-rule{margin:24px 0 0;max-width:62ch;border:1px solid var(--line-hard);border-left:2px solid var(--accent);background:var(--panel);padding:14px 16px;font-family:var(--sans);font-size:14px;line-height:1.65;color:var(--muted);}
-.ob-rule b{color:var(--accent);font-family:var(--texto);margin-right:6px;}
-.ob-help{margin:18px 0 0;font-family:var(--sans);font-size:14px;color:var(--muted);}
-.ob-help a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
-
-/* navegación de pasos */
-.ob-jump{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);position:sticky;top:64px;background:var(--bg);z-index:20;}
-.ob-jump button{display:flex;min-height:44px;align-items:center;gap:8px;background:none;border:0;border-right:1px solid var(--line);color:var(--muted);font-family:var(--texto);font-size:11px;letter-spacing:.1em;padding:14px 16px;transition:color 150ms var(--ease),background 150ms var(--ease);}
-.ob-jump button:hover{color:var(--text);background:var(--panel);}
-.ob-jump button[aria-current="step"]{color:var(--ink);background:var(--accent);font-weight:700;}
-.ob-jump button i{width:7px;height:7px;background:var(--line-hard);opacity:.3;flex-shrink:0;}
-.ob-jump button.has-progress i{background:var(--accent);opacity:1;}
-.ob-jump button.is-done i{background:var(--ok);opacity:1;}
-.ob-jump button[aria-current="step"] i{background:var(--ink);opacity:1;}
-
-.ob-steps-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 40px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
-.ob-steps-foot .btn-primary,.ob-steps-foot .btn-ghost{padding:13px 22px;font-size:12px;}
-.ob-steps-foot button:disabled{opacity:.35;cursor:default;}
-.step-progress{flex:1;min-width:180px;display:flex;flex-direction:column;gap:7px;font-size:11px;letter-spacing:.08em;color:var(--muted);}
-.step-progress .done{color:var(--ok);}
-
-/* secciones */
-.block{padding:40px;border-bottom:1px solid var(--line);font-family:var(--sans);}
-.block .num{display:inline-block;font-family:var(--texto);font-size:11px;letter-spacing:.1em;color:var(--muted);border:1px solid var(--line-hard);padding:4px 10px;}
-.block h2{margin:14px 0 0;font-weight:600;letter-spacing:-.03em;font-size:26px;font-weight:700;letter-spacing:-0.01em;color:var(--accent);}
-.block .intro{margin:12px 0 0;max-width:62ch;font-size:15.5px;line-height:1.7;color:var(--muted);}
-h3.sub{margin:36px 0 14px;font-family:var(--texto);font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:400;}
-h3.sub b{color:var(--accent);font-weight:400;}
-
-/* preguntas y campos */
-.field-group{margin:0 0 22px;max-width:640px;}
-.field-group .q{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:16px;line-height:1.45;color:var(--text);}
-.field-group .q .filled-dot{width:7px;height:7px;background:var(--line-hard);flex-shrink:0;opacity:.3;transition:background 150ms var(--ease),opacity 150ms var(--ease);}
-.field-group .q .filled-dot.on{background:var(--ok);opacity:1;}
-.tag-ess{font-family:var(--texto);font-size:11px;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent);padding:1px 6px;}
-.field-group .hint{margin:6px 0 10px;font-size:14px;line-height:1.6;color:var(--muted);}
-.field-group input[type=text],.field-group textarea{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);font-family:var(--sans);font-size:15px;padding:12px 13px;transition:border-color 150ms var(--ease);}
-.field-group textarea{min-height:92px;resize:vertical;line-height:1.6;}
-.field-group input[type=text]:focus,.field-group textarea:focus{outline:none;border-color:var(--accent);}
-.field-group ::placeholder{color:var(--muted2);}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:640px;}
-
-details.what{margin-top:10px;font-size:14px;color:var(--muted);}
-details.what summary{cursor:pointer;color:var(--accent);text-underline-offset:3px;}
-details.what summary:hover{text-decoration:underline;}
-details.what p{margin:8px 0 0;line-height:1.65;max-width:60ch;border-left:1px solid var(--line-hard);padding-left:12px;}
-
-/* opciones rápidas */
-.chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;}
-.chips .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);padding:9px 13px;font-size:14px;color:var(--text);cursor:pointer;transition:border-color 150ms var(--ease),background 150ms var(--ease);}
-.chips .chip:hover{border-color:var(--muted);}
-.chips .chip input{appearance:none;-webkit-appearance:none;width:13px;height:13px;border:2px solid var(--line-hard);background:transparent;cursor:pointer;flex-shrink:0;}
-.chips .chip input:checked{background:var(--accent);border-color:var(--accent);}
-.chips .chip:has(input:checked){border-color:var(--accent);background:rgba(232,163,61,.08);}
-
-/* casillas */
-.checklist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:760px;}
-.check-item{border-bottom:1px solid var(--line);transition:background 150ms var(--ease);}
-/* Toda la fila (casilla + texto) es el <label>: se marca tocando cualquier parte. */
-.check-item label{display:flex;gap:14px;align-items:flex-start;padding:14px 4px;cursor:pointer;}
-.check-item:hover{background:var(--panel);}
-.check-item input{appearance:none;-webkit-appearance:none;width:17px;height:17px;margin:2px 0 0;flex-shrink:0;border:2px solid var(--line-hard);background:var(--bg);cursor:pointer;position:relative;}
-.check-item input:checked{background:var(--accent);border-color:var(--accent);}
-.check-item input:checked::after{content:'';position:absolute;left:4px;top:0;width:4px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);}
-.check-item .label-txt{font-size:15px;line-height:1.55;color:var(--text);}
-.check-item input:checked ~ .label-txt{color:var(--muted2);}
-.check-item .sub-note{display:block;color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:5px;}
-
-.note{margin:22px 0 0;max-width:62ch;font-size:14px;line-height:1.7;color:var(--muted);border-left:1px solid var(--line-hard);padding-left:14px;}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:62ch;}
-.steps li{display:flex;gap:14px;font-size:15px;line-height:1.6;color:var(--muted);}
-.steps .n{font-family:var(--texto);color:var(--accent);font-size:11px;letter-spacing:.1em;flex-shrink:0;padding-top:4px;}
-
-/* tabla de páginas */
-.table-scroll{overflow-x:auto;margin-top:6px;}
-table.matrix{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px;}
-table.matrix th,table.matrix td{border-bottom:1px solid var(--line);text-align:left;padding:12px 10px;}
-table.matrix th{font-family:var(--texto);font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:400;}
-table.matrix td:first-child{color:var(--text);}
-table.matrix input[type=text]{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--muted);font-family:var(--sans);font-size:14px;padding:5px 0;}
-table.matrix input[type=text]:focus{outline:none;border-bottom-color:var(--accent);}
-table.matrix select{background:var(--panel);color:var(--text);border:1px solid var(--line);font-family:var(--sans);font-size:14px;padding:6px 8px;}
-table.matrix select:focus{outline:none;border-color:var(--accent);}
-
-/* resumen */
-.summary-grid{display:grid;gap:0;margin:20px 0 0;border-top:1px solid var(--line);max-width:640px;}
-.summary-row{border-bottom:1px solid var(--line);padding:14px 4px;}
-.summary-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
-.summary-row .name{font-size:15px;color:var(--text);}
-.summary-row .stat{font-family:var(--texto);font-size:12px;color:var(--muted);}
-.summary-row .stat.done{color:var(--ok);}
-.bar-track{display:block;height:3px;background:var(--line);margin-top:9px;}
-.bar-fill{display:block;height:100%;background:var(--accent);width:0;transition:width 200ms var(--ease);}
-
-.ob-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;}
-.btn-ghost{display:inline-block;background:var(--bg);color:var(--text);border:2px solid var(--line-hard);font-family:var(--texto);font-size:13px;font-weight:700;letter-spacing:.1em;padding:16px 30px;transition:background 150ms var(--ease),color 150ms var(--ease);}
-.btn-ghost:hover{background:var(--text);color:var(--ink);}
-.export-out{display:none;width:100%;max-width:760px;min-height:220px;margin-top:18px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.7;padding:14px;white-space:pre-wrap;}
-.legal-cta p{font-family:var(--sans);font-size:15px;}
-
-@media (max-width:640px){
-  .block{padding:28px 20px;}
-  .ob-steps-foot{padding:18px 20px;}
-  .ob-jump{top:59px;}
-  .ob-jump button{flex:1 1 auto;justify-content:center;min-height:44px;padding:12px 10px;font-size:11px;}
-  .field-row{grid-template-columns:1fr;}
-  .ob-actions .btn-primary,.ob-actions .btn-ghost{width:100%;text-align:center;}
-  .ob-steps-foot .btn-primary,.ob-steps-foot .btn-ghost{flex:1;}
-}
-
-/* onboarding con el diseño del sitio */
-.ob-rule{border:1px solid var(--linea);border-radius:18px;background:var(--blanco);font-family:var(--texto);font-size:16px;color:var(--ink)}
-.ob-rule b{color:var(--rojo);font-family:var(--texto);font-weight:600}
-.ob-help a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px}
-.ob-jump{top:52px;gap:8px;padding:12px 0;border-bottom:0;background:var(--am)}
-.ob-jump button{border:1px solid var(--linea);border-radius:999px;background:var(--blanco);color:var(--ink);font:600 15px var(--texto);letter-spacing:0;text-transform:none;padding:8px 16px}
-.ob-jump button:hover{background:var(--am);color:var(--ink)}
-.ob-jump button[aria-current="step"]{background:var(--ink);color:var(--am)}
-.ob-jump button i{border-radius:50%;background:var(--ink)}
-.ob-jump button[aria-current="step"] i{background:var(--am)}
-.block{margin-top:18px;background:var(--blanco);border:1px solid var(--linea);border-radius:18px;padding:36px clamp(20px,4vw,40px);font-family:var(--texto)}
-.block .num{border:0;border-radius:999px;background:var(--rojo);color:var(--blanco);font:600 14px var(--texto);letter-spacing:0;text-transform:none;padding:4px 12px}
-.block h2{font-weight:600;letter-spacing:-.03em;font-size:clamp(32px,4vw,44px);line-height:1;color:var(--ink)}
-.block .intro{font-size:17px;color:var(--ink)}
-h3.sub{font:600 24px/1.1 var(--texto);letter-spacing:0;color:var(--ink);margin:36px 0 14px}
-.field-group .q{font-weight:600}
-.field-group .q .filled-dot{border-radius:50%;background:var(--ink)}
-.tag-ess{font:600 12px var(--texto);letter-spacing:.02em;color:var(--blanco);background:var(--rojo);border:0;border-radius:999px;padding:2px 10px}
-.field-group .hint{color:var(--suave)}
-.field-group input[type=text],.field-group textarea{background:#fff;border:1px solid var(--linea);border-radius:12px;color:var(--ink);font-family:var(--texto);font-size:16px}
-.field-group input[type=text]:focus,.field-group textarea:focus{outline:3px solid var(--rojo);outline-offset:2px;border-color:var(--ink)}
-details.what summary{color:var(--rojo);font-weight:600}
-.chips .chip{border:1px solid var(--linea);border-radius:999px;background:#fff;font-weight:700}
-.chips .chip input{border-radius:4px;border-color:var(--ink)}
-.chips .chip input:checked{background:var(--rojo);border-color:var(--rojo)}
-.chips .chip:has(input:checked){border-color:var(--rojo);background:color-mix(in srgb,var(--rojo) 12%,#fff)}
-.checklist{border-top:1px solid var(--linea)}
-.check-item{border-bottom:1px solid var(--linea)}
-.check-item:hover{background:color-mix(in srgb,var(--am) 25%,transparent)}
-.check-item input{border:1px solid var(--linea);border-radius:5px;background:#fff;width:22px;height:22px}
-.check-item input:checked{background:var(--rojo);border-color:var(--rojo)}
-.check-item input:checked::after{left:5px;top:1px;width:5px;height:10px;border-color:var(--blanco)}
-.check-item .label-txt{font-size:16px;font-weight:700}
-.note{border-left:4px solid var(--rojo);color:var(--ink)}
-.steps .n{font:600 14px var(--texto);color:var(--rojo)}
-table.matrix th{font:600 13px var(--texto);letter-spacing:.02em;color:var(--ink)}
-table.matrix select{background:#fff;border:1px solid var(--linea);border-radius:8px}
-.summary-row .stat{font-family:var(--texto);font-weight:600}
-.bar-track{height:8px;border-radius:999px;background:var(--gris);border:1px solid var(--linea)}
-.bar-fill{background:var(--rojo)}
-.ob-steps-foot{border-bottom:0;padding:22px 0}
-.btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--linea);border-radius:99px;background:var(--blanco);color:var(--ink);font:600 16px var(--texto);letter-spacing:0;text-transform:none;padding:12px 20px;cursor:pointer}
-.btn-ghost:hover{background:var(--am);color:var(--ink)}
-.ob-steps-foot .btn-primary,.ob-steps-foot .btn-ghost{font-size:16px;padding:12px 20px}
-.step-progress{font:600 13px var(--texto);letter-spacing:0;text-transform:none;color:var(--ink)}
-.export-out{background:#fff;border:1px solid var(--linea);border-radius:12px;color:var(--ink);font-family:var(--texto)}
-.save-pill{font:600 13px var(--texto);letter-spacing:0;text-transform:none}
-@media (max-width:640px){.ob-jump{top:72px}.block{}.ob-steps-foot{padding:18px 0}}
-.legal-hero .sub,.ob-help{color:var(--cl)}
+/* onboarding: pasos fijos a la izquierda y el formulario en una columna */
+.ob-help{margin-top:26px;color:var(--cl)}
 .ob-help a{color:#fff}
-.ob-steps-foot .btn-primary,.ob-steps-foot .btn-ghost{white-space:nowrap;font-size:15px}
+.ob .in{display:grid;grid-template-columns:236px minmax(0,680px);justify-content:space-between;gap:clamp(36px,6vw,88px);align-items:start}
+.ob-lado{position:sticky;top:92px}
+.ob-jump{display:grid;gap:4px}
+.ob-jump button{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 16px 8px 10px;border:0;border-radius:99px;background:none;color:var(--gr);font-size:17px;font-weight:500;letter-spacing:-.016em;text-align:left;cursor:pointer;transition:background-color .2s,color .2s}
+.ob-jump button:hover{background:var(--fo);color:var(--az)}
+.ob-jump i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--lu);color:var(--gr);font-size:15px;font-style:normal;font-weight:600;transition:background-color .2s,color .2s}
+.ob-jump button[aria-current="step"]{background:var(--fo);color:var(--az);font-weight:600}
+.ob-jump button[aria-current="step"] i{background:var(--ro);color:#fff}
+.ob-jump button.has-progress:not([aria-current]) i{background:var(--pa);color:var(--ro2)}
+.ob-jump button.is-done:not([aria-current]) i{background:var(--az);color:#fff}
+.step-progress{display:block;margin:26px 10px 0;font-size:15px;color:var(--gr)}.step-progress .done{color:#1F7A45;font-weight:600}
+.bar-track{display:block;height:6px;border-radius:9px;background:var(--lu);margin-bottom:12px;overflow:hidden}.bar-fill{display:block;height:100%;width:0;border-radius:9px;background:var(--ro);transition:width .5s var(--ease)}
+.save-pill{display:inline-block;margin:10px 10px 0;font-size:15px;font-weight:500;color:#1F7A45;opacity:0;transition:opacity .25s}.save-pill.show{opacity:1}
+.js .block:not([hidden]){animation:asoma .55s var(--ease) backwards}
+.block .num{display:none}.block h2{font-size:clamp(38px,5vw,60px)}
+.block .intro{margin-top:16px;font-size:clamp(19px,1.7vw,21px);line-height:1.45;color:var(--gr)}
+h3.sub{margin:60px 0 20px;font-size:27px}
+.field-group{margin-bottom:30px}.field-group .q{font-size:18px;font-weight:600;letter-spacing:-.018em;line-height:1.35}.filled-dot{display:none}
+.tag-ess{margin-left:6px;color:var(--ro);font-size:15px;font-weight:500}
+.hint{margin-top:4px;color:var(--gr);font-size:16px;line-height:1.45}
+.field-group input[type=text],.field-group textarea{display:block;width:100%;min-height:56px;margin-top:12px;padding:14px 18px;border:1px solid transparent;border-radius:16px;background:var(--fo);color:var(--az);font:400 17px/1.45 var(--texto);letter-spacing:-.012em;transition:background-color .2s,border-color .2s}
+.field-group textarea{min-height:116px;resize:vertical}.field-group ::placeholder{color:#74747C}
+.field-group input[type=text]:hover,.field-group textarea:hover{border-color:var(--li)}
+.field-group input[type=text]:focus,.field-group textarea:focus{outline:2px solid var(--ro);outline-offset:0;border-color:transparent;background:#fff}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:end}
+details.what{margin:14px 0 0}details.what summary{display:inline-flex;align-items:center;min-height:44px;list-style:none;cursor:pointer;color:var(--ro);font-size:16px}details.what summary::-webkit-details-marker{display:none}details.what summary:hover{text-decoration:underline;text-underline-offset:4px}details.what p,details.what ol{margin:4px 0 0;color:var(--gr);font-size:16px;line-height:1.5}details.what ol{padding-left:22px;display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.chip{position:relative;display:flex;align-items:center;min-height:46px;padding:10px 20px;border-radius:99px;background:var(--fo);font-size:16px;font-weight:500;cursor:pointer;transition:background-color .2s,color .2s}.chip:hover{background:var(--lu)}.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.chip:has(input:checked){background:var(--az);color:#fff}.chip:has(:focus-visible){outline:3px solid var(--ro);outline-offset:3px}
+.checklist{display:grid;gap:10px}.checklist+.field-row,.checklist+.field-group{margin-top:34px}.check-item label{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border-radius:18px;background:var(--fo);cursor:pointer;transition:background-color .2s}.check-item label:hover{background:#EDEDF0}.check-item label:has(input:checked){background:var(--pa)}
+.check-item input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:26px;height:26px;margin:0;border:1.5px solid #8A8A92;border-radius:8px;background:#fff;cursor:pointer;transition:background-color .2s,border-color .2s}.check-item input:checked{background:var(--ro);border-color:var(--ro)}.check-item input:checked::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.label-txt{padding-top:1px;font-size:17px;font-weight:500;line-height:1.4}.sub-note{display:block;margin-top:4px;font-size:16px;font-weight:400;color:var(--gr)}.check-item label:has(input:checked) .sub-note{color:var(--pt)}
+.ob-rule{margin-top:36px;padding:22px 24px;border-radius:20px;background:var(--pa);color:var(--pt);font-size:16px;line-height:1.5}.ob-rule b{color:var(--az);font-weight:600}
+.note{margin-top:26px;color:var(--gr);font-size:16px;line-height:1.5}.note:empty{display:none}
+.table-scroll{margin-top:16px}table.matrix{width:100%;border-collapse:collapse;font-size:17px}table.matrix th{padding:0 0 10px;text-align:left;font-size:15px;font-weight:500;color:var(--gr)}table.matrix td{padding:9px 12px 9px 0;border-top:1px solid var(--li)}table.matrix td:first-child{font-weight:500}table.matrix td:last-child{padding-right:0;width:38%}
+table.matrix select,table.matrix input{width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:var(--fo);color:var(--az);font:400 16px var(--texto)}
+.summary-grid{margin-top:36px}.summary-row{padding:20px 0;border-top:1px solid var(--li)}.summary-row:last-child{border-bottom:1px solid var(--li)}.summary-head{display:flex;justify-content:space-between;gap:16px;margin-bottom:12px}.summary-head .name{font-size:20px;font-weight:600;letter-spacing:-.02em}.summary-head .stat{color:var(--gr);font-variant-numeric:tabular-nums}.summary-head .stat.done{color:#1F7A45}.summary-row .bar-track{margin:0}
+.ob-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.ob-actions button,.ob-pie button{border:0;font:500 17px/1.2 var(--texto);letter-spacing:-.016em;cursor:pointer}.btn.cla{background:var(--fo);color:var(--az)}.btn.cla:hover{background:var(--lu);color:var(--az)}.ob button:disabled{opacity:.35;cursor:default;transform:none}
+.export-out{display:none;width:100%;min-height:220px;margin-top:20px;padding:18px;border:1px solid var(--li);border-radius:16px;background:#fff;color:var(--az);font:400 15px/1.5 var(--texto)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:p}.steps li{counter-increment:p;display:flex;gap:18px;padding:18px 0;border-top:1px solid var(--li);line-height:1.45}.steps li::before{content:counter(p);font-weight:600;color:var(--ro)}.steps .n{display:none}
+.ob-pie{display:flex;justify-content:space-between;gap:12px;margin-top:60px;padding-top:26px;border-top:1px solid var(--li)}.ob-pie .btn{min-height:52px;padding-inline:28px}
+@media(max-width:834px){.ob .in{grid-template-columns:minmax(0,1fr);gap:36px}.ob{padding-top:0}.ob-lado{top:52px;z-index:20;margin-inline:-22px;padding:12px 22px 14px;background:#fff;border-bottom:1px solid var(--li)}.ob-jump{display:flex;gap:6px;overflow-x:auto;margin-inline:-22px;padding-inline:22px;scrollbar-width:none}.ob-jump button{flex:none;min-height:44px;font-size:16px}.step-progress{display:flex;align-items:center;gap:14px;margin:10px 0 0;font-size:14px;white-space:nowrap}.step-progress .bar-track{flex:1;margin:0}.save-pill{position:absolute;right:22px;bottom:-34px;margin:0;padding:3px 12px;border-radius:99px;background:#fff;font-size:14px}.ob .block{scroll-margin-top:170px}}
+@media(max-width:560px){.field-row{grid-template-columns:minmax(0,1fr)}.ob-actions .btn{width:100%}.ob-pie .btn{flex:1}table.matrix thead{display:none}table.matrix tr{display:grid;grid-template-columns:1fr 132px;gap:8px 12px;padding:14px 0;border-top:1px solid var(--li);align-items:center}table.matrix td{padding:0;border:0}table.matrix td:last-child{grid-column:1/-1;width:auto}}
 </style>
 </head>
 <body>
 ${siteHeader()}
-<main id="contenido" class="wrap">
-
-  <section class="legal-hero">
-    <span class="sign-badge"><span class="dot"></span><span id="progressPill">Paso 1 de 5</span></span>
-    <h1>Manual de onboarding</h1>
-    <p class="sub">Esto es lo que necesitamos para poner en marcha tu proyecto. Vamos por partes: una sección a la vez, y se guarda solo en tu navegador. Puedes cerrar la página y volver cuando quieras. <span class="save-pill" id="savePill">guardado ✓</span></p>
-    <div class="ob-rule"><b>Importante:</b> Nunca escribas contraseñas ni claves acá. Para darnos acceso, nos invitas desde tu propia cuenta o usamos un gestor de contraseñas compartido: te explicamos cómo en el paso 1.</div>
-    <p class="ob-help">¿Prefieres contárnoslo hablando? <a href="https://wa.me/56922053594?text=Hola%2C%20quiero%20llenar%20el%20manual%20de%20onboarding%20con%20ustedes" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y lo llenamos juntos.</p>
-  </section>
-
+<main id="contenido">
+<section class="por corta"><div class="in"><div class="tx"><p class="migas">Manual de onboarding, <span id="progressPill">Paso 1 de 5</span></p><h1>Cuéntanos cómo funciona tu negocio.</h1><p class="sub">Es lo que necesitamos para poner en marcha tu asistente. Vamos por partes y se guarda solo en tu navegador: puedes cerrar la página y volver cuando quieras.</p><p class="ob-help">¿Prefieres contárnoslo hablando? <a href="https://wa.me/56922053594?text=Hola%2C%20quiero%20llenar%20el%20manual%20de%20onboarding%20con%20ustedes" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y lo llenamos juntos.</p></div></div></section>
+<section class="sec ob"><div class="in">
+  <div class="ob-lado">
   <nav class="ob-jump" id="stepNav" aria-label="Pasos del manual">
-    <button type="button" data-goto="0"><i></i>1. Accesos</button>
-    <button type="button" data-goto="1"><i></i>2. Tu marca</button>
-    <button type="button" data-goto="2"><i></i>3. Tu asistente</button>
-    <button type="button" data-goto="3"><i></i>4. Redes</button>
-    <button type="button" data-goto="4"><i></i>5. Enviar</button>
+    <button type="button" data-goto="0"><i>1</i>Accesos</button>
+    <button type="button" data-goto="1"><i>2</i>Tu marca</button>
+    <button type="button" data-goto="2"><i>3</i>Tu asistente</button>
+    <button type="button" data-goto="3"><i>4</i>Redes</button>
+    <button type="button" data-goto="4"><i>5</i>Enviar</button>
   </nav>
+  <div class="step-progress"><span class="bar-track"><span class="bar-fill" id="stepBar"></span></span><span id="essentialHint"></span></div>
+  <span class="save-pill" id="savePill">Guardado</span>
+  </div>
+  <div>
+  <div class="ob-rule" style="margin:0 0 48px"><b>Nunca escribas contraseñas ni claves acá.</b> Para darnos acceso nos invitas desde tu propia cuenta o usamos un gestor de contraseñas compartido: te explicamos cómo en el paso 1.</div>
 
   <section class="block" id="s1" data-step data-section="Accesos y Credenciales">
     <span class="num">Paso 1 de 5</span>
     <h2>Accesos</h2>
     <p class="intro">Para trabajar en tu sitio necesitamos poder entrar a donde vive hoy. Si no sabes alguna respuesta, déjala en blanco: la vemos juntos.</p>
 
-    <h3 class="sub">tu dirección en internet</h3>
+    <h3 class="sub">Tu dirección en internet</h3>
     <div class="field-group">
       <div class="q"><span class="filled-dot" data-dot="s1-dom"></span>¿Cuál es tu página web? <span class="tag-ess">esencial</span></div>
       <p class="hint">Escríbela como la busca la gente. Si todavía no tienes, escribe "no tengo".</p>
@@ -592,18 +427,18 @@ ${siteHeader()}
       <input type="text" data-id="s1-cms" placeholder="WordPress, Shopify, Wix, no lo sé..." aria-label="Con qué está hecho tu sitio actual">
     </div>
 
-    <h3 class="sub">cómo nos darás acceso</h3>
+    <h3 class="sub">Cómo nos darás acceso</h3>
     <ul class="checklist">
       <li class="check-item"><label><input type="checkbox" data-id="s1-invite"><span class="label-txt">Los invito desde mi cuenta, como se invita a alguien a un documento<span class="sub-note">Es la forma que preferimos: así nunca compartes tu contraseña</span></span></label></li>
       <li class="check-item"><label><input type="checkbox" data-id="s1-pwmanager"><span class="label-txt">Prefiero usar un gestor de contraseñas compartido<span class="sub-note">Tipo 1Password o Bitwarden. Si no usas ninguno, mejor la opción de arriba</span></span></label></li>
-      <li class="check-item"><label><input type="checkbox" data-id="s1-helpaccess"><span class="label-txt">No sé cómo dar acceso — necesito que me guíen</span></label></li>
+      <li class="check-item"><label><input type="checkbox" data-id="s1-helpaccess"><span class="label-txt">No sé cómo dar acceso, necesito que me guíen</span></label></li>
     </ul>
     <div class="ob-rule"><b>Importante:</b> No escribas contraseñas ni claves en esta página bajo ningún motivo.</div>
 
-    <h3 class="sub">estadísticas de visitas</h3>
+    <h3 class="sub">Estadísticas de visitas</h3>
     <ul class="checklist">
       <li class="check-item"><label><input type="checkbox" data-id="s1-ga"><span class="label-txt">Ya mido las visitas de mi sitio y puedo darles acceso<span class="sub-note">Google Analytics o Search Console</span></span></label></li>
-      <li class="check-item"><label><input type="checkbox" data-id="s1-noanalytics"><span class="label-txt">No mido nada todavía — háganlo ustedes y déjenme como dueño</span></label></li>
+      <li class="check-item"><label><input type="checkbox" data-id="s1-noanalytics"><span class="label-txt">No mido nada todavía, háganlo ustedes y déjenme como dueño</span></label></li>
     </ul>
   </section>
 
@@ -612,7 +447,7 @@ ${siteHeader()}
     <h2>Tu marca</h2>
     <p class="intro">Con esto armamos la cara de tu negocio: lo que ve un cliente cuando entra a tu sitio.</p>
 
-    <h3 class="sub">lo básico</h3>
+    <h3 class="sub">Lo básico</h3>
     <div class="field-group">
       <div class="q"><span class="filled-dot" data-dot="s2-name"></span>¿Cómo se llama tu negocio? <span class="tag-ess">esencial</span></div>
       <input type="text" data-id="s2-name" data-essential placeholder="Nombre con el que te conocen" aria-label="Nombre del negocio">
@@ -628,7 +463,7 @@ ${siteHeader()}
       <textarea data-id="s2-products" data-essential placeholder="Ej: Torta de chocolate, 8 personas, $25.000" aria-label="Qué vendes"></textarea>
     </div>
 
-    <h3 class="sub">cómo te contactan</h3>
+    <h3 class="sub">Cómo te contactan</h3>
     <div class="field-row">
       <div class="field-group">
         <div class="q"><span class="filled-dot" data-dot="s2-phone"></span>Teléfono <span class="tag-ess">esencial</span></div>
@@ -654,11 +489,11 @@ ${siteHeader()}
       <input type="text" data-id="s2-social" placeholder="@tucuenta en Instagram, Facebook, TikTok..." aria-label="Redes sociales">
     </div>
 
-    <h3 class="sub">imágenes y colores</h3>
+    <h3 class="sub">Imágenes y colores</h3>
     <ul class="checklist">
       <li class="check-item"><label><input type="checkbox" data-id="s2-logo"><span class="label-txt">Tengo mi logo y se los voy a enviar<span class="sub-note">El archivo de mejor calidad que tengas; si solo tienes el de Instagram, sirve igual para empezar</span></span></label></li>
       <li class="check-item"><label><input type="checkbox" data-id="s2-photos"><span class="label-txt">Tengo fotos de mi negocio y se las voy a enviar<span class="sub-note">Productos, local, equipo. Fotos reales de celular funcionan mejor que fotos de banco de imágenes</span></span></label></li>
-      <li class="check-item"><label><input type="checkbox" data-id="s2-nophotos"><span class="label-txt">No tengo fotos ni logo — quiero ver qué alternativas hay</span></label></li>
+      <li class="check-item"><label><input type="checkbox" data-id="s2-nophotos"><span class="label-txt">No tengo fotos ni logo, quiero ver qué alternativas hay</span></label></li>
     </ul>
     <div class="field-row">
       <div class="field-group">
@@ -672,7 +507,7 @@ ${siteHeader()}
       </div>
     </div>
 
-    <h3 class="sub">qué páginas quieres</h3>
+    <h3 class="sub">Qué páginas quieres</h3>
     <p class="hint" style="margin-bottom:10px;">Si no sabes, deja "por definir": lo proponemos nosotros.</p>
     <div class="table-scroll">
       <table class="matrix">
@@ -696,7 +531,7 @@ ${siteHeader()}
     <h2>Tu asistente</h2>
     <p class="intro">Acá decides cómo responde tu asistente y qué sabe de tu negocio. Es lo que más diferencia un buen asistente de uno genérico.</p>
 
-    <h3 class="sub">cómo habla</h3>
+    <h3 class="sub">Cómo habla</h3>
     <div class="field-group">
       <div class="q">Marca todo lo que calce con tu negocio</div>
       <ul class="chips">
@@ -721,7 +556,7 @@ ${siteHeader()}
       </div>
     </div>
 
-    <h3 class="sub">lo que más te preguntan</h3>
+    <h3 class="sub">Lo que más te preguntan</h3>
     <div class="field-group">
       <div class="q"><span class="filled-dot" data-dot="s3-faq"></span>Escribe las 3 preguntas que más te hacen, con tu respuesta <span class="tag-ess">esencial</span></div>
       <p class="hint">Tal como las responderías por WhatsApp. Si después quieres agregar más, mejor todavía.</p>
@@ -743,7 +578,7 @@ ${siteHeader()}
       </div>
     </div>
 
-    <h3 class="sub">qué quieres que haga</h3>
+    <h3 class="sub">Qué quieres que haga</h3>
     <ul class="checklist">
       <li class="check-item"><label><input type="checkbox" data-id="s3-uc1"><span class="label-txt">Responder las preguntas de siempre</span></label></li>
       <li class="check-item"><label><input type="checkbox" data-id="s3-uc2"><span class="label-txt">Recomendar productos o servicios</span></label></li>
@@ -753,7 +588,7 @@ ${siteHeader()}
       <li class="check-item"><label><input type="checkbox" data-id="s3-uc6"><span class="label-txt">Pedir el contacto de quien escribe, para que tú lo sigas después</span></label></li>
     </ul>
 
-    <h3 class="sub">cuándo te pasa la conversación a ti</h3>
+    <h3 class="sub">Cuándo te pasa la conversación a ti</h3>
     <div class="field-group">
       <div class="q"><span class="filled-dot" data-dot="s3-escal"></span>¿En qué casos prefieres responder tú?</div>
       <p class="hint">Ej: reclamos, descuentos, pedidos grandes, cualquier cosa que no esté clara.</p>
@@ -784,15 +619,15 @@ ${siteHeader()}
     <p class="intro" id="s4intro">Para que el asistente conteste los mensajes que te llegan por Instagram, Facebook y WhatsApp, conectamos tus cuentas de forma oficial. Este paso lo hacemos juntos en una llamada; acá solo queremos saber cómo estás parado.</p>
 
     <div data-personal hidden>
-      <h3 class="sub">conecta tu instagram o facebook</h3>
+      <h3 class="sub">Conecta tu Instagram o Facebook</h3>
       <p class="hint">Tocas el botón, inicias sesión en Instagram o Facebook y aceptas. Se abre en otra pestaña; cuando termines, vuelve acá.</p>
       <div class="ob-actions">
-        <a class="btn-primary" data-connect="connect" target="_blank" rel="noopener">Conectar Instagram</a>
-        <a class="btn-ghost" data-connect="connect-facebook" target="_blank" rel="noopener">Conectar Página de Facebook</a>
+        <a class="btn" data-connect="connect" target="_blank" rel="noopener">Conectar Instagram</a>
+        <a class="btn cla" data-connect="connect-facebook" target="_blank" rel="noopener">Conectar Página de Facebook</a>
       </div>
       <p class="note" id="obCuentas" aria-live="polite"></p>
 
-      <h3 class="sub">tu agenda</h3>
+      <h3 class="sub">Tu agenda</h3>
       <div class="field-group">
         <div class="q"><span class="filled-dot" data-dot="s4-calendar"></span>¿Qué Gmail usas para tu Google Calendar?</div>
         <p class="hint">Solo si quieres que el asistente agende horas por ti. Si no usas Google Calendar, déjalo en blanco.</p>
@@ -803,23 +638,23 @@ ${siteHeader()}
           <li>Entra a calendar.google.com desde un computador, con ese Gmail.</li>
           <li>A la izquierda, en "Mis calendarios", pasa el mouse sobre tu calendario, toca los tres puntos y elige "Configuración y uso compartido".</li>
           <li>En "Compartir con personas o grupos específicos", toca "Agregar personas", escribe <b data-google>nuestra cuenta</b> y elige el permiso <b>Hacer cambios en los eventos</b>.</li>
-          <li>Toca "Enviar". Vuelve acá y revisa que diga ✅.</li>
+          <li>Toca "Enviar". Vuelve acá y revisa que diga que está listo.</li>
         </ol>
       </details>
-      <div class="ob-actions"><button type="button" class="btn-ghost" id="obCheck">Revisar mi calendario</button></div>
+      <div class="ob-actions"><button type="button" class="btn cla" id="obCheck">Revisar mi calendario</button></div>
       <p class="note" id="obCalendario" aria-live="polite"></p>
     </div>
 
-    <h3 class="sub">instagram y facebook</h3>
+    <h3 class="sub">Instagram y Facebook</h3>
     <ul class="checklist">
       <li class="check-item"><label><input type="checkbox" data-id="s4-fbadmin"><span class="label-txt">Soy el dueño o administrador de mi página de Facebook</span></label></li>
       <li class="check-item"><label><input type="checkbox" data-id="s4-igpro"><span class="label-txt">Mi Instagram es cuenta de empresa o creador<span class="sub-note">No es la cuenta personal. Se cambia gratis desde la app, en Configuración</span></span></label></li>
       <li class="check-item"><label><input type="checkbox" data-id="s4-iglinked"><span class="label-txt">Mi Instagram está vinculado a mi página de Facebook</span></label></li>
-      <li class="check-item"><label><input type="checkbox" data-id="s4-nosenada"><span class="label-txt">No sé en qué estado están mis cuentas — revísenlo conmigo</span></label></li>
+      <li class="check-item"><label><input type="checkbox" data-id="s4-nosenada"><span class="label-txt">No sé en qué estado están mis cuentas, revísenlo conmigo</span></label></li>
     </ul>
     <details class="what"><summary>¿Por qué me piden esto?</summary><p>Meta (la dueña de Instagram, Facebook y WhatsApp) solo deja que un asistente responda mensajes si la cuenta es de empresa y tú autorizas la conexión. Nosotros nunca te pedimos tu contraseña: tú aceptas desde tu propia cuenta y puedes desconectarnos cuando quieras.</p></details>
 
-    <h3 class="sub">whatsapp</h3>
+    <h3 class="sub">WhatsApp</h3>
     <div class="field-group">
       <div class="q"><span class="filled-dot" data-dot="s4-wanumber"></span>¿Qué número usarías para el asistente?</div>
       <p class="hint">Mejor uno distinto al personal. Puede ser un número nuevo o el del negocio.</p>
@@ -840,22 +675,22 @@ ${siteHeader()}
     <div class="summary-grid" id="summaryGrid"></div>
 
     <div data-personal hidden>
-      <h3 class="sub">envíanos tus respuestas</h3>
+      <h3 class="sub">Envíanos tus respuestas</h3>
       <p class="note" style="margin-top:0;">Nos llegan directo, no tienes que copiar nada. Puedes volver a enviarlas si después completas algo más.</p>
-      <div class="ob-actions"><button type="button" class="btn-primary" id="obSend">Enviar a Atiéndeme la Pyme</button></div>
+      <div class="ob-actions"><button type="button" class="btn" id="obSend">Enviar a Atiéndeme la Pyme</button></div>
       <p class="note" id="obSent" aria-live="polite"></p>
     </div>
 
     <h3 class="sub" data-generic>Cómo nos lo envías</h3>
     <p class="note" style="margin-top:0;" data-generic>Tus respuestas están guardadas solo en este navegador, así que hay que enviárnoslas: presiona copiar y pégalas en un correo o WhatsApp.</p>
     <div class="ob-actions">
-      <button class="btn-primary" id="exportBtn">Copiar mis respuestas</button>
-      <a class="btn-ghost" href="https://wa.me/56922053594?text=Hola%2C%20te%20env%C3%ADo%20mis%20respuestas%20del%20manual%20de%20onboarding%3A" target="_blank" rel="noopener">Abrir WhatsApp</a>
-      <a class="btn-ghost" href="mailto:hola@atiendemelapyme.cl?subject=Manual%20de%20onboarding">Abrir correo</a>
+      <button class="btn" id="exportBtn">Copiar mis respuestas</button>
+      <a class="btn cla" href="https://wa.me/56922053594?text=Hola%2C%20te%20env%C3%ADo%20mis%20respuestas%20del%20manual%20de%20onboarding%3A" target="_blank" rel="noopener">Abrir WhatsApp</a>
+      <a class="btn cla" href="mailto:hola@atiendemelapyme.cl?subject=Manual%20de%20onboarding">Abrir correo</a>
     </div>
     <textarea class="export-out" id="exportOut" readonly aria-label="Respuestas para copiar"></textarea>
 
-    <h3 class="sub">qué pasa después</h3>
+    <h3 class="sub">Qué pasa después</h3>
     <ol class="steps">
       <li><span class="n">01</span><span>Revisamos todo y te decimos si falta algo.</span></li>
       <li><span class="n">02</span><span>Entrenamos a tu asistente, lo instalamos en tu sitio y conectamos tus redes (y armamos tu página web, si la contrataste).</span></li>
@@ -864,19 +699,16 @@ ${siteHeader()}
     </ol>
 
     <p class="note">Si el computador es compartido, borra tus respuestas cuando ya nos las hayas enviado.</p>
-    <div class="ob-actions"><button class="btn-ghost" id="resetBtn">Borrar mis respuestas</button></div>
+    <div class="ob-actions"><button class="btn cla" id="resetBtn">Borrar mis respuestas</button></div>
   </section>
 
-  <nav class="ob-steps-foot" aria-label="Navegación entre pasos">
-    <button type="button" class="btn-ghost" id="prevStep">← Anterior</button>
-    <span class="step-progress"><span class="bar-track"><span class="bar-fill" id="stepBar"></span></span><span id="essentialHint"></span></span>
-    <button type="button" class="btn-primary" id="nextStep">Siguiente →</button>
+  <nav class="ob-pie" aria-label="Navegación entre pasos">
+    <button type="button" class="btn cla" id="prevStep">Anterior</button>
+    <button type="button" class="btn" id="nextStep">Siguiente</button>
   </nav>
-
-  <section class="legal-cta">
-    <p>¿Te trabaste en alguna pregunta? No te frenes: escríbenos y la completamos juntos.</p>
-    <a class="btn-primary" href="https://wa.me/56922053594?text=Hola%2C%20tengo%20una%20duda%20con%20el%20manual%20de%20onboarding" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
-  </section>
+  </div>
+</div></section>
+<section class="sec duda"><div class="in"><h2>¿Te trabaste en una pregunta?</h2><p class="lead">Escríbenos y la completamos juntos.</p><div class="acc"><a class="btn" href="https://wa.me/56922053594?text=Hola%2C%20tengo%20una%20duda%20con%20el%20manual%20de%20onboarding" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div></div></section>
 
 </main>
 ${siteFooter()}
@@ -971,13 +803,15 @@ ${MENU_JS}
     navButtons.forEach(function(b, k){
       if (k === current) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
+    // En el celular los pasos van en una fila que se desliza: el actual queda a la vista.
+    navButtons[current].parentNode.scrollTo({ left: navButtons[current].offsetLeft - 60, behavior: 'smooth' });
     document.getElementById('prevStep').disabled = current === 0;
     var next = document.getElementById('nextStep');
     next.disabled = current === steps.length - 1;
-    next.textContent = current === steps.length - 2 ? 'Ir a enviar →' : 'Siguiente →';
+    next.textContent = current === steps.length - 2 ? 'Ir a enviar' : 'Siguiente';
     try { localStorage.setItem(STEP_KEY, String(current)); } catch(e) {}
     if (scroll) {
-      var top = document.querySelector('#stepNav').getBoundingClientRect().top + window.scrollY - 70;
+      var top = document.querySelector('.ob').getBoundingClientRect().top + window.scrollY + (innerWidth > 834 ? 20 : -52);
       window.scrollTo({ top: top, behavior: 'smooth' });
     }
     updateAll();
@@ -1003,8 +837,8 @@ ${MENU_JS}
     document.getElementById('progressPill').textContent = 'Paso ' + (current + 1) + ' de ' + steps.length;
     var hint = document.getElementById('essentialHint');
     hint.textContent = filled === essentials.length
-      ? 'Lo esencial está listo ✓'
-      : filled + ' de ' + essentials.length + ' datos esenciales';
+      ? 'Lo esencial está listo'
+      : filled + ' de ' + essentials.length + ' esenciales';
     hint.classList.toggle('done', filled === essentials.length);
     document.getElementById('stepBar').style.width = Math.round(filled / essentials.length * 100) + '%';
 
@@ -1093,7 +927,7 @@ ${MENU_JS}
     out.style.display = 'block';
     var btn = document.getElementById('exportBtn');
     function done(ok){
-      btn.textContent = ok ? '✓ Copiado — pégalo en tu correo o WhatsApp' : 'Selecciona el texto de abajo y cópialo';
+      btn.textContent = ok ? 'Copiado. Pégalo en tu correo o WhatsApp' : 'Selecciona el texto de abajo y cópialo';
       setTimeout(function(){ btn.textContent = 'Copiar mis respuestas'; }, 2800);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1118,18 +952,18 @@ ${MENU_JS}
   if (P.google) Array.prototype.slice.call(document.querySelectorAll('[data-google]')).forEach(function(b){ b.textContent = P.google; });
 
   var CAL = {
-    ok: '✅ Listo: tu calendario está compartido con el permiso correcto.',
-    lectura: '⚠️ Está compartido, pero solo para ver. Cambia el permiso a "Hacer cambios en los eventos".',
+    ok: 'Listo: tu calendario está compartido con el permiso correcto.',
+    lectura: 'Está compartido, pero solo para ver. Cambia el permiso a "Hacer cambios en los eventos".',
     pendiente: 'Todavía no vemos tu calendario. Sigue los pasos de arriba y vuelve a revisar (a veces tarda un minuto).'
   };
   function refresh(){
     var cal = (state['s4-calendar'] || '').trim();
     fetch(base + '/estado' + (cal ? '?cal=' + encodeURIComponent(cal) : '')).then(function(r){ return r.json(); }).then(function(d){
       document.getElementById('obCuentas').textContent = d.cuentas && d.cuentas.length
-        ? '✅ Conectado: ' + d.cuentas.join(', ')
+        ? 'Conectado: ' + d.cuentas.join(', ')
         : 'Todavía no hay cuentas conectadas.';
       document.getElementById('obCalendario').textContent = d.calendario ? CAL[d.calendario] : (cal ? 'Revisa que el Gmail esté bien escrito.' : '');
-      if (d.enviado) document.getElementById('obSent').textContent = '✅ Recibimos tus respuestas el ' + new Date(d.enviado).toLocaleString('es-CL') + '.';
+      if (d.enviado) document.getElementById('obSent').textContent = 'Recibimos tus respuestas el ' + new Date(d.enviado).toLocaleString('es-CL') + '.';
     }).catch(function(){});
   }
   refresh();
@@ -1147,7 +981,7 @@ ${MENU_JS}
       body: JSON.stringify({ text: buildExportText(), answers: state })
     }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); }).then(function(x){
       msg.textContent = x.ok
-        ? '✅ ¡Listo! Recibimos tus respuestas. Te escribimos si falta algo.'
+        ? '¡Listo! Recibimos tus respuestas. Te escribimos si falta algo.'
         : (x.d.error || 'No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.');
     }).catch(function(){
       msg.textContent = 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.';

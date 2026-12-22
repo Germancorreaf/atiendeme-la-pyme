@@ -17,7 +17,7 @@ describe('auditoría de diseño y UX', () => {
     for (const path of ['/privacidad', '/terminos', '/onboarding', '/demo', '/chatbot-ia-para-veterinarias']) {
       const html = await page(path);
       // El menú es un <details>: cerrado, sus enlaces no existen para el teclado ni el lector de pantalla.
-      expect(html, path).toMatch(/<details class="menu">\s*<summary>Menú/);
+      expect(html, path).toContain('<details class="menu"><summary aria-label="Menú">');
       expect(html, path).not.toContain('menu-panel');
     }
   });
@@ -28,8 +28,8 @@ describe('auditoría de diseño y UX', () => {
     expect(home).toContain('<a href="#precios">Precios</a>');
     expect(home).toContain('<a class="btn" href="/demo" data-cta="nav_probar_demo">Probar gratis</a>');
     const html = await page('/demo');
-    expect(html).toContain('<nav class="nav-links" aria-label="Secciones">');
-    expect(html).toContain('data-cta="nav_probar_demo">Probar demo gratis</a>');
+    expect(html).toContain('<nav aria-label="Secciones">');
+    expect(html).toContain('data-cta="nav_probar_demo">Probar gratis</a>');
   });
 
   it('"demo" es probar uno mismo; la conversación con el equipo se llama llamada', async () => {
@@ -71,7 +71,7 @@ describe('auditoría de diseño y UX: segunda tanda', () => {
     for (const path of ['/privacidad', '/terminos', '/onboarding', '/demo', '/chatbot-ia-para-veterinarias', '/no-existe']) {
       const html = await page(path);
       expect(html, path).toContain(THEME_CSS);
-      expect(html.split('.menu .panel{position:absolute').length, path).toBe(2);
+      expect(html.split('.menu div{position:fixed').length, path).toBe(2);
       // Nada del diseño anterior (terminal negro) queda en las páginas.
       expect(html, path).not.toMatch(/JetBrains Mono|Space Grotesk|grid-bg|class="sec-num"/);
     }
@@ -79,7 +79,7 @@ describe('auditoría de diseño y UX: segunda tanda', () => {
 
   it('las páginas por rubro también muestran Precios y la demo en el encabezado de escritorio', async () => {
     const html = await page('/chatbot-ia-para-veterinarias');
-    expect(html).toContain('<nav class="nav-links" aria-label="Secciones">');
+    expect(html).toContain('<nav aria-label="Secciones">');
     expect(html).toContain('<a href="/#precios">Precios</a>');
   });
 
@@ -163,9 +163,9 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
 describe('auditoría Unslop (15-dic-2026)', () => {
   it('las páginas usan la letra del sistema de la portada, sin fuentes externas', async () => {
     const html = await page('/demo');
-    expect(html).toContain('font:400 17px/1.5 var(--texto);');
+    expect(html).toContain("font:400 17px/1.47 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif");
     expect(html).not.toContain('fonts.googleapis.com');
-    expect(html).not.toContain('Anton');
+    expect(html).not.toMatch(/\bAnton\b/);
   });
 
   it('ningún rubro usa el ícono de destellos, la señal más típica de "hecho con IA"', async () => {
@@ -176,7 +176,7 @@ describe('auditoría Unslop (15-dic-2026)', () => {
   it('botones con un solo radio: el de la demo es igual en el menú y en la portada', async () => {
     const html = await page('/demo');
     expect(html).toMatch(/\.btn\{[^}]*border-radius:99px/);
-    expect(html).toMatch(/\.top nav \.cta\{[^}]*border-radius:99px/);
+    expect(html).toContain('<a class="btn" href="/demo" data-cta="nav_probar_demo">');
   });
 
   it('sin hover que gira o crece, sin halo que late, sin sombras duras', async () => {
@@ -239,7 +239,7 @@ describe('movimientos que se sienten premium (Germán, 21-dic-2026)', () => {
 
   it('2. elemento compartido: /demo marca el rubro que recibe el que se tocó en otra página', async () => {
     const demo = await page('/demo');
-    expect(demo).toContain('.demo-rubro[aria-pressed="true"]{background:var(--ink);color:var(--am);view-transition-name:rubro-elegido}');
+    expect(demo).toContain('.demo-rubro[aria-pressed="true"]{background:#fff;color:var(--az);view-transition-name:rubro-elegido}');
     expect(demo).toContain("nav.type === 'navigate'");
   });
 

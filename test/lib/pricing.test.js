@@ -57,6 +57,6 @@ describe('lib/pricing', () => {
     }
     expect(prompt).toMatch(/no sumes los dos montos/);
     expect(vertical).toContain('en 2 cuotas');
-    expect(vertical).toContain('(+ IVA)');
+    expect(vertical).toContain('al mes + IVA, más un pago único de');
   });
 });

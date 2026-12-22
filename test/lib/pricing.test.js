@@ -27,12 +27,13 @@ describe('lib/pricing', () => {
     const html = await SELF.fetch('https://example.com/').then((r) => r.text());
     expect(html).not.toMatch(/\{\{\w+\.\w+\}\}/);
     for (const p of Object.values(PLANS)) {
-      expect(html).toContain(`más un pago único de ${clp(p.once)} + IVA</p>`);
-      expect(html).toContain(`<p class="mes">${clp(p.monthly)}</p><p class="uni">al mes + IVA`);
+      expect(html).toContain(`Pago único: ${clp(p.once)}</p>`);
+      expect(html).toContain(`<p class="mes">${clp(p.monthly)}</p><p class="uni">al mes<br>`);
       expect(html).not.toContain(clp(firstPayment(p)));
       expect(html).toContain(`"price":"${p.once}"`);
     }
-    expect(html).toContain(`${clp(LANDING_ADDON.once)} + IVA`);
+    expect(html).toContain(`por ${clp(LANDING_ADDON.once)}.`);
+    expect(html).toContain('Todos los precios son + IVA.');
     expect(html).toContain('"valueAddedTaxIncluded":false');
     expect(html).toContain('Un pago único al contratar, en 1 o 2 cuotas');
   });
@@ -57,6 +58,7 @@ describe('lib/pricing', () => {
     }
     expect(prompt).toMatch(/no sumes los dos montos/);
     expect(vertical).toContain('en 2 cuotas');
-    expect(vertical).toContain('al mes + IVA, más un pago único de');
+    expect(vertical).toContain('al mes<br>Pago único:');
+    expect(vertical).toContain('Todos los precios son + IVA.');
   });
 });

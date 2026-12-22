@@ -21,12 +21,12 @@ export const I = {
 // Qué trae cada plan. Los precios quedan como marcadores {{plan.campo}}: ver fillPrices (pricing.js).
 const inc = {
   basico: ['Responde en tu sitio web', 'Paso a una persona cuando hace falta', 'Panel con conversaciones y contactos', 'Capacitación de tu equipo', 'Primeros 30 días de soporte'],
-  recomendado: ['Sitio web, WhatsApp, Instagram y Facebook', 'Agenda automática en Google Calendar (AgendaPro a pedido)', 'Recordatorio por correo el día antes', 'Panel con conversaciones, contactos y citas', 'Capacitación de tu equipo', 'Atención directa con nuestro equipo'],
+  recomendado: ['Sitio web, WhatsApp, Instagram y Facebook', 'Agenda automática en Google Calendar', 'Recordatorio por correo el día antes', 'Panel con conversaciones, contactos y citas', 'Capacitación de tu equipo', 'Atención directa con nuestro equipo'],
   experto: ['Todo lo del plan Recomendado', 'Voicebot para llamadas a pedido: se arma y activa al contratar']
 };
-const plan = (contacto, k, nombre, interes, para, dias) => `<article class="plan ${k}"><h3 class="plan-tag"><b class="plan-name">${nombre}</b></h3><p class="para">${para}</p><p class="mes">{{${k}.mes}}</p><p class="uni">al mes + IVA, más un pago único de {{${k}.unico}} + IVA</p><a class="btn ${k === 'recomendado' ? 'bl' : 'gris'} plan-btn" href="${contacto}" data-plan="${interes}">Contratar ${nombre}</a><ul><li>Listo en ${dias}</li>${inc[k].map((t) => `<li>${t}</li>`).join('')}</ul></article>`;
+const plan = (contacto, k, nombre, interes, para, dias) => `<article class="plan ${k}"><h3 class="plan-tag"><b class="plan-name">${nombre}</b></h3><p class="para">${para}</p><p class="mes">{{${k}.mes}}</p><p class="uni">al mes<br>Pago único: {{${k}.unico}}</p><a class="btn ${k === 'recomendado' ? 'bl' : 'gris'} plan-btn" href="${contacto}" data-plan="${interes}">Contratar ${nombre}</a><ul><li>Listo en ${dias}</li>${inc[k].map((t) => `<li>${t}</li>`).join('')}</ul></article>`;
 /** Las tres tarjetas de planes. `contacto`: "#contacto" en la portada, "/#contacto" en el resto. */
-export const planes = (contacto) => `<div class="planes">${plan(contacto, 'basico', 'Básico', 'Básico', 'Para responder en tu sitio web.', '1 semana')}${plan(contacto, 'recomendado', 'Recomendado', 'Recomendado (IA + Agenda + RRSS)', 'Para responder y agendar en todos tus canales.', '2 semanas')}${plan(contacto, 'experto', 'Experto', 'Experto (con voicebot)', 'Para sumar también las llamadas.', '3 semanas')}</div>`;
+export const planes = (contacto) => `<p class="neto">Todos los precios son + IVA.</p><div class="planes">${plan(contacto, 'basico', 'Básico', 'Básico', 'Para responder en tu sitio web.', '1 semana')}${plan(contacto, 'recomendado', 'Recomendado', 'Recomendado (IA + Agenda + RRSS)', 'Para responder y agendar en todos tus canales.', '2 semanas')}${plan(contacto, 'experto', 'Experto', 'Experto (con voicebot)', 'Para sumar también las llamadas.', '3 semanas')}</div>`;
 
 /** Lista de preguntas: [[pregunta, respuesta]]. */
 export const preguntas = (lista) => `<div class="faq">${lista.map(([q, a]) => `<details><summary>${q}${I.down}</summary><p>${a}</p></details>`).join('')}</div>`;

@@ -34,6 +34,20 @@ describe('portada viva', () => {
     expect(viva).toContain("raiz.classList.replace('js','quieto')");
   });
 
+  it('sin GPU (WebGL por software) no arranca la escena 3D: el celular sigue respondiendo', () => {
+    // Revisión de rendimiento (22-dic-2026): con SwiftShader la escena dejaba 18 s de bloqueo en PageSpeed móvil.
+    const gl = new Function('document', viva.match(/const gl=(\(\(\)=>\{[\s\S]*?\}\)\(\));/)[1].replace(/^/, 'return '));
+    const doc = (renderer, ok = true) => ({ createElement: () => ({ getContext: () => ok && {
+      getExtension: (n) => (n === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : { loseContext() {} }),
+      getParameter: () => renderer } }) });
+    expect(gl(doc('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'))).toBe(false);
+    expect(gl(doc('llvmpipe (LLVM 15.0.7, 256 bits)'))).toBe(false);
+    expect(gl(doc('', false))).toBe(false);
+    expect(gl(doc('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)'))).toBe(true);
+    expect(gl(doc('Apple GPU'))).toBe(true);
+    expect(gl(doc('Adreno (TM) 610'))).toBe(true);
+  });
+
   it('las animaciones que corren solas se pueden pausar (WCAG 2.2.2) y se detienen con el chat abierto', async () => {
     expect(await page('/')).toContain('aria-pressed="false" aria-label="Pausar animaciones"');
     expect(viva).toContain("raiz.classList.toggle('detenido',pausa)");

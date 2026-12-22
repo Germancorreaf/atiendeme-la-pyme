@@ -5,12 +5,15 @@ const rr=(w,h,r)=>{const s=new Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+
 /* Se arma por partes, cediendo el hilo entre una y otra, para que la página siga respondiendo mientras carga */
 const cede=()=>new Promise((r)=>setTimeout(r));
 export const crea=async(T)=>{
+  /* Las 19 imágenes se piden todas juntas desde el principio; cada pieza espera solo la suya */
+  const imgs=new Map(),carga=(s)=>{if(!imgs.has(s)){const i=new Image();i.src=s;imgs.set(s,i.decode().then(()=>i))}return imgs.get(s)};
+  [...Object.values(T.f),...[...T.m,...T.h,T.t,T.cita,T.nota].map((p)=>p.s)].forEach(carga);
   const R=new WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=ACESFilmicToneMapping;
   const env=new Scene();env.background=new Color(0x020203);
   const luz=(x,y,z,w,h,i,c=0xffffff)=>{const m=new Mesh(new PlaneGeometry(w,h),new MeshBasicMaterial({color:new Color(c).multiplyScalar(i),side:DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
   luz(-9,3,1,3,14,9);luz(9,3,-1,2.4,14,11);luz(0,10,2,14,3,5);luz(-6,1,-9,2,12,7);luz(6,0,-9,2,12,7);luz(0,-9,3,12,2,1.2,0xffd9c8);
   await cede();const envMap=new PMREMGenerator(R).fromScene(env,.02).texture;await cede();
-  const tex=async(s)=>{const i=new Image();i.src=s;await i.decode();const t=new Texture(i);t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;await cede();R.initTexture(t);return t};
+  const tex=async(s)=>{const i=await carga(s);const t=new Texture(i);t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;await cede();R.initTexture(t);return t};
   const f=Object.fromEntries(await Promise.all(Object.entries(T.f).map(async([k,s])=>[k,await tex(s)])));
   const uv=(g,w,h)=>{const a=g.attributes.position,u=g.attributes.uv;for(let i=0;i<a.count;i++)u.setXY(i,a.getX(i)/w+.5,a.getY(i)/h+.5);return g};
   const std=(color,metalness,roughness,envMapIntensity=1)=>new MeshStandardMaterial({color,metalness,roughness,envMap,envMapIntensity});

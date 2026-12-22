@@ -114,6 +114,23 @@ body.chat-abierto .atp-velo{opacity:1;visibility:visible;transition:opacity 240m
 #atp-chat-panel #atp-chat-send:active{transform:scale(.9)}
 @keyframes globo{from{opacity:0;transform:translateY(16px) scale(.86)}}
 @keyframes fila{from{opacity:0;transform:translateY(12px)}}
+/* las tarjetas muestran su ejemplo dentro de un teléfono que asoma por abajo */
+.mos.tri .caja:not(.an){padding-bottom:0}
+.mos .caja .movil{position:relative;align-self:center;width:min(100%,290px);height:380px;margin-top:auto;border:9px solid #111113;border-bottom:0;border-radius:46px 46px 0 0;box-shadow:0 0 0 2px #8a8580,0 24px 50px -20px #00000066;background:#fff;color:var(--tx);overflow:hidden;display:flex;flex-direction:column;text-align:left}
+.mos .caja>p+.movil{margin-top:auto}.mos .caja>p{margin-bottom:30px}
+.movil .isla{width:84px;height:24px;flex:none;margin:8px auto 0;border-radius:99px;background:#111113}
+.movil .cab{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;border-bottom:1px solid var(--li);font-size:var(--t1)}
+.movil .cab i{width:32px;height:32px;flex:none;border-radius:50%;background:#111113;color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600}
+.movil .cab b{font-weight:600}
+.mos .caja .movil .gl{margin:0;padding:14px 12px;gap:8px;font-size:var(--t1)}
+.mos .caja .movil .gl p{max-width:88%;padding:9px 13px;border-radius:18px;font-size:var(--t1);line-height:1.35}
+.mos .caja .movil .gl .b{background:#ECECF0;color:var(--tx)}
+.mos .caja .movil .gl .a,.mos .caja .movil .gl .c{background:var(--ro);color:#fff}
+.mos .caja .movil .gl small{color:var(--gr);font-size:12px}
+.mos .caja .movil [data-loop="7000"]{padding:14px 12px}
+.mos .caja .movil .carta{margin-top:12px;padding:14px;background:#F5F5F6;border-radius:18px}
+.mos .caja .movil .dia{margin:0;font-size:var(--t1)}
+.mos .caja .movil .dia b,.mos .caja .movil .dia span{font-size:34px;height:auto;line-height:1.2}.mos .caja .movil .dia b[data-t]{background:#fff}
 @media(max-width:640px){
   /* Chat abierto en el celular: hoja de pantalla completa, sin la barra ni el botón flotante encima. */
   #atp-chat-panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:100dvh;height:100dvh;border-radius:0;box-shadow:none}

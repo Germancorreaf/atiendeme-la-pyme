@@ -696,10 +696,9 @@ export function renderDemoPage() {
 <div class="demo-log" id="demoLog" aria-live="polite" tabindex="0" aria-label="Conversación"></div><div class="demo-chips" id="demoChips"></div>
 <form class="demo-form" id="demoForm" autocomplete="off"><label for="demoInput" class="sr-only">Tu mensaje</label><input id="demoInput" name="mensaje" maxlength="600" placeholder="Escribe un mensaje" enterkeyhint="send" required><button id="demoSend" type="submit" aria-label="Enviar">${I.sube}</button></form></div></div></div></div></section>
 <div class="demo-nota"><p>Negocio de ejemplo: los precios y horarios son de muestra y no se reserva nada real. No guardamos esta conversación; no escribas datos personales.</p></div>
-<section class="sec"><div class="in"><h2 class="cen">Lo mismo, con tu información.</h2><div class="mos">
+<section class="sec"><div class="in"><h2 class="cen">Lo mismo, con tu información.</h2><div class="mos tri">
 ${tarjeta('Responde lo que tú le entregas.', 'Servicios, precios, horarios y políticas. Si algo no está, lo dice y le avisa a tu equipo, en vez de inventar.', ['chat', 'mar', ['¿Atienden con mi seguro?', 'Ese dato no lo tengo. Le aviso al equipo para que te responda.']], { pausa: true })}
 ${tarjeta('Agenda en tu calendario.', 'Se conecta a tu Google Calendar y solo ofrece horas libres. En esta demo las horas son de ejemplo.', ['agenda', 'dur', [['9:00', 'Control', 'Paula'], ['10:00', 'Evaluación', 'Rodrigo'], ['11:00', 'Limpieza', 'Camila', 1], ['12:30', 'Control', 'Antonia']]])}
-${tarjeta('Siempre dice que es una IA.', 'Se presenta como asistente de inteligencia artificial. Nunca se hace pasar por alguien de tu equipo.', ['chat', 'ne', ['¿Hablo con una persona?', 'Soy la asistente de IA de la clínica. Si prefieres, le aviso al equipo.']])}
 ${tarjeta('Te avisa cuando haces falta.', 'Si alguien pide hablar con tu equipo, te llega un correo con su mensaje y el enlace a la conversación.', ['aviso', '', ['Una persona te necesita', 'Camila pregunta por su seguro. Tu asistente no tenía ese dato y te dejó el mensaje.']])}
 </div></div></section>
 ${cierre('¿Lo quieres para tu negocio?', 'En una llamada de 20 minutos por video lo vemos con tu caso.', `<a class="btn bl" href="/#contacto">Agendar llamada gratis</a><a class="mas" href="/#precios">Ver planes y precios${I.chev}</a>`)}

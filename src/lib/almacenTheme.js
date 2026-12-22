@@ -40,19 +40,19 @@ ${COOKIES_CSS}
 .fono::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(800px,58vw);aspect-ratio:1;border-radius:50%;background:var(--ro);translate:-37% -44%}
 .fono>span{position:absolute;left:50%;top:92px;width:min(560px,46vw);translate:-50% var(--y,0px);transform:perspective(1400px) rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg));transition:transform .5s var(--ease)}
 .fono img{display:block;width:100%;height:auto}
-.js .fono::before{animation:disco 1.1s var(--ease) backwards}.js .fono img{animation:llega 1.25s var(--ease) .1s backwards}
+.js .fono::before{animation:disco 1.6s var(--ease) backwards}.js .fono img{animation:llega 1.8s var(--ease) .1s backwards}
 @keyframes disco{from{scale:.2;opacity:0}}@keyframes llega{from{transform:translateY(46%) rotate(9deg);opacity:0}}
-.js .por .tx>*{animation:asoma .9s var(--ease) backwards}.js .por .tx>:nth-child(2){animation-delay:.07s}.js .por .tx>:nth-child(3){animation-delay:.14s}.js .por .tx>:nth-child(n+4){animation-delay:.21s}@keyframes asoma{from{opacity:0;transform:translateY(34px)}}
+.js .por .tx>*{animation:asoma 1.4s var(--ease) backwards}.js .por .tx>:nth-child(2){animation-delay:.07s}.js .por .tx>:nth-child(3){animation-delay:.14s}.js .por .tx>:nth-child(n+4){animation-delay:.21s}@keyframes asoma{from{opacity:0;transform:translateY(34px)}}
 
 /* el problema, en grande: las palabras se encienden al bajar */
 .dicho{margin-top:clamp(36px,4.4vw,60px);display:grid;gap:clamp(36px,4.4vw,60px)}
 .dicho p:first-child{font-size:clamp(24px,2.9vw,38px);font-weight:500;letter-spacing:-.028em;line-height:1.26}
 .dicho p:last-child{justify-self:end;width:min(100%,31em);font-size:var(--tl);line-height:1.45;color:var(--gr)}
-.dicho i{font-style:normal;transition:opacity .35s}.js .dicho i:not(.v){opacity:.16}
+.dicho i{font-style:normal;transition:opacity .8s}.js .dicho i:not(.v){opacity:.16}
 
 /* conversación que se escribe sola */
 .cnv{position:relative;max-width:560px;min-height:0}.cnv p{max-width:80%}
-.js .cnv p{animation:none;opacity:0;transform:translateY(26px) scale(.94);transition:opacity .35s,transform .6s var(--ease)}.js .cnv p.v{opacity:1;transform:none}.cnv .a{transform-origin:100% 100%}.cnv .b{transform-origin:0 100%}
+.js .cnv p{animation:none;opacity:0;transform:translateY(26px) scale(.94);transition:opacity .8s,transform 1.1s var(--ease)}.js .cnv p.v{opacity:1;transform:none}.cnv .a{transform-origin:100% 100%}.cnv .b{transform-origin:0 100%}
 .cnv .t{position:absolute;left:0}
 .muestra{margin-top:26px;font-size:var(--t1);color:var(--cl);text-align:center}
 .prueba{margin-top:clamp(64px,8vw,112px);text-align:center}.prueba h3{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.03em}.prueba>p{margin:14px auto 0;max-width:32em;font-size:var(--tl);color:var(--cl)}

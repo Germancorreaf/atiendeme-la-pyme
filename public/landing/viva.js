@@ -29,13 +29,13 @@ let calidad=0,suma=0,cuenta=0,hondo=0;
 const pr=()=>{const tope=corto?2:Math.min(2,Math.sqrt(3.4e6/(W*E)));calidad||=Math.min(devicePixelRatio||1,tope);return calidad};
 const monta=(d)=>{if(donde!==d){donde=d;d.prepend(escena.lienzo)}};
 const dibujaViaje=(dt,t)=>{
-  const meta=lim(-viaje.getBoundingClientRect().top/H,0,FIN+.6),antes=u;u+=(meta-u)*(1-Math.exp(-dt*6));if(Math.abs(meta-u)<.0004)u=meta;
+  const meta=lim(-viaje.getBoundingClientRect().top/H,0,FIN+.6),antes=u;u+=(meta-u)*(1-Math.exp(-dt*4));if(Math.abs(meta-u)<.0004)u=meta;
   vel+=((u-antes)/dt-vel)*(1-Math.exp(-dt*8));
   const s=suave(tramo(u,0,.75));tit.style.transform=`translate3d(0,${-s*H*.5}px,0)`;tit.style.opacity=1-tramo(u,.1,.55);tit.style.visibility=u>.6?'hidden':'visible';
   const e=pose(u),lleno=Math.hypot(W,E)*1.1;
   /* Cada color nace detrás del teléfono y llena la pantalla */
   [[.35,1.15],[5.55,6.25],[7.6,8.3]].forEach(([a,b],k)=>{const c=suave(tramo(u,a,b)),r0=k?0:e.al*1.02*(.55+.45*entra),r=mez(r0,lleno*2,c);discos[k].style.transform=`translate3d(${e.x}px,${e.y}px,0) scale(${r/1200})`;discos[k].style.visibility=r<2?'hidden':'visible'});
-  TEXTOS.forEach(([a,b],k)=>{const en=suave(tramo(u,a,a+.22)),sa=suave(tramo(u,b-.2,b)),o=en*(1-sa);txs[k].style.opacity=o;txs[k].style.visibility=o<.01?'hidden':'visible';});
+  TEXTOS.forEach(([a,b],k)=>{const en=suave(tramo(u,a,a+.32)),sa=suave(tramo(u,b-.28,b)),o=en*(1-sa);txs[k].style.opacity=o;txs[k].style.visibility=o<.01?'hidden':'visible';});
   const ne=suave(tramo(u,3.5,3.85)),ns=suave(tramo(u,5.45,5.75)),q=tramo(Math.max(hondo,u),3.95,4.95),n=Math.round(45+123*q);num.style.opacity=ne*(1-ns);num.style.visibility=ne*(1-ns)<.01?'hidden':'visible';
   if(out.textContent!==String(n)){out.textContent=n;orden.forEach((h,k)=>hs[h].classList.toggle('on',k<n-45))}num.classList.toggle('ya',q>=.98);
   hondo=Math.max(hondo,u);const nuevo=u>=hondo-.01;
@@ -78,11 +78,11 @@ else{
     sigue=false;raiz.classList.replace('js','quieto');[tit,num,...txs,...discos,...crece,...alza].forEach((e)=>e.removeAttribute('style'));out.textContent='168';num.classList.add('ya')});
 }
 
-/* Escenas cortas de las tarjetas: corren una vez, con calma, y quedan quietas. Solo el saludo que rota se repite */
-const LENTO=1.7;
-$$('[data-loop]').forEach((c)=>{const ps=[...c.querySelectorAll('[data-t]')];if(quieto){ps.forEach((p)=>(!p.dataset.h||p.matches('.gira3 p:last-child'))&&p.classList.add('v'));return}let ts=[],listo=false;const rota=c.matches('.gira3'),T=c.dataset.loop*LENTO;
+/* Escenas cortas de las tarjetas: corren una vez, con calma, y quedan quietas */
+const LENTO=2.1;
+$$('[data-loop]').forEach((c)=>{const ps=[...c.querySelectorAll('[data-t]')];if(quieto){ps.forEach((p)=>!p.dataset.h&&p.classList.add('v'));return}let ts=[],listo=false;
   const va=()=>{ts.forEach(clearTimeout);ts=[];ps.forEach((p)=>p.classList.remove('v'));ps.forEach((p)=>{ts.push(setTimeout(()=>p.classList.add('v'),p.dataset.t*LENTO));if(p.dataset.h)ts.push(setTimeout(()=>p.classList.remove('v'),p.dataset.h*LENTO))});
-    ts.push(setTimeout(rota?function otra(){pausa?ts.push(setTimeout(otra,500)):va()}:()=>{listo=true},rota?T:Math.max(...ps.map((p)=>p.dataset.t*LENTO))))};
+    ts.push(setTimeout(()=>{listo=true},Math.max(...ps.map((p)=>p.dataset.t*LENTO))))};
   c.alVer=(v)=>{if(listo)return;if(v)va();else{ts.forEach(clearTimeout);ps.forEach((p)=>p.classList.remove('v'))}};ojo.observe(c)});
 const bp=$('.pausa');bp.addEventListener('click',()=>{pausa=!pausa;raiz.classList.toggle('detenido',pausa);bp.setAttribute('aria-pressed',pausa);bp.setAttribute('aria-label',pausa?'Reanudar animaciones':'Pausar animaciones')});
 

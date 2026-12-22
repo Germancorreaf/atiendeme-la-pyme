@@ -9,12 +9,11 @@ const visible = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?
 const seccion = (html) => html.split('<section class="sec meta" id="meta"')[1].split('</section>')[0];
 
 describe('respaldo de Meta en la portada', () => {
-  it('dice Tech Provider de Meta, acceso avanzado y empresa verificada', async () => {
+  it('dice Tech Provider de Meta, app aprobada y empresa verificada, en pocas palabras', async () => {
     const s = seccion(visible(await page('/')));
     expect(s).toContain('Somos Tech Provider de Meta.');
-    expect(s).toContain('Acceso avanzado');
-    expect(s).toContain('Empresa verificada');
-    expect(s).toContain('HIGH LIFE SpA');
+    expect(s).toContain('App aprobada y empresa verificada por Meta.');
+    expect(s).not.toContain('class="datos"');
   });
 
   it('muestra los logos de WhatsApp, Messenger e Instagram con sus colores y su nombre', async () => {

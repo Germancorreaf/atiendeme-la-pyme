@@ -32,10 +32,11 @@ describe('SEO: respuesta directa y datos de la empresa', () => {
     expect(res.headers.get('content-type')).toBe('image/png');
   });
 
-  it('AgendaPro aparece como integración a pedido, no como si ya estuviera lista', async () => {
+  it('las tarjetas de precios no nombran AgendaPro, que todavía no está integrado', async () => {
     const html = await page('/');
     expect(html).not.toContain('Google Calendar o Agenda Pro');
-    expect(html).toContain('Agenda automática en Google Calendar (AgendaPro a pedido)');
+    expect(html).toContain('<li>Agenda automática en Google Calendar</li>');
+    expect(html).not.toContain('AgendaPro a pedido');
   });
 
   it.each([...VERTICAL_SLUGS, ...TOPIC_SLUGS])('%s: explica qué no hace el asistente y enlaza la misma organización', async (slug) => {

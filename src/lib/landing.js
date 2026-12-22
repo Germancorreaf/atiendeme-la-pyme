@@ -96,7 +96,7 @@ ${siteHeader({ home: true })}
 <section class="sec rub crece" id="probar"><div class="in cen"><h2>Pregúntale como si fueras tu cliente.</h2><div class="tabs" role="tablist" aria-label="Rubros"><u></u>${RUBROS.map(([k, n, q, a], x) => `<button type="button" role="tab" id="t-${k}" aria-controls="conv" aria-selected="${x === 1}" tabindex="${x === 1 ? 0 : -1}" data-q="${q}" data-a="${a}">${n}</button>`).join('')}</div>
 <div class="conv" id="conv" role="tabpanel" aria-labelledby="t-dental"><p class="a">${RUBROS[1][2]}</p><p class="b">${RUBROS[1][3]}</p></div><p class="pie-r"><a class="mas" id="ir" href="/demo?rubro=dental" data-cta="home_demo_rubro"><span>Seguir la conversación</span>${I.chev}</a></p></div></section>
 <section class="sec"><div class="in"><h2 class="cen">Tú nos cuentas. Nosotros lo armamos.</h2><div class="pas"><div class="linea" aria-hidden="true"></div><div class="tres"><div><h3>Conversamos</h3><p>En 20 minutos vemos qué te preguntan más, tus horarios y cómo agendas hoy.</p></div><div><h3>Lo configuramos</h3><p>Cargamos tus servicios y precios, y revisamos contigo cómo responde.</p></div><div><h3>Empieza a atender</h3><p>Entre 1 y 3 semanas después, según el plan. Autorizas tus canales desde un enlace.</p></div></div></div></div></section>
-<section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos.</p>${planes('#contacto')}<p class="web">¿También necesitas una página web? La hacemos en 1 semana por {{landing.unico}} + IVA.<br><a class="mas plan-btn" href="#contacto" data-plan="Landing page profesional">Pedir mi página web${I.chev}</a></p></div></section>
+<section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos.</p>${planes('#contacto')}<p class="web">¿También necesitas una página web? La hacemos en 1 semana por {{landing.unico}}.<br><a class="mas plan-btn" href="#contacto" data-plan="Landing page profesional">Pedir mi página web${I.chev}</a></p></div></section>
 <section class="sec" id="faq"><div class="in"><h2 class="cen">Preguntas frecuentes.</h2>${preguntas(FAQ)}</div></section>
 <section class="sec fin crece" id="contacto"><div class="in"><h2>Esta noche, nadie queda sin respuesta.</h2><p class="lead">En una llamada de 20 minutos vemos cómo respondería tu asistente.</p><div class="acc"><a class="btn bl" href="#contacto" id="cta-final-agendar">Agendar llamada gratis</a><a class="mas" href="/demo" data-cta="final_probar_demo">Probar demo gratis${I.chev}</a></div></div>${TRIO}</section>
 </main>
@@ -106,13 +106,14 @@ ${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
 </div>
 <div class="atp-velo" aria-hidden="true"></div>
 <div id="atp-chat-panel" class="elige" data-clarity-mask="true" role="dialog" aria-modal="true" aria-label="Chat con Dominga">
-  <div id="atp-chat-header"><div><b id="atp-chat-title">Dominga</b><small id="atp-chat-subtitle">Asistente de IA · el equipo también puede ayudar</small></div><button type="button" id="atp-chat-close" aria-label="Cerrar chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
+  <div id="atp-chat-header"><span class="ava" aria-hidden="true">D</span><div><b id="atp-chat-title">Dominga</b><small id="atp-chat-subtitle">Asistente de IA · el equipo también puede ayudar</small></div><button type="button" id="atp-chat-close" aria-label="Cerrar chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
   <div class="atp-canales">
     <p class="hola">Hola, soy Dominga, la asistente de IA de Atiéndeme la Pyme. ¿Por dónde prefieres hablar?</p>
+    <p class="rotulo">Elige un canal</p>
     <div class="canal-opciones">
-      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página, sin salir</small></span></button>
+      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página</small></span></button>
       <a class="canal c-wa" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="chat_canal_whatsapp" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span>WhatsApp<small>+56 9 2205 3594</small></span></a>
-      <a class="canal c-fb" href="https://www.facebook.com/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>Messenger</small></span></a>
+      <a class="canal c-fb" href="https://www.facebook.com/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>@atiendemelapyme</small></span></a>
       <a class="canal c-ig" href="https://ig.me/m/atiendemelapyme" data-cta="chat_canal_instagram" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg><span>Instagram<small>@atiendemelapyme</small></span></a>
     </div>
     <small class="canal-nota">WhatsApp, Facebook e Instagram se abren en otra pestaña. En todos te responde Dominga y, si lo pides, una persona del equipo.</small>
@@ -125,6 +126,7 @@ ${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
       <button type="button" id="atp-chat-send" aria-label="Enviar mensaje"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></svg></button>
     </div>
   </div>
+  <p class="teclas" aria-hidden="true"><kbd>esc</kbd> cerrar</p>
 </div>
 <script>
 /* ---------- GA4 event tracking ---------- */
@@ -183,10 +185,16 @@ document.addEventListener('click', function(e){
   }
 
   atpBtn.addEventListener('click', () => {
+    opened = true;
     atpPanel.classList.add('open');
     setTimeout(()=>atpInput.focus(), 250);
-    if (!opened) {
-      opened = true;
+  });
+
+  /* El saludo se escribe recién cuando la persona entra a "Chatear aquí", para que lo vea llegar. */
+  let greeted = false;
+  function greet() {
+    if (greeted) return;
+    greeted = true;
       const greetings = [
         {
           first: '¡Hola! Soy Dominga, la asistente de IA de Atiéndeme la Pyme 👋',
@@ -212,17 +220,17 @@ document.addEventListener('click', function(e){
       const rg = greetings[Math.floor(Math.random() * greetings.length)];
       (async () => {
         showTyping();
-        await wait(700);
+        await wait(900);
         hideTyping();
-        addBubble(rg.first, 'bot');
-        await wait(500);
+        await typeBubble(rg.first);
+        await wait(350);
         showTyping();
-        await wait(Math.min(typingTime(rg.second), 2500));
+        await wait(1100);
         hideTyping();
-        addBubble(rg.second, 'bot');
+        await typeBubble(rg.second);
       })();
-    }
-  });
+  }
+  document.getElementById('atp-chat-aqui').addEventListener('click', greet);
 
   function closeAtpChat(){ atpPanel.classList.remove('open'); atpBtn.focus(); }
   atpClose.addEventListener('click', closeAtpChat);
@@ -272,6 +280,20 @@ document.addEventListener('click', function(e){
     return div;
   }
 
+  /* El mensaje de Dominga se va escribiendo palabra por palabra, como si lo fuera diciendo.
+     aria-busy hace que el lector de pantalla lo lea una sola vez, ya completo. */
+  async function typeBubble(text) {
+    if (reduceMotion) { addBubble(text, 'bot'); return; }
+    atpMessages.setAttribute('aria-busy', 'true');
+    const div = addBubble('', 'bot');
+    for (const piece of text.split(/(\\s+)/)) {
+      div.textContent += piece;
+      atpMessages.scrollTop = atpMessages.scrollHeight;
+      if (piece.trim()) await wait(/[.!?,:]$/.test(piece) ? 380 : 115);
+    }
+    atpMessages.setAttribute('aria-busy', 'false');
+  }
+
   /* Ritmo de conversación: globo con tres puntos mientras Dominga "escribe", una
      pausa según el largo del mensaje y las respuestas largas en varios globos.
      Sigue siendo una asistente de IA (se presenta como tal); esto solo evita que
@@ -315,9 +337,9 @@ document.addEventListener('click', function(e){
     const scale = total > 18000 ? 18000 / total : 1;
     for (let i = 0; i < parts.length; i++) {
       showTyping();
-      await wait(delays[i] * scale);
+      await wait(delays[i] * scale * 0.5);
       hideTyping();
-      addBubble(parts[i], 'bot');
+      await typeBubble(parts[i]);
     }
   }
 

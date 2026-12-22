@@ -224,11 +224,14 @@ describe('SEO y conversión de la landing', () => {
     const html = await (await SELF.fetch('https://example.com/')).text();
     const cards = html.split('<div class="planes">')[1].split('</div>')[0].split(/<article class="plan[^"]*">/).slice(1);
     expect(cards).toHaveLength(3);
+    expect(html).toContain('<p class="neto">Todos los precios son + IVA.</p>');
     for (const card of cards) {
       for (const row of ['plan-tag', 'mes', 'uni', 'plan-btn']) {
         expect(card.match(new RegExp(`class="([^"]* )?${row}[" ]`, 'g'))).toHaveLength(1);
       }
-      expect(card).toMatch(/al mes \+ IVA, más un pago único de \$[\d.]+ \+ IVA/);
+      expect(card).toMatch(/al mes<br>Pago único: \$[\d.]+<\/p>/);
+      // El IVA se avisa una sola vez, sobre las tarjetas.
+      expect(card).not.toContain('IVA');
       expect(card).toMatch(/<ul><li>Listo en \d semanas?<\/li>/);
       // Germán (15-dic): las tarjetas no muestran un "primer pago" sumado.
       expect(card).not.toContain('primer pago');

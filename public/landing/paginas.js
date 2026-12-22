@@ -53,9 +53,9 @@
   const dibuja = () => {
     pendiente = false;
     if (fono && scrollY < innerHeight * 1.2) fono.style.setProperty('--y', (scrollY * -0.09).toFixed(1) + 'px');
-    if (dicho) { const n = avance(dicho, 0.86, 0.5) * palabras.length; palabras.forEach((i, k) => i.classList.toggle('v', k < n)); }
+    if (dicho) { const n = avance(dicho, 0.86, 0.5) * palabras.length; palabras.forEach((i, k) => { if (k < n) i.classList.add('v'); }); }
     if (linea) {
-      const l = avance(linea.parentNode, 0.85, 0.5); linea.style.setProperty('--l', l.toFixed(3));
+      const l = linea.dataset.l = Math.max(+linea.dataset.l || 0, avance(linea.parentNode, 0.85, 0.5)); linea.style.setProperty('--l', l.toFixed(3));
       pasos.forEach((p, k) => p.classList.toggle('on', l > k * 0.33 + 0.02));
     }
   };

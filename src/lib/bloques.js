@@ -10,6 +10,7 @@ export const I = {
   fb: icono('<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>', 1.9),
   web: icono('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>', 1.9),
   chev: icono('<path d="m9 5 7 7-7 7"/>', 2.2),
+  menu: icono('<path d="M4 8h16"/><path d="M4 16h16"/>', 2),
   down: icono('<path d="m5 9 7 7 7-7"/>', 2),
   mail: icono('<rect width="20" height="16" x="2" y="4" rx="2.5"/><path d="m22 7-8.9 5.7a2 2 0 0 1-2.2 0L2 7"/>', 1.9),
   mic: icono('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>', 1.9),

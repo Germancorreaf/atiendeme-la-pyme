@@ -49,7 +49,8 @@ describe('auditoría de diseño y UX', () => {
 
   it('el campo de la demo usa 16px (iPhone no hace zoom) y un error devuelve el mensaje al campo', async () => {
     const html = await page('/demo');
-    expect(html).toMatch(/\.demo-form input\{[^}]*font-size:16px;\}/);
+    expect(html).toMatch(/\.demo-form input\{[^}]*font-size:var\(--t2\);\}/);
+    expect(html).toContain('--t2:16px');
     expect(html).toContain('function failed(text, userMsg, why){');
   });
 
@@ -155,17 +156,27 @@ describe('onboarding: contraste y avisos (15-dic-2026)', () => {
     expect(home).toContain('right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))');
     expect(home).not.toContain('escribiendo...');
     expect(await page('/demo')).toContain('id="demoInput" name="mensaje"');
-    expect(CONSENT_SNIPPET).toContain('font-size:13px;line-height:1.4');
+    expect(CONSENT_SNIPPET).toContain('font-size:14px;line-height:1.4');
   });
 
 });
 
 describe('auditoría Unslop (15-dic-2026)', () => {
-  it('las páginas usan la letra del sistema de la portada, sin fuentes externas', async () => {
+  it('todas las páginas cargan la misma letra desde el sitio, sin pedirla a terceros', async () => {
+    for (const path of ['/', '/demo', '/onboarding', '/terminos', '/privacidad', '/no-existe', '/chatbot-ia-para-veterinarias', '/chatbot-whatsapp-para-pymes']) {
+      const html = await page(path);
+      expect(html, path).toContain('<link rel="preload" href="/fuentes/inter.woff2" as="font"');
+      expect(html, path).toContain('@font-face{font-family:Inter;src:url(/fuentes/inter.woff2)');
+      expect(html, path).not.toMatch(/fonts\.g(oogleapis|static)\.com/);
+      expect(html, path).not.toMatch(/\bAnton\b/);
+    }
+  });
+
+  it('el pie y el encabezado llaman igual a la misma sección, y el menú del celular tiene su ícono', async () => {
     const html = await page('/demo');
-    expect(html).toContain("font:400 17px/1.47 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif");
-    expect(html).not.toContain('fonts.googleapis.com');
-    expect(html).not.toMatch(/\bAnton\b/);
+    expect(html.match(/<a href="\/#solucion">Funciones<\/a>/g)).toHaveLength(3);
+    expect(html).toContain('<summary aria-label="Menú"><svg');
+    expect(html).toContain('d="M4 8h16"');
   });
 
   it('ningún rubro usa el ícono de destellos, la señal más típica de "hecho con IA"', async () => {

@@ -8,7 +8,7 @@
 //  - El chat de Dominga es el mismo de siempre (/api/chat, chat en vivo con el equipo,
 //    agenda): primero se elige el canal (aquí, WhatsApp, Facebook o Instagram).
 
-import { siteHeader, siteFooter } from './almacenTheme.js';
+import { FUENTE, siteHeader, siteFooter } from './almacenTheme.js';
 import { I, TRIO, planes, preguntas } from './bloques.js';
 import { CONSENT_SNIPPET } from './consent.js';
 import { LANDING_CSS } from './landingCss.js';
@@ -63,9 +63,7 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="canonical" href="https://atiendemelapyme.cl/">
 <meta property="og:url" content="https://atiendemelapyme.cl/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+${FUENTE}
 <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='js'</script>
 <style>
 ${LANDING_CSS}</style>

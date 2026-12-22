@@ -109,8 +109,9 @@ ${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
   <div id="atp-chat-header"><span class="ava" aria-hidden="true">D</span><div><b id="atp-chat-title">Dominga</b><small id="atp-chat-subtitle">Asistente de IA · el equipo también puede ayudar</small></div><button type="button" id="atp-chat-close" aria-label="Cerrar chat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
   <div class="atp-canales">
     <p class="hola">Hola, soy Dominga, la asistente de IA de Atiéndeme la Pyme. ¿Por dónde prefieres hablar?</p>
+    <p class="rotulo">Elige un canal</p>
     <div class="canal-opciones">
-      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página, sin salir</small></span></button>
+      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página</small></span></button>
       <a class="canal c-wa" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="chat_canal_whatsapp" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span>WhatsApp<small>+56 9 2205 3594</small></span></a>
       <a class="canal c-fb" href="https://www.facebook.com/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>@atiendemelapyme</small></span></a>
       <a class="canal c-ig" href="https://ig.me/m/atiendemelapyme" data-cta="chat_canal_instagram" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg><span>Instagram<small>@atiendemelapyme</small></span></a>
@@ -125,6 +126,7 @@ ${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
       <button type="button" id="atp-chat-send" aria-label="Enviar mensaje"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></svg></button>
     </div>
   </div>
+  <p class="teclas" aria-hidden="true"><kbd>esc</kbd> cerrar</p>
 </div>
 <script>
 /* ---------- GA4 event tracking ---------- */

@@ -26,8 +26,8 @@ ${MOVIMIENTO_CSS}
 #atp-chat-btn{width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:var(--rojo);color:var(--blanco);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px -6px color-mix(in srgb,var(--az) 60%,transparent)}
 #atp-chat-btn .ico{font-size:26px}
 #atp-chat-panel{position:fixed;right:16px;bottom:86px;z-index:60;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 102px);background:var(--blanco);border-radius:28px;box-shadow:0 30px 80px -16px #00000073,0 0 0 1px #0000000f;display:none;flex-direction:column;overflow:hidden;overscroll-behavior:contain}
-#atp-chat-panel.open{display:flex;animation:panelSube 240ms var(--ease)}
-@keyframes panelSube{from{opacity:0;transform:translateY(10px)}}
+#atp-chat-panel.open{display:flex;transform-origin:100% 100%;animation:panelSube .35s var(--ease)}
+@keyframes panelSube{from{opacity:0;transform:translateY(14px) scale(.96)}}
 /* 4. desenfoque: con el chat abierto, la página de atrás se desenfoca y el ojo va al chat */
 .atp-velo{position:fixed;inset:0;z-index:55;background:color-mix(in srgb,var(--ink) 18%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity 240ms var(--ease),visibility 0s linear 240ms}
 body.chat-abierto .atp-velo{opacity:1;visibility:visible;transition:opacity 240ms var(--ease)}
@@ -40,16 +40,6 @@ body.chat-abierto .atp-velo{opacity:1;visibility:visible;transition:opacity 240m
 #atp-chat-close .ico{font-size:22px}
 .atp-canales{padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
 .atp-canales .hola{align-self:flex-start;max-width:90%;padding:11px 16px;border-radius:20px 20px 20px 6px;background:var(--gris);font-size:var(--t2);line-height:1.4}
-.canal-opciones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.canal{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:84px;padding:14px 4px 12px;border:0;border-radius:20px;background:var(--gris);color:var(--ink);text-align:center;text-decoration:none;font:600 var(--t1)/1.2 var(--texto);transition:background-color .2s}
-.canal:hover{background:color-mix(in srgb,var(--gris) 93%,var(--ink))}
-.canal .ico{font-size:28px;flex:none}
-.canal small{display:none}
-.canal.c-wa .ico{color:#128C4A}.canal.c-fb .ico{color:#1565D8}.canal.c-ig .ico{color:#C1357B}
-.canal.web{margin:0;grid-column:1/-1;flex-direction:row;gap:14px;min-height:64px;padding:10px 20px;border-radius:99px;background:var(--rojo);color:var(--blanco);text-align:left;font-size:var(--t2);cursor:pointer}
-.canal.web:hover{background:color-mix(in srgb,var(--rojo) 88%,var(--ink))}
-.canal.web small{display:block;font-weight:400;font-size:var(--t1)}
-.canal-nota{font-size:var(--t1);line-height:1.4;color:var(--suave);text-align:center;text-wrap:balance}
 
 /* chat real (mismo script de siempre): primero se elige el canal */
 #atp-chat-title{display:block;line-height:1.2;font-weight:600}
@@ -59,7 +49,7 @@ body.chat-abierto .atp-velo{opacity:1;visibility:visible;transition:opacity 240m
 #atp-chat-panel .volver{margin:10px 16px 0;align-self:center;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border:0;border-radius:99px;background:var(--gris);font:500 var(--t1) var(--texto);color:var(--ink);cursor:pointer}
 #atp-chat-panel .volver .ico{transform:rotate(90deg)}
 #atp-chat-messages{display:flex;flex-direction:column;gap:8px;padding:14px 16px;max-height:min(46vh,380px);min-height:180px;overflow-y:auto;overscroll-behavior:contain}
-.atp-msg{max-width:86%;padding:11px 16px;border-radius:20px;font-size:var(--t2);line-height:1.4;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;animation:panelSube .35s var(--ease)}
+.atp-msg{max-width:86%;padding:11px 16px;border-radius:20px;font-size:var(--t2);line-height:1.4;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
 .atp-msg.bot,.atp-msg.bot-typing{align-self:flex-start;background:var(--gris);border-bottom-left-radius:6px}
 .atp-msg.bot-typing{display:flex;align-items:center;gap:5px;padding:14px 16px}
 .atp-msg.bot-typing i{width:8px;height:8px;border-radius:50%;background:var(--suave);animation:atp-punto 1.2s ease-in-out infinite}
@@ -81,6 +71,49 @@ body.chat-abierto .atp-velo{opacity:1;visibility:visible;transition:opacity 240m
 #atp-chat-send[disabled]{opacity:.55;cursor:progress}
 @keyframes attnHop{50%{transform:translateY(-6px)}}
 #atp-chat-btn.attn{animation:attnHop .5s var(--ease) 1}
+/* vidrio oscuro: el panel deja ver la página desenfocada y todo lo de adentro va en blanco translúcido */
+#atp-chat-panel{color:#fff;color-scheme:dark;background:radial-gradient(120% 70% at 85% 108%,#cc450666,transparent 70%),#1d1d22c9;-webkit-backdrop-filter:blur(34px) saturate(1.7);backdrop-filter:blur(34px) saturate(1.7);box-shadow:0 30px 80px -16px #000000a6,inset 0 0 0 1px #ffffff26}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#atp-chat-panel{background:#232328}}
+#atp-chat-panel #atp-chat-header{background:none;border-bottom:1px solid #ffffff1f}
+#atp-chat-panel #atp-chat-header .ava{position:relative}
+#atp-chat-panel #atp-chat-header .ava::after{content:'';position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#2fbf71;border:2px solid #232328}
+#atp-chat-panel #atp-chat-title{color:#fff}
+#atp-chat-panel #atp-chat-subtitle,#atp-chat-panel .canal small,#atp-chat-panel .canal-nota,#atp-chat-panel .rotulo,#atp-chat-panel .teclas,#atp-chat-panel .atp-msg.atp-system{color:#ffffffb8}
+#atp-chat-panel :focus-visible{outline:2px solid #fff;outline-offset:2px}
+#atp-chat-panel .atp-canales{gap:4px;padding:14px 10px}
+#atp-chat-panel .hola{margin:0 6px 6px;background:#ffffff24;transform-origin:0 100%;animation:globo .5s var(--ease) .08s backwards}
+.rotulo{margin:8px 10px 2px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.canal-opciones{display:grid;gap:2px}
+#atp-chat-panel .canal{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:8px 10px;border:0;border-radius:14px;background:none;color:#fff;text-align:left;font:600 var(--t2)/1.25 var(--texto);text-decoration:none;cursor:pointer;transition:background-color .2s;animation:fila .45s var(--ease) backwards}
+#atp-chat-panel .canal:hover,#atp-chat-panel .canal.web{background:#ffffff1a}
+#atp-chat-panel .canal.web:hover{background:#ffffff29}
+#atp-chat-panel .canal .ico{width:38px;height:38px;flex:none;padding:9px;border-radius:50%;background:#fff;font-size:20px}
+#atp-chat-panel .canal.c-wa .ico{color:#128C4A}#atp-chat-panel .canal.c-fb .ico{color:#1565D8}#atp-chat-panel .canal.c-ig .ico{color:#C1357B}
+#atp-chat-panel .canal.web .ico{background:var(--rojo);color:#fff}
+#atp-chat-panel .canal span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;flex:1;min-width:0}
+#atp-chat-panel .canal small{display:block;font-weight:400;font-size:var(--t1)}
+#atp-chat-panel .canal::after{content:'';width:8px;height:8px;flex:none;margin-right:6px;border:solid #ffffff80;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#atp-chat-panel .canal.c-wa{animation-delay:.24s}#atp-chat-panel .canal.c-fb{animation-delay:.3s}#atp-chat-panel .canal.c-ig{animation-delay:.36s}#atp-chat-panel .canal.web{animation-delay:.16s}
+#atp-chat-panel .canal-nota{margin:10px 6px 0;font-size:var(--t1);line-height:1.4;text-align:left}
+.teclas{display:none;align-items:center;gap:8px;margin:0;padding:10px 16px 12px;border-top:1px solid #ffffff1f;font-size:var(--t1)}
+.teclas kbd{padding:2px 7px;border:1px solid #ffffff40;border-radius:6px;font:500 12px var(--texto)}
+@media (hover:hover) and (min-width:641px){.teclas{display:flex}}
+#atp-chat-panel .volver{background:#ffffff1f;color:#fff}
+#atp-chat-panel .atp-msg{transform-origin:0 100%;animation:globo .5s var(--ease) backwards}
+#atp-chat-panel .atp-msg.bot,#atp-chat-panel .atp-msg.bot-typing{background:#ffffff24}
+#atp-chat-panel .atp-msg.bot-typing i{background:#fff}
+#atp-chat-panel .atp-msg.user{background:var(--rojo);transform-origin:100% 100%}
+#atp-chat-panel .atp-msg.human{background:#fff;color:var(--ink);border:0}
+#atp-chat-panel .atp-msg.atp-system{background:none;transform-origin:50% 100%}
+#atp-chat-panel .atp-retry button{background:#fff;border:0;color:var(--ink)}
+#atp-chat-panel .atp-retry a{color:#fff}
+#atp-chat-panel #atp-chat-input-wrap{padding-top:12px;border-top:1px solid #ffffff1f}
+#atp-chat-panel #atp-chat-input{background:#ffffff1f;border-color:#ffffff1f;color:#fff}
+#atp-chat-panel #atp-chat-input::placeholder{color:#ffffffa6}
+#atp-chat-panel #atp-chat-send{transition:transform .2s var(--ease)}
+#atp-chat-panel #atp-chat-send:active{transform:scale(.9)}
+@keyframes globo{from{opacity:0;transform:translateY(16px) scale(.86)}}
+@keyframes fila{from{opacity:0;transform:translateY(12px)}}
 @media(max-width:640px){
   /* Chat abierto en el celular: hoja de pantalla completa, sin la barra ni el botón flotante encima. */
   #atp-chat-panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:100dvh;height:100dvh;border-radius:0;box-shadow:none}

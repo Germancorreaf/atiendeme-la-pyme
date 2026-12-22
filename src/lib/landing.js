@@ -8,7 +8,7 @@
 //  - El chat de Dominga es el mismo de siempre (/api/chat, chat en vivo con el equipo,
 //    agenda): primero se elige el canal (aquí, WhatsApp, Facebook o Instagram).
 
-import { RUBRO_LINKS } from './almacenTheme.js';
+import { siteFooter } from './almacenTheme.js';
 import { CONSENT_SNIPPET } from './consent.js';
 import { LANDING_CSS } from './landingCss.js';
 
@@ -116,7 +116,7 @@ gtag('config', 'G-V709QK49JE');
 <section class="sec" id="faq"><div class="in"><h2 class="cen">Preguntas frecuentes.</h2><div class="faq">${FAQ.map(([q, a]) => `<details><summary>${q}${I.down}</summary><p>${a}</p></details>`).join('')}</div></div></section>
 <section class="sec fin crece" id="contacto"><div class="in"><h2>Esta noche, nadie queda sin respuesta.</h2><p class="lead">En una llamada de 20 minutos vemos cómo respondería tu asistente.</p><div class="acc"><a class="btn bl" href="#contacto" id="cta-final-agendar">Agendar llamada gratis</a><a class="mas" href="/demo" data-cta="final_probar_demo">Probar demo gratis${I.chev}</a></div></div><div class="fin3" aria-hidden="true"><img src="/landing/trio.webp" alt="" loading="lazy" width="2210" height="1300"></div></section>
 </main>
-<footer class="pie"><div class="in"><ul><li><a href="mailto:hola@atiendemelapyme.cl">hola@atiendemelapyme.cl</a></li><li><a href="https://wa.me/56922053594">+56 9 2205 3594</a></li><li><a href="https://instagram.com/atiendemelapyme">Instagram</a></li><li><a href="https://www.facebook.com/atiendemelapyme">Facebook</a></li><li><a href="/terminos">Términos</a></li><li><a href="/privacidad">Privacidad</a></li><li><a href="#" class="cookie-settings">Cookies</a></li></ul><nav class="rubros-pie" aria-label="Chatbot por canal y rubro"><ul>${RUBRO_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></nav><p>© 2026 Atiéndeme la Pyme. Todos los derechos reservados.</p></div></footer>
+${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
 <div class="flotante">
   <button type="button" id="atp-chat-btn" aria-label="Hablar con Dominga: aquí, por WhatsApp, Facebook o Instagram" aria-expanded="false" aria-controls="atp-chat-panel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></button>
 </div>

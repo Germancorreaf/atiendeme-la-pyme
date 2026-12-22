@@ -73,4 +73,15 @@ describe('portada viva', () => {
     for (const id of ['inicio', 'solucion', 'canales', 'probar', 'precios', 'faq', 'contacto']) expect(html).toContain(`id="${id}"`);
     for (const [, id] of html.matchAll(/href="#([a-z]+)"/g)) expect(html, id).toContain(`id="${id}"`);
   });
+
+  it('el pie es el de columnas, igual al de las demás páginas, y los colores salen de una sola paleta', async () => {
+    const html = await page('/');
+    const pie = html.split('<footer class="pie">')[1].split('</footer>')[0];
+    for (const t of ['Producto', 'Rubros', 'Legal', 'Contacto']) expect(pie).toContain(`<h2 class="col-t">${t}</h2>`);
+    for (const red of ['WhatsApp', 'Instagram', 'Facebook']) expect(pie).toContain(`aria-label="${red}"`);
+    expect(pie).toContain('<li><a href="#" class="cookie-settings">Cookies</a></li>');
+    // Azul y coral se escriben solo en :root: cambiar de paleta es cambiar esa línea.
+    const css = html.split('<style').slice(1).map((x) => x.split('</style>')[0]).join('');
+    for (const c of ['#0B1740', '#DC3418']) expect(css.split(c).length - 1, c).toBe(1);
+  });
 });

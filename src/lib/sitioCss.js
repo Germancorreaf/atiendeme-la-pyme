@@ -51,7 +51,7 @@ export const BLOQUES_CSS = `/* mosaico */
 .rub .pie-r{margin-top:18px}.rub .mas{color:#fff}
 
 /* pasos, precios, preguntas */
-.linea{position:relative;height:4px;border-radius:9px;background:var(--lu);margin-top:clamp(44px,5vw,72px)}.linea::before,.linea::after{content:"";position:absolute}.linea::before{inset:0;border-radius:9px;background:var(--ro);transform-origin:0 0;transform:scaleX(var(--l,1))}.linea::after{width:24px;height:24px;margin:-10px -12px;border-radius:50%;background:var(--ro);left:calc(var(--l,1)*100%)}.js .tres h3,.js .tres p{transition:color .8s,transform 1.1s var(--ease)}.js .tres>div:not(.on) h3,.js .tres>div:not(.on) p{color:#8A8A92;transform:translateY(12px)}
+.linea{position:relative;height:4px;border-radius:9px;background:var(--lu);margin-top:clamp(44px,5vw,72px)}.linea::before,.linea::after{content:"";position:absolute}.linea::before{inset:0;border-radius:9px;background:var(--ro);transform-origin:0 0;transform:scaleX(var(--l,1))}.linea::after{width:24px;height:24px;margin:-10px -12px;border-radius:50%;background:var(--ro);left:calc(var(--l,1)*100%)}.js .tres h3,.js .tres p{transition:color .8s,transform 1.1s var(--ease)}.js .tres>div:not(.on) h3,.js .tres>div:not(.on) p{color:#6E6E76;transform:translateY(12px)}
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;margin-top:36px}.tres h3{font-size:var(--h3)}.tres p{margin-top:10px;color:var(--gr);font-size:var(--t3);line-height:1.42}
 .pre{background:var(--fo)}.pre .lead,.lead{margin:18px auto 0;font-size:var(--tl);line-height:1.42;color:var(--gr);max-width:32em}
 .neto{margin-top:28px;text-align:center;color:var(--gr);font-size:var(--t2)}

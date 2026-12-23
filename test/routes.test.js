@@ -131,11 +131,11 @@ describe('SEO y conversión de la landing', () => {
     expect(html).toContain('<a class="btn bl" href="#contacto" id="cta-final-agendar">');
   });
 
-  it('el hero y el chat invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
+  it('el chat invita a probar a Dominga por WhatsApp; la primera pantalla solo ofrece la demo', async () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
-    expect(html).toContain(`href="${wa}" data-cta="hero_probar_whatsapp"`);
-    expect(html).toMatch(/data-cta="hero_probar_whatsapp"[^>]*>Probar en WhatsApp/);
+    // Germán (23-dic): "Borra probar en WhatsApp".
+    expect(html).not.toContain('hero_probar_whatsapp');
     expect(html).toContain(`href="${wa}" data-cta="chat_canal_whatsapp"`);
     expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
   });

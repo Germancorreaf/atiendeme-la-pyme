@@ -253,7 +253,7 @@ describe('página /demo y llamados a probar', () => {
 
   it('el inicio lleva a la demo desde el encabezado, el hero, la sección de rubros y el menú', async () => {
     const html = await page('/');
-    expect(html).toContain('<a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a>');
+    expect(html).toContain('<a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis<svg');
     // Cada pestaña de rubro lleva a su demo (viva.js arma el enlace con el id de la pestaña).
     for (const key of DEMO_KEYS) expect(html).toContain(`id="t-${key}"`);
     expect(html).toContain('href="/demo?rubro=dental"');

@@ -93,7 +93,14 @@ describe('portada viva', () => {
   it('el título principal es solo el lema, sin línea encima', async () => {
     // Germán (22-dic): no quiere "Chatbot de WhatsApp para pymes" arriba del lema.
     const h1 = (await page('/')).split('<h1>')[1].split('</h1>')[0];
-    expect(h1.trim()).toBe('<span>Tu equipo se fue a casa.</span><span>Tu IA, no.</span>');
+    expect(h1.trim()).toBe('<span>Tu equipo se fue a casa.</span><span>Tu IA sigue atendiendo.</span>');
+  });
+
+  it('bajo los botones dice dónde se revisan las conversaciones, y el plan del recordatorio va en nota aparte', async () => {
+    // Textos pedidos en Notion (tarea "TXT Sitio Web", 22-dic).
+    const html = await page('/');
+    expect(html).toMatch(/hero_probar_whatsapp".*?<\/div><p class="dos">Revisa todas las conversaciones en un solo lugar/s);
+    expect(html).toContain('el día anterior.<small class="ast">* En Recomendado y Experto.</small></p>');
   });
 
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {

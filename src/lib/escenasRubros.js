@@ -116,6 +116,34 @@ export const ESCENAS = {
       ['aviso', '', ['Una persona te necesita', 'Antonia está embarazada y pregunta qué clase le conviene. Quedó anotado para que le respondas tú.']]
     ]
   },
+  'agendar-horas-por-whatsapp': {
+    fono: { hora: '23:04', nombre: 'Barbería Norte', canal: 'WhatsApp', ini: 'BN', msgs: [['h', 'Hoy, 23:02'], ['y', 'Hola, ¿tienen hora mañana para corte?'], ['b', 'Hola, soy la asistente de IA de la barbería. Mañana hay a las 11:00, 15:30 o 18:00.'], ['y', 'A las 18'], ['b', 'Perfecto. ¿A nombre de quién la dejo? Si quieres, te envío un recordatorio por correo el día antes.'], ['y', 'Tomás, sin correo'], ['b', 'Listo, Tomás. Quedaste mañana a las 18:00 para corte.']] },
+    vis: [
+      ['agenda', 'dur', [['11:00', 'Corte', 'Diego'], ['15:30', 'Corte y barba', 'Matías'], ['18:00', 'Corte', 'Tomás', 1], ['19:00', 'Barba', 'Nico']]],
+      ['ficha', 'mar', [['Nombre', 'Tomás Pérez'], ['Servicio', 'Corte'], ['Canal', 'WhatsApp'], ['Hora', 'Mañana, 18:00']]],
+      ['chat', 'ne', ['¿Tienen hora hoy a las 13:30?', 'A esa hora estamos en colación. Hoy hay a las 15:00 o a las 16:30, ¿te sirve alguna?']],
+      ['aviso', '', ['Recordatorio de tu hora', 'Mañana jueves a las 11:00 tienes hora en Barbería Norte.']]
+    ]
+  },
+  'chatbot-instagram-para-negocios': {
+    fono: { hora: '22:41', nombre: 'Uñas Malva', canal: 'Instagram', ini: 'UM', cls: 'ig', msgs: [['h', 'Hoy, 22:39'], ['y', 'Hola!'], ['y', 'precio de las uñas acrílicas?'], ['b', 'Hola, soy la asistente de IA de Uñas Malva. Las acrílicas cuestan $22.000 y el retiro, $6.000.'], ['b', 'Duran unas 2 horas. ¿Te busco una hora?'], ['y', 'Sí, el viernes'], ['b', 'El viernes hay a las 10:00 y a las 16:00.'], ['y', '16:00'], ['b', 'Listo, te esperamos el viernes a las 16:00.']] },
+    vis: [
+      ['chat', 'mar', ['Hola! precio?', 'Hola, soy la asistente de IA del local. Las acrílicas cuestan $22.000 y el esmaltado permanente, $14.000.']],
+      ['lista', 'ne', [['22:41', 'Hola'], ['22:41', 'quería consultar'], ['22:42', '¿hacen diseño en las uñas?']]],
+      ['agenda', 'dur', [['10:00', 'Esmaltado permanente', 'Paula'], ['12:00', 'Acrílicas', 'Camila'], ['16:00', 'Acrílicas', 'Isidora', 1], ['18:00', 'Retiro', 'Antonia']]],
+      ['humano', 'mar', ['Claro, le aviso a la dueña ahora.', 'Respondes tú. El asistente está en pausa.', 'Hola Isidora, soy Fran. Te cuento yo.']],
+      ['aviso', '', ['Una persona te necesita', 'Antonia quiere cotizar uñas para un matrimonio de seis personas. Quedó anotado su mensaje.']]
+    ]
+  },
+  'atencion-fuera-de-horario': {
+    fono: { hora: '23:28', nombre: 'Kine Activa', canal: 'WhatsApp', ini: 'KA', msgs: [['h', 'Sábado, 23:26'], ['y', '¿Atienden mañana domingo?'], ['b', 'Hola, soy la asistente de IA de la consulta. Los domingos está cerrado.'], ['b', 'El lunes hay hora a las 8:00 o a las 18:30. ¿Te sirve alguna?'], ['y', 'El lunes a las 8'], ['b', '¿A nombre de quién la dejo?'], ['y', 'Javiera'], ['b', 'Listo, Javiera. Te esperamos el lunes a las 8:00.']] },
+    vis: [
+      ['chat', 'mar', ['¿Atienden mañana domingo?', 'Los domingos está cerrado. El lunes hay hora desde las 8:00, ¿te busco una?']],
+      ['agenda', 'dur', [['8:00', 'Evaluación', 'Javiera', 1], ['9:00', 'Sesión 3 de 10', 'Diego'], ['10:00', 'Sesión 6 de 10', 'Paula'], ['18:30', 'Evaluación', 'Camila']]],
+      ['aviso', 'ne', ['Una persona te necesita', 'Diego pregunta por un convenio que no está en la información. Quedó anotado su teléfono.']],
+      ['lista', '', [['23:26', 'Javiera, agendó para el lunes'], ['00:12', 'Diego, consulta por convenio'], ['07:40', 'Paula, preguntó el precio']]]
+    ]
+  },
   'chatbot-whatsapp-para-pymes': {
     fono: { hora: '21:42', nombre: 'Lavandería Espuma', canal: 'WhatsApp', ini: 'LE', msgs: [['h', 'Hoy, 21:40'], ['y', '¿Retiran a domicilio? Tengo dos plumones'], ['b', 'Hola, soy la asistente de IA de la lavandería. Sí, el retiro en Providencia y Ñuñoa es gratis desde $20.000.'], ['b', 'Dos plumones de dos plazas son $24.000.'], ['y', '¿Pueden venir mañana?'], ['b', 'Mañana pasamos entre 10:00 y 12:00 o entre 17:00 y 19:00.'], ['y', 'En la tarde'], ['b', 'Listo, quedó el retiro para mañana en la tarde.']] },
     vis: [

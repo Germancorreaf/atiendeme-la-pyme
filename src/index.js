@@ -1026,6 +1026,9 @@ const LLMS_TXT = `# Atiéndeme la Pyme
 - [Integración de calendario](https://atiendemelapyme.cl/#solucion): sincronización con Google Calendar, sin dobles reservas.
 - [Canales conectados](https://atiendemelapyme.cl/#canales): WhatsApp, Instagram, Facebook, correo y calendario respondidos por un solo asistente.
 - [Chatbot de WhatsApp con IA para pymes](https://atiendemelapyme.cl/chatbot-whatsapp-para-pymes): responde el WhatsApp del negocio, entiende notas de voz y agenda horas.
+- [Agendar horas por WhatsApp con IA](https://atiendemelapyme.cl/agendar-horas-por-whatsapp): el asistente ofrece solo horas libres de Google Calendar y deja la reserva anotada.
+- [Chatbot de Instagram con IA](https://atiendemelapyme.cl/chatbot-instagram-para-negocios): responde los mensajes directos de Instagram y agenda horas (no responde comentarios).
+- [Atención fuera de horario con IA](https://atiendemelapyme.cl/atencion-fuera-de-horario): responde de noche, el fin de semana y mientras el negocio atiende.
 
 ## Por rubro
 

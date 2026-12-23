@@ -109,6 +109,9 @@ export function siteHeader({ home = false } = {}) {
 
 export const RUBRO_LINKS = [
   ['/chatbot-whatsapp-para-pymes', 'WhatsApp para pymes'],
+  ['/agendar-horas-por-whatsapp', 'Agendar por WhatsApp'],
+  ['/chatbot-instagram-para-negocios', 'Instagram para negocios'],
+  ['/atencion-fuera-de-horario', 'Atención fuera de horario'],
   ['/chatbot-ia-para-clinicas-dentales', 'Clínicas dentales'],
   ['/chatbot-ia-para-centros-medicos', 'Centros médicos'],
   ['/chatbot-ia-para-centros-esteticos', 'Centros estéticos'],

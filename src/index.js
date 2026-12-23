@@ -20,6 +20,7 @@ import { refreshWhatsappTokens } from './lib/whatsappConnections.js';
 import { onRequestGetOnboardingPersonal, onRequestGetOnboardingStatus, onRequestPostOnboardingSend } from './api/onboarding.js';
 import { getVerticalPage, CONTENT_PAGE_SLUGS, renderDemoPage } from './lib/vertical-pages.js';
 import { onRequestPostDemo } from './api/demo.js';
+import { onRequestPostEmbudo } from './api/embudo.js';
 import { PIXEL_IF_CONSENTED } from './lib/consent.js';
 import { fillPrices } from './lib/pricing.js';
 import { checkSessionAuth } from './lib/adminSession.js';
@@ -237,7 +238,7 @@ ${siteHeader()}
         <li>Nombre de contacto y datos que el usuario decida entregar voluntariamente (ej. email, teléfono) para agendar una cita</li>
         <li>Marca de tiempo de la conversación</li>
       </ul>
-      <p>Además, cuando navegas por nuestro sitio web usamos herramientas de analítica (Google Analytics, Microsoft Clarity y Metricool) que registran datos de uso: páginas visitadas, clics, desplazamiento, tipo de dispositivo y ubicación aproximada. Microsoft Clarity genera mapas de calor y grabaciones de la sesión de navegación; el contenido del chat con nuestro asistente se enmascara y no queda en esas grabaciones. Estas herramientas solo se activan si las aceptas en el aviso de cookies, y puedes cambiar tu decisión cuando quieras con el enlace "Cookies" al pie de la página principal.</p>
+      <p>Además, cuando navegas por nuestro sitio web usamos herramientas de analítica (Google Analytics, Microsoft Clarity y Metricool) que registran datos de uso: páginas visitadas, clics, desplazamiento, tipo de dispositivo y ubicación aproximada. Microsoft Clarity genera mapas de calor y grabaciones de la sesión de navegación; el contenido del chat con nuestro asistente se enmascara y no queda en esas grabaciones. Estas herramientas solo se activan si las aceptas en el aviso de cookies, y puedes cambiar tu decisión cuando quieras con el enlace "Cookies" al pie de la página principal. Aparte, nuestro servidor cuenta cuántas veces al día se usa el chat y la demo y cuántas personas aceptan o rechazan las cookies: solo totales diarios, sin guardar quién fue ni dejar nada en tu navegador.</p>
       <p>Los asistentes no están diseñados para pedir contraseñas ni datos financieros. Si una persona escribe por su cuenta información de salud u otros datos sensibles en una conversación, esa información queda guardada junto con el resto del historial.</p>
     </div>
 
@@ -1097,6 +1098,10 @@ export default {
             // Demo pública con negocios de ejemplo (página /demo).
             if (pathname === '/api/demo' && request.method === 'POST') {
                 return await onRequestPostDemo({ request, env });
+            }
+            // Decisión de cookies para el embudo propio (api/embudo.js).
+            if (pathname === '/api/embudo' && request.method === 'POST') {
+                return await onRequestPostEmbudo({ request, env });
             }
             // Chat web incrustable de cada cliente (api/widget.js).
             const widgetScriptMatch = pathname.match(/^\/widget\/([^/]+)\.js$/);

@@ -11,6 +11,7 @@ import { withAiDisclosure } from './dominga-prompt.js';
 import { splitReply } from './chatSessions.js';
 import { checkRateLimit } from './rateLimit.js';
 import { demoBot, demoWelcome, getDemoBusiness, isDemoExit, isGenericDemoRequest, parseDemoTrigger } from './demo-businesses.js';
+import { contar } from './embudo.js';
 
 export const DEMO_MAX_TURNS = 12;
 export const DEMO_MAX_CHARS = 600;
@@ -96,6 +97,7 @@ export async function handleWhatsappDemo({ env, phoneNumberId, from, text, send,
     const botText = welcome.bubbles.join('\n\n');
     await kv.put(stateKey, JSON.stringify({ key: triggerKey, turns: [{ role: 'assistant', content: botText }] }), { expirationTtl: WHATSAPP_DEMO_TTL_SECONDS });
     await send(welcome);
+    await contar(env, 'demo_wa_inicio', now);
     return { kind: 'start', key: triggerKey, userText: text, botText };
   }
 

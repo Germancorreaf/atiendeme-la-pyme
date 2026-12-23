@@ -100,11 +100,14 @@ export const CONSENT_SNIPPET = `<style>
   } else if (choice !== 'denied') {
     show(true);
   }
+  // Total del día de quienes aceptan o rechazan (api/embudo.js): sin cookies ni
+  // datos de la persona, solo para saber cuántas visitas no ve Google Analytics.
+  function count(evento){ try { navigator.sendBeacon('/api/embudo', JSON.stringify({ evento: evento })); } catch (e) {} }
   document.addEventListener('click', function(e){
-    if (e.target.closest('#cookie-accept')) { save('granted'); show(false); sendPixel(); loadAnalytics(); }
+    if (e.target.closest('#cookie-accept')) { save('granted'); show(false); count('cookies_acepta'); sendPixel(); loadAnalytics(); }
     else if (e.target.closest('#cookie-reject')) {
       var had = read() === 'granted' || loaded;
-      save('denied'); show(false); clearCookies();
+      save('denied'); show(false); clearCookies(); count('cookies_rechaza');
       // Los scripts ya cargados no se pueden descargar: recargar los saca de la página.
       if (had) location.reload();
     }

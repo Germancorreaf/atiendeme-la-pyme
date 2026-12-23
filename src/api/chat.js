@@ -17,6 +17,7 @@ import { buildSystemPrompt } from '../lib/dominga-prompt.js';
 import { detectEscalation } from '../lib/escalation.js';
 import { sendEscalationNotification } from '../lib/email.js';
 import { appendChatMessages } from '../lib/chatSessions.js';
+import { contar, esInicio } from '../lib/embudo.js';
 
 export function extractLeadContact(messages) {
   // Solo lo que escribió el visitante: las respuestas de Dominga citan
@@ -164,6 +165,7 @@ export async function onRequestPost(context) {
     // Sin ctx (tests, llamadas directas) se esperan aquí, como antes.
     const localLead = extractLeadContact([...limitedMessages, { role: 'assistant', content: reply }]);
     const afterReply = (async () => {
+      if (esInicio(limitedMessages)) await contar(context.env, 'chat_web_inicio');
       // Solo se agregan al historial guardado el mensaje nuevo y la respuesta.
       const saved = await saveChatSession(
         validSessionId,

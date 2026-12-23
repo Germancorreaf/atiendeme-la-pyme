@@ -75,6 +75,11 @@ describe('portada viva', () => {
   it('las animaciones que corren solas se pueden pausar (WCAG 2.2.2) y se detienen con el chat abierto', async () => {
     expect(await page('/')).toContain('aria-pressed="false" aria-label="Pausar animaciones"');
     expect(viva).toContain("raiz.classList.toggle('detenido',pausa)");
+    // Germán (23-dic): el botón casi no se nota; queda chico y tenue, pero se puede usar (24 px, WCAG 2.5.8).
+    const css = (await page('/')).match(/\.pausa\{[^}]*\}/)[0];
+    expect(css).toContain('width:24px;height:24px');
+    expect(css).toContain('background:none');
+    expect(css).toMatch(/opacity:\.[1-3]\d?;/);
     expect(viva).toContain("if(document.body.classList.contains('chat-abierto'))return;");
   });
 

@@ -99,7 +99,7 @@ describe('portada viva', () => {
   it('bajo los botones dice dónde se revisan las conversaciones, y el plan del recordatorio va en nota aparte', async () => {
     // Textos pedidos en Notion (tarea "TXT Sitio Web", 22-dic).
     const html = await page('/');
-    expect(html).toMatch(/hero_probar_whatsapp".*?<\/div><p class="dos">Revisa todas las conversaciones en un solo lugar/s);
+    expect(html).toMatch(/hero_probar_demo".*?<\/div><p class="dos">Revisa todas las conversaciones en un solo lugar/s);
     expect(html).toContain('el día anterior.*<small class="ast">* En Recomendado y Experto.</small></p>');
   });
 

@@ -1,9 +1,9 @@
 import { createCalendarEvent, DEMO_DURATION_MINUTES } from '../lib/google-calendar.js';
 import { getTodayInfo } from '../lib/dominga-prompt.js';
-import { sendConfirmationEmail } from '../lib/email.js';
+import { sendConfirmationEmail, sendDemoBookedNotification } from '../lib/email.js';
 import { ApiError, sendError, sendSuccess, parseJSON } from '../lib/errors.js';
 import { checkRateLimit } from '../lib/rateLimit.js';
-import { validateDate, validateTime, validateEmail, validateName, ValidationError } from '../lib/validator.js';
+import { validateDate, validateTime, validateEmail, validateName, validateSessionId, ValidationError } from '../lib/validator.js';
 
 function supabaseHeaders(env, extra = {}) {
   return {
@@ -109,6 +109,34 @@ async function releaseSlot(id, env) {
   }
 }
 
+/**
+ * La conversación del chat web que terminó en la cita, para el aviso a
+ * Germán. Si falta o no se puede leer, el aviso sale igual sin ella.
+ */
+function validSessionOrNull(sessionId) {
+  try {
+    return validateSessionId(sessionId);
+  } catch {
+    return null;
+  }
+}
+
+async function loadConversation(sessionId, env) {
+  if (!sessionId || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return [];
+  try {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/chat_sessions?session_id=eq.${encodeURIComponent(sessionId)}&select=messages`,
+      { headers: supabaseHeaders(env) }
+    );
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) && Array.isArray(rows[0]?.messages) ? rows[0].messages : [];
+  } catch (err) {
+    console.error('[DEMO] No se pudo leer la conversación:', err.message);
+    return [];
+  }
+}
+
 const SLOT_TAKEN_MESSAGE = (date, time) =>
   `La cita para ${date} a las ${time} ya está agendada. Por favor elige otro horario.`;
 
@@ -200,6 +228,24 @@ export async function onRequestPost(context) {
       },
       context.env
     );
+
+    const sessionId = validSessionOrNull(body.sessionId);
+    const conversation = await loadConversation(sessionId, context.env);
+    const ownerResult = await sendDemoBookedNotification(
+      {
+        clientName: name,
+        clientEmail: email,
+        date,
+        time,
+        calendarLink: joinLink,
+        conversation,
+        sessionId
+      },
+      context.env
+    );
+    if (!ownerResult?.success) {
+      console.error('No se pudo avisar la cita a Germán:', ownerResult?.error);
+    }
 
     if (emailResult && !emailResult.success) {
       console.error('Failed to send confirmation email:', emailResult.error);

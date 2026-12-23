@@ -140,6 +140,73 @@ export async function sendConfirmationEmail(options, env) {
   );
 }
 
+/**
+ * Aviso a Germán cuando alguien agenda la llamada de 20 minutos desde el chat
+ * de la web: Google Calendar solo deja el evento, sin el contexto. Va al
+ * mismo buzón de los escalamientos (DRAFT_NOTIFICATION_EMAIL) con los datos
+ * de la cita y la conversación que llevó a agendar. Responder el correo le
+ * escribe directo a la persona.
+ */
+export async function sendDemoBookedNotification(options, env) {
+  const { clientName, clientEmail, date, time, calendarLink, conversation = [], sessionId } = options;
+
+  const notifyTo = env.DRAFT_NOTIFICATION_EMAIL;
+  if (!env.RESEND_API_KEY || !notifyTo) {
+    console.error('[DEMO] Falta RESEND_API_KEY o DRAFT_NOTIFICATION_EMAIL, no se avisó la cita');
+    return { success: false, error: 'RESEND_API_KEY o DRAFT_NOTIFICATION_EMAIL no configurado' };
+  }
+
+  const dateFormatted = formatDateSpanish(date);
+  const safeLink = escapeHtml(calendarLink || '');
+  const lines = conversation
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .filter((m) => !/"action"\s*:\s*"schedule"/.test(m.content))
+    .slice(-30);
+
+  const conversationHtml = lines.length
+    ? lines.map((m) => `
+      <div class="${m.role === 'user' ? 'quote' : 'highlight'}" style="margin-bottom:10px;">
+        <strong>${m.role === 'user' ? escapeHtml(clientName) : 'Dominga'}:</strong> ${escapeHtml(m.content).replace(/\n/g, '<br>')}
+      </div>`).join('')
+    : `<p style="color:${COLORS.textMuted};">No encontré la conversación guardada de esta cita.</p>`;
+
+  const bodyHtml = `
+    <div class="greeting">
+      📅 <strong>${escapeHtml(clientName)} agendó la llamada de 20 minutos</strong>
+    </div>
+
+    <div class="details">
+      <div class="detail-row">
+        <div class="detail-label">CUÁNDO</div>
+        <div class="detail-value">${dateFormatted} a las ${escapeHtml(time)}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">CORREO</div>
+        <div class="detail-value"><a href="mailto:${escapeHtml(clientEmail)}">${escapeHtml(clientEmail)}</a></div>
+      </div>
+    </div>
+
+    ${calendarLink ? `<div class="button-center"><a href="${safeLink}" class="button">${joinButtonLabel(calendarLink)}</a></div>` : ''}
+
+    <div class="quote-title">Lo que conversó con Dominga</div>
+    ${conversationHtml}
+
+    <p style="color:${COLORS.textMuted};margin-top:24px;">Si respondes este correo, le llega a ${escapeHtml(clientName)}.</p>
+`;
+
+  const html = renderEmailShell({
+    tag: '[LLAMADA AGENDADA]',
+    bodyHtml,
+    footerNote: sessionId ? `session_id: ${escapeHtml(sessionId)}` : ''
+  });
+
+  return sendViaResend(
+    { to: notifyTo, subject: `Llamada agendada: ${clientName}, ${dateFormatted} ${time}`, html, replyTo: clientEmail },
+    env,
+    '[DEMO]'
+  );
+}
+
 const ESCALATION_REASON_LABELS = {
   user_requested_human: 'El visitante pidió hablar con una persona',
   bot_could_not_resolve: 'Dominga no pudo resolver la consulta',

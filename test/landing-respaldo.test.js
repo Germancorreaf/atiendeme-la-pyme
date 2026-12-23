@@ -11,8 +11,8 @@ const seccion = (html) => html.split('<section class="sec meta" id="meta"')[1].s
 describe('respaldo de Meta en la portada', () => {
   it('dice Tech Provider de Meta y empresa verificada, en pocas palabras', async () => {
     const s = seccion(visible(await page('/')));
-    expect(s).toContain('Somos Tech Provider de Meta.');
-    expect(s).toContain('Empresa verificada por Meta.');
+    expect(s).toContain('<h2 id="meta-t">Empresa verificada por Meta.</h2>');
+    expect(s).toContain('<p class="sub">Somos Tech Provider de Meta.</p>');
     expect(s).not.toContain('class="datos"');
   });
 

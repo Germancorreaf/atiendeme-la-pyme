@@ -200,7 +200,7 @@ export async function onRequestPost(context) {
     try {
       eventResult = await createCalendarEvent(
         {
-          title: `Demo Atiéndeme la Pyme - ${name}`,
+          title: `Llamada Atiéndeme la Pyme - ${name}`,
           date,
           time,
           attendeeEmail: email,

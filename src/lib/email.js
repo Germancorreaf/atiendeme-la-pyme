@@ -85,7 +85,7 @@ export async function sendConfirmationEmail(options, env) {
       </div>
       <div class="detail-row">
         <div class="detail-label">DURACIÓN</div>
-        <div class="detail-value">20 minutos · demo en vivo de tu caso</div>
+        <div class="detail-value">20 minutos por videollamada</div>
       </div>
     </div>
 
@@ -105,10 +105,10 @@ export async function sendConfirmationEmail(options, env) {
     <div class="section">
       <div class="title">// QUÉ HAREMOS EN LA REUNIÓN</div>
       <p>
-        En esta sesión revisaremos tu caso en vivo y veremos exactamente cómo implementar un asistente que venda, atienda y agende citas por ti <strong style="color:${COLORS.text};">24/7</strong>, logrando que tu negocio crezca sin que tengas que gastar en contratar más personal.
+        Vemos qué te preguntan más tus clientes, tus horarios y cómo agendas hoy, y te mostramos cómo respondería tu asistente con la información de tu negocio.
       </p>
       <p>
-        Veremos las posibilidades específicas para tu negocio y cómo empezar.
+        Al final te decimos qué plan te sirve y cómo empezar, sin compromiso.
       </p>
     </div>
 
@@ -124,7 +124,7 @@ export async function sendConfirmationEmail(options, env) {
     <p style="color: ${COLORS.textMuted}; margin-top: 36px; padding-top: 18px; border-top: 1px solid ${COLORS.border};">
       ¡Nos vemos pronto! Que tengas un excelente día. 😊<br><br>
       <strong style="color:${COLORS.text};">Dominga</strong><br>
-      <span class="signature">Asistente Virtual de Atiéndeme la Pyme</span>
+      <span class="signature">Asistente de IA de Atiéndeme la Pyme</span>
     </p>
 `;
 

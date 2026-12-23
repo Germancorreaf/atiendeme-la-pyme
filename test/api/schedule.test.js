@@ -177,6 +177,7 @@ describe('POST /api/schedule booking flow (integration)', () => {
     expect(calls.calendar[0]).toContain('sendUpdates=all');
     expect(calls.patch).toMatchObject({ event_id: 'evt-1', calendar_link: 'https://meet.google.com/abc-defg-hij' });
     expect(calls.email.html).toContain('Unirse a Google Meet');
+    expect(calls.email.html).not.toMatch(/demo|que venda|Asistente Virtual/i);
   });
 
   it('le muestra la fecha en palabras, no en formato ISO', async () => {

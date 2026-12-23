@@ -102,9 +102,9 @@ export const FUNDIR_JS = `function fundir(cambio){
 // las demás páginas apuntan a la portada (/#precios).
 export function siteHeader({ home = false } = {}) {
   const h = home ? '' : '/';
-  const enlaces = `<a href="${h}#solucion">Funciones</a><a href="${h}#probar">Rubros</a><a href="${h}#precios">Precios</a><a href="${h}#faq">Preguntas</a>`;
+  const enlaces = `<a href="${h}#solucion">Funciones</a><a href="${h}#probar">Rubros</a><a href="${h}#precios">Precios</a><a href="${h}#faq">Preguntas frecuentes</a>`;
   return `<a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="top"><div class="in"><a class="logo" href="${home ? '#inicio' : '/'}" translate="no">Atiéndeme la Pyme</a><nav aria-label="Secciones">${enlaces}</nav><a class="btn" href="/demo" data-cta="nav_probar_demo">Probar gratis</a><details class="menu"><summary aria-label="Menú">${I.menu}</summary><div>${enlaces}<a href="${h}#contacto">Agendar llamada</a></div></details></div></header>`;
+<header class="top"><div class="in"><a class="logo" href="${home ? '#inicio' : '/'}" translate="no">Atiéndeme la Pyme</a><nav aria-label="Secciones">${enlaces}</nav><a class="btn" href="/demo" data-cta="nav_probar_demo">Probar demo gratis</a><details class="menu"><summary aria-label="Menú">${I.menu}</summary><div>${enlaces}<a href="${h}#contacto">Agendar llamada</a></div></details></div></header>`;
 }
 
 export const RUBRO_LINKS = [

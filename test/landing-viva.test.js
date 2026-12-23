@@ -93,7 +93,7 @@ describe('portada viva', () => {
   it('el título principal dice qué se vende, para quien llega desde Google', async () => {
     const h1 = (await page('/')).split('<h1>')[1].split('</h1>')[0];
     expect(h1).toContain('Chatbot de WhatsApp para pymes');
-    expect(h1).toContain('Tu equipo se fue a casa.');
+    expect(h1).toContain('Tu equipo se fue a casa.</span><span>Tu IA sigue atendiendo.');
   });
 
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {

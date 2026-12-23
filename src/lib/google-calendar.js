@@ -53,6 +53,16 @@ async function insertEvent(accessToken, eventPayload, params, calendarId = 'prim
 }
 
 /**
+ * "2026-12-28" -> "lunes 28 de diciembre": así se lo mostramos a la persona
+ * (en el chat aparecía la fecha en formato ISO).
+ */
+export function fechaLarga(date) {
+  return new Intl.DateTimeFormat('es-CL', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
+    .format(new Date(`${date}T12:00:00Z`))
+    .replace(',', '');
+}
+
+/**
  * Crea el evento en el calendario principal (o en `calendarId`, el calendario
  * que un cliente compartió con la cuenta de Atiéndeme la Pyme).
  * - withMeet: agrega una videollamada de Google Meet. Si la cuenta no puede
@@ -122,7 +132,7 @@ export async function createCalendarEvent(options, context) {
       eventId: data.id,
       htmlLink: data.htmlLink,
       meetLink: data.hangoutLink || null,
-      message: `Cita agendada para ${date} a las ${time}`
+      message: `Cita agendada para el ${fechaLarga(date)} a las ${time}`
     };
   } catch (err) {
     if (err instanceof ApiError) throw err;

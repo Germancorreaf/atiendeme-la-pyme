@@ -262,6 +262,9 @@ describe('limpieza', () => {
       expect(res.status).toBe(200);
       const bytes = new Uint8Array(await res.arrayBuffer());
       expect([...bytes.slice(1, 4)].map((c) => String.fromCharCode(c)).join('')).toBe('PNG');
+      // Medidas que anuncian og:image:width y og:image:height en la portada (cabecera IHDR del PNG).
+      const ihdr = new DataView(bytes.buffer, 16, 8);
+      expect([ihdr.getUint32(0), ihdr.getUint32(4)]).toEqual([1200, 630]);
     }
   });
 });

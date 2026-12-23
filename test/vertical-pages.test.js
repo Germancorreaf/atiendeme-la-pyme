@@ -92,7 +92,7 @@ describe('página de WhatsApp para pymes (SEO)', () => {
   const slug = 'chatbot-whatsapp-para-pymes';
 
   it('existe aparte de los 12 rubros', () => {
-    expect(TOPIC_SLUGS).toEqual([slug]);
+    expect(TOPIC_SLUGS[0]).toBe(slug);
     expect(VERTICAL_SLUGS).not.toContain(slug);
   });
 
@@ -129,5 +129,58 @@ describe('página de WhatsApp para pymes (SEO)', () => {
     const res = await SELF.fetch(`https://example.com/${slug}/`, { redirect: 'manual' });
     expect(res.status).toBe(301);
     expect(res.headers.get('location')).toBe(`https://example.com/${slug}`);
+  });
+});
+
+describe('páginas por tema: agendar por WhatsApp, Instagram y fuera de horario (SEO)', () => {
+  const TEMAS = {
+    'agendar-horas-por-whatsapp': 'Agendar horas por WhatsApp con IA',
+    'chatbot-instagram-para-negocios': 'Chatbot de Instagram con IA para tu negocio',
+    'atencion-fuera-de-horario': 'Responde los mensajes que llegan fuera de horario'
+  };
+
+  it('son páginas por tema, no rubros', () => {
+    expect(TOPIC_SLUGS).toEqual(['chatbot-whatsapp-para-pymes', ...Object.keys(TEMAS)]);
+    for (const slug of Object.keys(TEMAS)) expect(VERTICAL_SLUGS).not.toContain(slug);
+  });
+
+  it.each(Object.entries(TEMAS))('%s: título, descripción, datos estructurados y teléfono', async (slug, h1) => {
+    const res = await SELF.fetch(`https://example.com/${slug}`);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(`<h1>${h1}</h1>`);
+    expect(html).toContain(`<link rel="canonical" href="https://atiendemelapyme.cl/${slug}">`);
+    expect(html.match(/<title>([^<]*)<\/title>/)[1].length).toBeLessThanOrEqual(60);
+    expect(html.match(/<meta name="description" content="([^"]*)"/)[1].length).toBeLessThanOrEqual(160);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    expect(ld.map((x) => x['@type'])).toEqual(['Service', 'FAQPage', 'BreadcrumbList']);
+    expect(html).toContain(`src="/landing/rubros/${slug}.webp"`);
+    const text = visibleText(html);
+    expect(text).toMatch(/Ejemplo ilustrativo: no es un cliente real/);
+    expect(text).not.toMatch(/oficial|partner|al tiro|cachai|estimado|usted|clientes satisfechos|casos de éxito|24\/7/i);
+  });
+
+  it('dicen lo que el producto no hace', async () => {
+    const agenda = visibleText(await page('/agendar-horas-por-whatsapp'));
+    expect(agenda).toMatch(/¿Puede cambiar o cancelar una hora\? Hoy no\./);
+    expect(agenda).toMatch(/hasta 3 horas al día/);
+    const ig = visibleText(await page('/chatbot-instagram-para-negocios'));
+    expect(ig).toMatch(/¿Responde los comentarios de las publicaciones\? No\./);
+    expect(ig).toMatch(/notas de voz las entiende solo en WhatsApp/);
+  });
+
+  it('están en el sitemap, en llms.txt, en el pie y se enlazan entre sí y desde los rubros', async () => {
+    const sitemap = await page('/sitemap.xml');
+    const llms = await page('/llms.txt');
+    const inicio = await page('/');
+    const rubro = await page(`/${VERTICAL_SLUGS[0]}`);
+    for (const slug of Object.keys(TEMAS)) {
+      expect(sitemap).toContain(`<loc>https://atiendemelapyme.cl/${slug}</loc>`);
+      expect(llms).toContain(`https://atiendemelapyme.cl/${slug}`);
+      expect(inicio).toContain(`href="/${slug}"`);
+      expect(rubro).toContain(`href="/${slug}"`);
+      const html = await page(`/${slug}`);
+      for (const otro of TOPIC_SLUGS.filter((s) => s !== slug)) expect(html).toContain(`href="/${otro}"`);
+    }
   });
 });

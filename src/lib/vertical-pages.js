@@ -558,6 +558,135 @@ const TOPIC_PAGES = {
       { q: '¿Tengo que darles mi contraseña?', a: 'No. La conexión la autorizas tú desde tu propia cuenta de Meta, y puedes desconectarnos cuando quieras.' },
       { q: '¿Entiende notas de voz?', a: 'Sí. Convierte la nota de voz a texto para responder. El audio se procesa en el momento y no se guarda: solo queda el texto, como parte de la conversación.' }
     ]
+  },
+  'agendar-horas-por-whatsapp': {
+    rubro: 'pymes',
+    singular: 'tu negocio',
+    crumb: 'Agendar por WhatsApp',
+    metaTitle: 'Agendar Horas por WhatsApp con IA | Chile',
+    metaDesc: 'Tus clientes piden hora por WhatsApp y un asistente de IA la deja en tu Google Calendar, solo en horas libres, también de noche. Prueba la demo gratis.',
+    h1: 'Agendar horas por WhatsApp con IA',
+    sub: 'Tus clientes piden hora por WhatsApp y el asistente la deja en tu Google Calendar, solo en horas que de verdad están libres.',
+    problemTitle: 'Pedir hora no debería esperar a que contestes',
+    intro: [
+      'Para tomar una hora por WhatsApp hacen falta varios mensajes: qué día, qué hora, a nombre de quién. Si cada respuesta tarda, la persona termina reservando en otro lado.',
+      'Tu asistente de IA revisa tu calendario en el momento, ofrece solo horas libres dentro de tu horario y deja la reserva anotada con el nombre y el servicio. Tú la ves en Google Calendar como cualquier otra.'
+    ],
+    example: [
+      ['cli', 'Hola, ¿tienen hora mañana para corte?'],
+      ['bot', 'Hola, soy la asistente de IA de la barbería. Mañana hay a las 11:00, 15:30 o 18:00, ¿cuál te acomoda?'],
+      ['cli', 'A las 18, a nombre de Tomás'],
+      ['bot', 'Listo, Tomás. Quedaste mañana a las 18:00 para corte.']
+    ],
+    solves: [
+      { t: 'Ofrece solo horas libres', d: 'revisa tu Google Calendar justo antes de ofrecer y de reservar, sin dobles reservas.' },
+      { t: 'Deja la reserva completa', d: 'con nombre, servicio y canal, en tu calendario.' },
+      { t: 'Respeta tu horario', d: 'días cerrados, colación y nada que empiece en menos de una hora.' },
+      { t: 'Recuerda la hora el día antes', d: 'si la persona deja su correo. Si mueves la hora en tu calendario, el recordatorio la sigue.' }
+    ],
+    checklistLead: 'Para que agende solo, esto es lo que suele hacer falta:',
+    checklist: [
+      'Tu Google Calendar, compartido con nuestra cuenta con permiso para hacer cambios',
+      'Tu horario por día, con colación y días cerrados',
+      'Qué servicios se pueden agendar y cuánto dura cada uno',
+      'El número de WhatsApp que usarás y tu cuenta de empresa en Meta',
+      'Cómo te avisamos cuando alguien necesita a una persona'
+    ],
+    faqTitle: 'Preguntas frecuentes sobre agendar por WhatsApp',
+    ctaTitle: 'Mira cómo funcionaría con tu agenda',
+    relatedTitle: 'Por rubro y por canal',
+    faqs: [
+      { q: '¿Qué plan incluye la agenda automática?', a: 'El Recomendado y el Experto. Los dos agendan por WhatsApp, Instagram, Messenger y el chat de tu sitio web.' },
+      { q: '¿Puede cambiar o cancelar una hora?', a: 'Hoy no. Si alguien pide cambiarla, deja el mensaje anotado para tu equipo y la mueves tú en tu calendario.' },
+      { q: '¿Y si alguien reserva muchas horas?', a: 'Cada persona puede reservar hasta 3 horas al día. Si necesita más, deja el mensaje anotado para tu equipo.' },
+      { q: '¿Funciona con AgendaPro u otro sistema?', a: 'La agenda automática funciona con Google Calendar. AgendaPro se integra a pedido. Con otro sistema, el asistente entrega el enlace con que reservas hoy.' }
+    ]
+  },
+  'chatbot-instagram-para-negocios': {
+    rubro: 'pymes',
+    singular: 'tu negocio',
+    crumb: 'Instagram',
+    metaTitle: 'Chatbot de Instagram con IA para Responder DMs | Chile',
+    metaDesc: 'Asistente de IA que responde los mensajes directos de Instagram de tu negocio con tu información y agenda horas en tu calendario. Prueba la demo gratis.',
+    h1: 'Chatbot de Instagram con IA para tu negocio',
+    sub: 'Responde los DM de tu negocio con tus precios, horarios y servicios, y agenda la hora mientras tú sigues trabajando.',
+    problemTitle: 'Los “precio?” que se quedan sin respuesta',
+    intro: [
+      'En Instagram la consulta llega corta y en cualquier momento: “precio?”, “¿hay hora el sábado?”. Si no respondes pronto, esa persona sigue mirando otras cuentas.',
+      'Tu asistente de IA responde los mensajes directos con tu información real, agenda la hora en tu calendario y te deja responder a ti cuando quieras.'
+    ],
+    example: [
+      ['cli', 'Hola! precio de las uñas acrílicas?'],
+      ['bot', 'Hola, soy la asistente de IA de Uñas Malva. Las acrílicas cuestan $22.000 y duran unas 2 horas. ¿Te busco una hora?'],
+      ['cli', 'Sí, el viernes en la tarde'],
+      ['bot', 'El viernes hay a las 16:00. ¿A nombre de quién la dejo?']
+    ],
+    solves: [
+      { t: 'Responde los DM con tu información', d: 'precios, servicios, horarios y dirección, en el tono de tu cuenta.' },
+      { t: 'Espera a que terminen de escribir', d: 'si alguien manda tres mensajes seguidos, responde una vez a todo.' },
+      { t: 'Agenda en tu calendario', d: 'directo en Google Calendar, sin dobles reservas.' },
+      { t: 'Te deja responder a ti', d: 'si escribes tú desde Instagram, el asistente no se mete en esa conversación.' },
+      { t: 'Te avisa cuando hace falta una persona', d: 'si alguien quiere hablar con tu equipo o pregunta algo que no está en la información.' }
+    ],
+    checklistLead: 'Para conectarlo a tu Instagram, esto es lo que suele hacer falta:',
+    checklist: [
+      'Tu cuenta de Instagram profesional; si hoy es personal, te mostramos cómo cambiarla',
+      'Tus servicios o productos, con precios y horarios',
+      'Las preguntas que más te llegan por mensaje directo, con tu respuesta',
+      'Tu enlace de reservas o catálogo, si tienes uno',
+      'Cómo te avisamos cuando alguien necesita a una persona'
+    ],
+    faqTitle: 'Preguntas frecuentes sobre el chatbot de Instagram',
+    ctaTitle: 'Mira cómo funcionaría en tu Instagram',
+    relatedTitle: 'Por rubro y por canal',
+    faqs: [
+      { q: '¿Responde los comentarios de las publicaciones?', a: 'No. Responde los mensajes directos. Los comentarios los sigues respondiendo tú.' },
+      { q: '¿Entiende audios o fotos por Instagram?', a: 'Hoy responde los mensajes de texto. Las notas de voz las entiende solo en WhatsApp. Si alguien manda un audio o una foto por Instagram, lo ves tú en tu bandeja.' },
+      { q: '¿Tengo que darles mi contraseña?', a: 'No. La conexión la autorizas tú desde tu propia cuenta de Meta, y puedes desconectarnos cuando quieras.' },
+      { q: '¿Qué plan incluye Instagram?', a: 'El Recomendado y el Experto. Los dos también responden WhatsApp y Messenger, y agendan en tu calendario.' }
+    ]
+  },
+  'atencion-fuera-de-horario': {
+    rubro: 'pymes',
+    singular: 'tu negocio',
+    crumb: 'Fuera de horario',
+    metaTitle: 'Responder Mensajes Fuera de Horario con IA | Chile',
+    metaDesc: 'Un asistente de IA responde de noche, el fin de semana y mientras atiendes, por WhatsApp, Instagram y tu web, y agenda horas. Prueba la demo gratis.',
+    h1: 'Responde los mensajes que llegan fuera de horario',
+    sub: 'Un asistente de IA contesta de noche, el fin de semana y mientras atiendes, con tu información, y deja la hora agendada.',
+    problemTitle: 'Lo que llega cuando no estás',
+    intro: [
+      'Muchas consultas llegan cuando nadie puede responder: de noche, el domingo o justo cuando estás atendiendo. Al otro día, esa persona ya reservó en otro lado o se olvidó.',
+      'Tu asistente de IA responde en el momento con tu información real y agenda en tu calendario. En la mañana ves cada conversación en tu panel y retomas solo las que te necesitan.'
+    ],
+    example: [
+      ['cli', '¿Atienden mañana domingo?'],
+      ['bot', 'Hola, soy la asistente de IA de la consulta. Los domingos está cerrado. El lunes hay hora a las 8:00 o a las 18:30, ¿te sirve alguna?'],
+      ['cli', 'El lunes a las 8, soy Javiera'],
+      ['bot', 'Listo, Javiera. Te esperamos el lunes a las 8:00.']
+    ],
+    solves: [
+      { t: 'Responde a cualquier hora', d: 'de noche, el fin de semana y en feriados, con tu información.' },
+      { t: 'Agenda para el próximo día hábil', d: 'solo en horas libres de tu Google Calendar.' },
+      { t: 'No inventa lo que no sabe', d: 'si preguntan algo que no está en tu información, lo deja anotado y te avisamos.' },
+      { t: 'En la mañana ves todo', d: 'cada conversación queda en tu panel, con quién escribió y qué pidió.' }
+    ],
+    checklistLead: 'El asistente responde solo con lo que le entregas. Esto es lo que suele hacer falta:',
+    checklist: [
+      'Tu horario de atención, con feriados y días cerrados',
+      'Tus servicios o productos, con precios y duración',
+      'Qué responder ante una urgencia, como un teléfono de turno',
+      'Los canales donde te escriben: WhatsApp, Instagram, Facebook o tu web',
+      'Cómo te avisamos cuando alguien necesita a una persona'
+    ],
+    faqTitle: 'Preguntas frecuentes sobre atender fuera de horario',
+    ctaTitle: 'Mira cómo respondería cuando no estás',
+    relatedTitle: 'Por rubro y por canal',
+    faqs: [
+      { q: '¿Responde también en horario de atención?', a: 'Sí, a toda hora. Mientras atiendes, puedes responder tú cualquier conversación y el asistente no se mete en ella.' },
+      { q: '¿Qué pasa con una urgencia de noche?', a: 'Responde lo que tú definas para urgencias, como el teléfono de un servicio de turno o el 131. No da indicaciones médicas.' },
+      { q: '¿En qué canales responde?', a: 'En el chat de tu sitio web en todos los planes. WhatsApp, Instagram y Messenger, en el Recomendado y el Experto.' }
+    ]
   }
 };
 
@@ -638,7 +767,8 @@ function renderVerticalPage(v) {
   // Los rubros enlazan la página de WhatsApp donde nombran el canal.
   const whatsappLink = v.slug === 'chatbot-whatsapp-para-pymes' ? 'WhatsApp' : '<a href="/chatbot-whatsapp-para-pymes">WhatsApp</a>';
   const otros = VERTICAL_SLUGS.filter((slug) => slug !== v.slug).map((slug) => [slug, shortName(VERTICALS[slug])]);
-  if (!TOPIC_SLUGS.includes(v.slug)) otros.push(['chatbot-whatsapp-para-pymes', 'WhatsApp para pymes']);
+  // Todas enlazan a las páginas por tema (menos a sí misma).
+  otros.push(...TOPIC_SLUGS.filter((slug) => slug !== v.slug).map((slug) => [slug, TOPIC_PAGES[slug].crumb]));
   return `${pageHead({ title: v.metaTitle, desc: v.metaDesc, url, ld: structuredData(v, faqs) })}
 <main id="contenido">
 <section class="por"><div class="in"><div class="tx"><nav class="migas" aria-label="Migas de pan"><a href="/">Inicio</a> / ${v.crumb || shortName(v)}</nav><h1>${v.h1}</h1><p class="sub">${v.sub}</p><div class="acc"><a class="btn" href="${demoHref}">Probar demo gratis</a><a class="mas" href="/#contacto">Agendar llamada${I.chev}</a></div></div><figure class="fono"><span><img src="/landing/rubros/${v.slug}.webp" srcset="/landing/rubros/${v.slug}-700.webp 700w, /landing/rubros/${v.slug}.webp 1000w" sizes="(max-width:834px) min(84vw,400px), min(560px,46vw)" width="1000" height="1700" fetchpriority="high" alt="Teléfono con una conversación de ejemplo: ${escena.fono.nombre} responde por ${escena.fono.canal} con su asistente de IA"></span></figure></div></section>
@@ -650,7 +780,7 @@ function renderVerticalPage(v) {
 <section class="sec"><div class="in"><h2 class="cen">Tú nos cuentas. Nosotros lo armamos.</h2><div class="pas"><div class="linea" aria-hidden="true"></div><div class="tres"><div><h3>Conversamos</h3><p>Nos cuentas cómo funciona ${v.singular}: servicios, precios, horarios y el tono con que hablas a tus clientes.</p></div><div><h3>Lo configuramos</h3><p>Cargamos esa información y lo conectamos a tus canales: sitio web, ${whatsappLink}, Instagram y Facebook, según el plan.</p></div><div><h3>Empieza a atender</h3><p>Responde y agenda. Tú ves cada conversación en tu panel y te avisamos cuando alguien pide hablar con una persona.</p></div></div></div></div></section>
 <section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos: cancelas cuando quieras.</p>${fillPrices(planes('/#contacto'))}<p class="web letra">Si la persona deja su correo, le llega un recordatorio el día anterior.</p></div></section>
 <section class="sec" id="faq"><div class="in"><h2 class="cen">${v.faqTitle || `Preguntas frecuentes de ${v.rubro}`}.</h2>${preguntas(faqs.map((f) => [f.q, f.a]))}</div></section>
-<section class="sec gri"><div class="in"><h2>${v.relatedTitle || 'También para otros rubros'}.</h2><nav class="otros" aria-label="Otros rubros">${otros.map(([slug, n]) => `<a href="/${slug}">${n}${I.chev}</a>`).join('')}</nav></div></section>
+<section class="sec gri"><div class="in"><h2>${v.relatedTitle || 'También para otros rubros'}.</h2><nav class="otros" aria-label="Otros rubros y temas">${otros.map(([slug, n]) => `<a href="/${slug}">${n}${I.chev}</a>`).join('')}</nav></div></section>
 ${cierre(`${v.ctaTitle || `Mira cómo funcionaría en ${v.singular}`}.`, 'En una llamada de 20 minutos por video vemos tu caso en vivo.', `<a class="btn bl" href="/#contacto">Agendar llamada gratis</a><a class="mas" href="mailto:hola@atiendemelapyme.cl">Escribir a hola@atiendemelapyme.cl${I.chev}</a>`)}
 </main>
 ${SHARED_FOOTER}

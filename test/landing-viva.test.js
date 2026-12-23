@@ -84,8 +84,16 @@ describe('portada viva', () => {
     const paradas = lista('PARADAS'); const cambios = lista('CAMBIOS');
     expect(cambios).toHaveLength(paradas.length - 1);
     const alto = Number((await page('/')).match(/\.viaje\{position:relative;height:(\d+)vh/)[1]) / 100 - 1;
-    // Cada escena, incluida la última, se queda al menos una pantalla completa de scroll.
-    [...cambios, alto].slice(1).forEach((c, k) => expect(c - cambios[k]).toBeGreaterThanOrEqual(1));
+    // Cada escena, incluida la última, se queda al menos 0,6 pantallas de scroll.
+    [...cambios, alto].slice(1).forEach((c, k) => expect(c - cambios[k]).toBeGreaterThanOrEqual(0.59));
+    // Germán (22-dic): la portada estaba muy larga; el recorrido no pasa de 5 pantallas.
+    expect(alto + 1).toBeLessThanOrEqual(5);
+  });
+
+  it('el título principal dice qué se vende, para quien llega desde Google', async () => {
+    const h1 = (await page('/')).split('<h1>')[1].split('</h1>')[0];
+    expect(h1).toContain('Chatbot de WhatsApp para pymes');
+    expect(h1).toContain('Tu equipo se fue a casa.');
   });
 
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {

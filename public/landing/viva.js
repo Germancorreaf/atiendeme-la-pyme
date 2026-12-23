@@ -22,8 +22,8 @@ const fin3=$('.fin3'),PI=Math.PI;
 /* u (avance del viaje), x, y, alto (fracción de la ventana), rx, ry, rz */
 const LARGO=[[0,0,'A',.86,.16,-.62,-.14],[1.05,0,.535,.84,.02,.1,0],[1.4,.09,.535,.84,0,.3,0],[1.75,-.09,.535,.84,0,-.42,0],[2.6,-.09,.535,.84,0,-.1,0],[3,.09,.535,.84,0,.36,0],[3.5,.1,.535,.86,0,.14,0],[4.15,.34,.56,.98,.12,-.62,.16],[5.35,.33,.53,.94,.06,-.3,.1],[6.3,.2,.535,.84,0,2*PI-.24,0],[7.4,.2,.535,.84,0,2*PI+.12,0],[8.35,-.2,.535,.84,0,4*PI+.26,0],[9.6,-.2,.535,.84,0,4*PI-.1,0],[10.6,-.2,.5,.84,0,4*PI-.2,0]];
 const CORTO=[[0,0,'A',.78,.16,-.6,-.12],[1.05,0,.61,.72,.02,.08,0],[1.55,0,.61,.72,0,.26,0],[2.5,0,.61,.72,0,-.26,0],[3.35,0,.61,.72,0,.12,0],[4.05,.1,1.24,.86,.1,-.6,.16],[5.35,.04,1.2,.86,.06,-.28,.1],[6.3,0,.79,.84,0,2*PI-.18,0],[7.4,0,.79,.84,0,2*PI+.1,0],[8.35,0,.79,.84,0,4*PI+.2,0],[9.6,0,.79,.84,0,4*PI-.08,0],[10.6,0,.77,.84,0,4*PI-.15,0]];
-/* PARADAS: dónde descansa u. CAMBIOS: a cuántas pantallas de scroll se pasa a la siguiente (alto total: .viaje, 840vh) */
-const PARADAS=[0,1.32,2.25,3.15,5.2,7,9.4],CAMBIOS=[.15,1.3,2.5,3.7,5,6.25],CALMA=2;
+/* PARADAS: dónde descansa u. CAMBIOS: a cuántas pantallas de scroll se pasa a la siguiente (alto total: .viaje, 475vh) */
+const PARADAS=[0,1.32,2.25,3.15,5.2,7,9.4],CAMBIOS=[.15,.75,1.35,1.95,2.55,3.15],CALMA=2;
 const parada=()=>{const s=-viaje.getBoundingClientRect().top/H;return CAMBIOS.filter((c)=>s>c).length};
 const avance=(g)=>{const k=Math.min(PARADAS.length-2,Math.floor(g));return mez(PARADAS[k],PARADAS[k+1],g-k)};
 let g=0,vg=0;const salta=()=>{g=parada();vg=0;u=avance(g);vel=0};

@@ -100,7 +100,7 @@ describe('portada viva', () => {
     // Textos pedidos en Notion (tarea "TXT Sitio Web", 22-dic).
     const html = await page('/');
     expect(html).toMatch(/hero_probar_whatsapp".*?<\/div><p class="dos">Revisa todas las conversaciones en un solo lugar/s);
-    expect(html).toContain('el día anterior.<small class="ast">* En Recomendado y Experto.</small></p>');
+    expect(html).toContain('el día anterior.*<small class="ast">* En Recomendado y Experto.</small></p>');
   });
 
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {

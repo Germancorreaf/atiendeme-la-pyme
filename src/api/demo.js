@@ -10,6 +10,7 @@ import { limitRequest, checkRateLimit } from '../lib/rateLimit.js';
 import { isCrossSiteRequest } from '../lib/adminSession.js';
 import { getDemoBusiness } from '../lib/demo-businesses.js';
 import { allowDemoToday, cleanDemoTurns, demoReply, DEMO_LIMIT_REPLY } from '../lib/demoChat.js';
+import { contar, esInicio } from '../lib/embudo.js';
 
 /** Respuestas de demo por IP y día. */
 export const DEMO_DAILY_PER_IP = 60;
@@ -33,6 +34,9 @@ export async function onRequestPostDemo({ request, env }) {
     if (!perIp.allowed || !(await allowDemoToday(env))) throw new ApiError(DEMO_LIMIT_REPLY, 429);
 
     const { bubbles, options } = await demoReply(env, key, 'web', turns);
+    // Embudo propio (lib/embudo.js): solo totales por día, sin datos de la persona.
+    if (esInicio(turns)) await contar(env, 'demo_web_inicio');
+    await contar(env, 'demo_web_mensaje');
     return sendSuccess({ bubbles, options });
   } catch (err) {
     if (err instanceof ApiError) return sendError(err, '/api/demo');

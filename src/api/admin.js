@@ -14,6 +14,7 @@ import { googleAccountEmail } from '../lib/google-calendar.js';
 import { getCliente, listClientes, saveCliente, parseHorario, formatHorario, parseExcepciones, formatExcepciones, DAYS } from '../lib/clients.js';
 import { inviteToken, panelToken, dashboardToken, widgetToken } from '../lib/clientInvite.js';
 import { listIncidents, INCIDENT_LABELS } from '../lib/alerts.js';
+import { leerEmbudo, EVENTOS_EMBUDO } from '../lib/embudo.js';
 import { draftFromOnboarding } from '../lib/onboardingDraft.js';
 import { gatherSources } from '../lib/siteScan.js';
 import { botFor, withAiDisclosure } from '../lib/dominga-prompt.js';
@@ -93,6 +94,23 @@ function estadoSectionHtml(incidents = []) {
     return `<div class="section">
         <div class="section-head"><h2>Estado</h2><span class="section-note">Últimos fallos (14 días)</span></div>
         ${rows ? `<ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px;">${rows}</ul>` : '<p class="empty">Sin fallos registrados. Si algo falla (la IA, un token, un envío), te llega un correo y queda anotado aquí.</p>'}
+      </div>`;
+}
+
+/** Embudo propio del sitio (lib/embudo.js): totales por día, incluye a quienes rechazan cookies. */
+export function embudoSectionHtml(dias = []) {
+    const eventos = Object.keys(EVENTOS_EMBUDO);
+    const suma = Object.fromEntries(eventos.map(e => [e, dias.reduce((n, d) => n + (d.totales?.[e] || 0), 0)]));
+    const decisiones = suma.cookies_acepta + suma.cookies_rechaza;
+    const rechazo = decisiones ? Math.round((suma.cookies_rechaza / decisiones) * 100) : null;
+    const th = 'style="text-align:right;padding:6px 8px;font-weight:600;"';
+    const td = 'style="text-align:right;padding:6px 8px;font-variant-numeric:tabular-nums;"';
+    const fila = (etiqueta, t, fuerte) => `<tr${fuerte ? ' style="border-top:1px solid #0002;font-weight:600;"' : ''}><td style="padding:6px 8px;white-space:nowrap;">${escHtml(etiqueta)}</td>${eventos.map(e => `<td ${td}>${t[e] || 0}</td>`).join('')}</tr>`;
+    const filas = dias.filter(d => eventos.some(e => d.totales?.[e])).map(d => fila(d.dia, d.totales)).join('');
+    return `<div class="section">
+        <div class="section-head"><h2>Qué hacen las visitas</h2><span class="section-note">Últimos ${dias.length} días, hora de Chile</span></div>
+        <p class="cli-hint">Lo cuenta el servidor, así que incluye a quienes rechazan las cookies. Solo totales por día: no guarda quién fue.${rechazo === null ? '' : ` De quienes eligieron en el banner, el ${rechazo}% rechazó las cookies: Google Analytics no ve a esa parte.`}</p>
+        ${filas ? `<div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;font-size:14px;"><thead><tr><th style="text-align:left;padding:6px 8px;">Día</th>${eventos.map(e => `<th ${th}>${escHtml(EVENTOS_EMBUDO[e])}</th>`).join('')}</tr></thead><tbody>${filas}${fila('Total', suma, true)}</tbody></table></div>` : '<p class="empty">Todavía no hay datos. Se empiezan a contar desde que se publica este cambio.</p>'}
       </div>`;
 }
 
@@ -1283,13 +1301,14 @@ async function onRequestGetAdmin(context) {
         return loginPageResponse();
     }
 
-    const [sessionsResult, appointmentsResult, connections, whatsappConnections, clientes, incidents] = await Promise.all([
+    const [sessionsResult, appointmentsResult, connections, whatsappConnections, clientes, incidents, embudo] = await Promise.all([
         fetchChatSessions(env),
         fetchAppointments(env),
         listConnections(env),
         listWhatsappConnections(env),
         listClientes(env),
-        listIncidents(env)
+        listIncidents(env),
+        leerEmbudo(env)
     ]);
     const inviteLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await inviteToken(env, c.id)])));
     const panelLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await panelToken(env, c.id)])));
@@ -1437,6 +1456,8 @@ async function onRequestGetAdmin(context) {
         <button class="btn btn-primary" id="psi-run">Analizar atiendemelapyme.cl</button>
         <div id="psi-results"><p class="empty" style="margin-top:12px;">Corre Lighthouse (Google PageSpeed) sobre el sitio en celular y computador. Tarda entre 15 y 30 segundos.</p></div>
       </div>
+
+      ${embudoSectionHtml(embudo)}
 
       ${estadoSectionHtml(incidents)}
 

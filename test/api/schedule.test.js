@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { onRequestPost, onRequestGet } from '../../src/api/schedule.js';
+import { fechaLarga } from '../../src/lib/google-calendar.js';
 
 function postRequest(body) {
   return new Request('https://example.com/api/schedule', {
@@ -169,6 +170,15 @@ describe('POST /api/schedule booking flow (integration)', () => {
     expect(calls.calendar[0]).toContain('sendUpdates=all');
     expect(calls.patch).toMatchObject({ event_id: 'evt-1', calendar_link: 'https://meet.google.com/abc-defg-hij' });
     expect(calls.email.html).toContain('Unirse a Google Meet');
+  });
+
+  it('le muestra la fecha en palabras, no en formato ISO', async () => {
+    fakeServices();
+    const res = await onRequestPost({ request: postRequest(booking), env });
+    const body = await res.json();
+    expect(body.message).toBe(`Cita agendada para el ${fechaLarga(future)} a las 15:00`);
+    expect(body.message).not.toContain(future);
+    expect(fechaLarga('2026-12-28')).toBe('lunes 28 de diciembre');
   });
 
   it('still books (without Meet) if the account cannot create a video call', async () => {

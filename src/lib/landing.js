@@ -460,7 +460,7 @@ document.addEventListener('click', function(e){
 
             if (scheduleRes.ok && scheduleResult.success) {
               addBubble(\`✅ \${scheduleResult.message}\\n\\nTe enviaremos un correo de confirmación a \${scheduleData.email}\`, 'bot');
-              history.push({ role: 'assistant', content: \`Cita agendada exitosamente para \${scheduleData.date} a las \${scheduleData.time}\` });
+              history.push({ role: 'assistant', content: scheduleResult.message });
               if (typeof gaTrack === 'function') { gaTrack('appointment_scheduled', {via: 'chat_widget'}); }
             } else {
               addBubble(\`❌ No pude agendar la cita: \${scheduleResult.error || 'Error desconocido'}\`, 'bot');

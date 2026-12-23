@@ -665,7 +665,7 @@ ${siteHeader()}
       <li class="check-item"><label><input type="checkbox" data-id="s4-waverify"><span class="label-txt">Puedo recibir el código de verificación en ese número</span></label></li>
     </ul>
 
-    <div class="ob-rule"><b>Importante:</b> Algunos permisos de Instagram y Facebook los tiene que aprobar Meta, y puede tomar días o semanas. Te vamos contando en qué va.</div>
+    <div class="ob-rule"><b>Importante:</b> Meta ya aprobó a Atiéndeme la Pyme para conectar Instagram, Facebook y WhatsApp, así que no hay que esperar su revisión: tú solo autorizas desde tu cuenta. Lo que puede tardar un par de días es que Meta apruebe el nombre que mostrará tu número de WhatsApp.</div>
   </section>
 
   <section class="block" id="resumen" data-step hidden>

@@ -9,10 +9,10 @@ const visible = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?
 const seccion = (html) => html.split('<section class="sec meta" id="meta"')[1].split('</section>')[0];
 
 describe('respaldo de Meta en la portada', () => {
-  it('dice Tech Provider de Meta, app aprobada y empresa verificada, en pocas palabras', async () => {
+  it('dice Tech Provider de Meta y empresa verificada, en pocas palabras', async () => {
     const s = seccion(visible(await page('/')));
     expect(s).toContain('Somos Tech Provider de Meta.');
-    expect(s).toContain('App aprobada y empresa verificada por Meta.');
+    expect(s).toContain('Empresa verificada por Meta.');
     expect(s).not.toContain('class="datos"');
   });
 

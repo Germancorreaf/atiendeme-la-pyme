@@ -22,7 +22,8 @@ describe('respaldo de Meta en la portada', () => {
     expect(s).toContain('fill="#25d366"');
     expect(s).toContain('fill="#0866ff"');
     expect(s).toContain('id="ig-a"');
-    expect(s).toContain('class="meta-logo"');
+    // El logo de Meta queda fuera hasta que su equipo de marca apruebe la solicitud (22-dic-2026).
+    expect(s).not.toContain('class="meta-logo"');
     expect(s).toContain('son marcas de Meta Platforms, Inc.');
   });
 

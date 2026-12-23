@@ -107,7 +107,8 @@ describe('diseño almacén en todo el sitio (15-dic-2026)', () => {
     expect(html).toMatch(/<div id="atp-chat-panel" class="elige"/);
     expect(html).toContain('id="atp-chat-aqui"');
     expect(html).toContain('href="https://wa.me/56922053594?text=');
-    expect(html).toContain('href="https://www.facebook.com/atiendemelapyme"');
+    // El canal de Facebook del chat abre Messenger, no el perfil de la página (Germán, 22-dic-2026).
+    expect(html).toContain('href="https://m.me/atiendemelapyme" data-cta="chat_canal_facebook"');
     expect(html).toContain('href="https://ig.me/m/atiendemelapyme"');
     // Los planes y "Agendar llamada" saltan directo al chat de la página.
     expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan], #cta-final-agendar')");

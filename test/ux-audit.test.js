@@ -26,10 +26,10 @@ describe('auditoría de diseño y UX', () => {
     const home = await page('/');
     expect(home).toContain('<nav aria-label="Secciones">');
     expect(home).toContain('<a href="#precios">Precios</a>');
-    expect(home).toContain('<a class="btn" href="/demo" data-cta="nav_probar_demo">Probar gratis</a>');
+    expect(home).toContain('<a class="btn" href="/demo" data-cta="nav_probar_demo">Probar demo gratis</a>');
     const html = await page('/demo');
     expect(html).toContain('<nav aria-label="Secciones">');
-    expect(html).toContain('data-cta="nav_probar_demo">Probar gratis</a>');
+    expect(html).toContain('data-cta="nav_probar_demo">Probar demo gratis</a>');
   });
 
   it('"demo" es probar uno mismo; la conversación con el equipo se llama llamada', async () => {

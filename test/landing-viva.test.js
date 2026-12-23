@@ -84,8 +84,23 @@ describe('portada viva', () => {
     const paradas = lista('PARADAS'); const cambios = lista('CAMBIOS');
     expect(cambios).toHaveLength(paradas.length - 1);
     const alto = Number((await page('/')).match(/\.viaje\{position:relative;height:(\d+)vh/)[1]) / 100 - 1;
-    // Cada escena, incluida la última, se queda al menos una pantalla completa de scroll.
-    [...cambios, alto].slice(1).forEach((c, k) => expect(c - cambios[k]).toBeGreaterThanOrEqual(1));
+    // Cada escena, incluida la última, se queda al menos 0,6 pantallas de scroll.
+    [...cambios, alto].slice(1).forEach((c, k) => expect(c - cambios[k]).toBeGreaterThanOrEqual(0.59));
+    // Germán (22-dic): la portada estaba muy larga; el recorrido no pasa de 5 pantallas.
+    expect(alto + 1).toBeLessThanOrEqual(5);
+  });
+
+  it('el título principal es solo el lema, sin línea encima', async () => {
+    // Germán (22-dic): no quiere "Chatbot de WhatsApp para pymes" arriba del lema.
+    const h1 = (await page('/')).split('<h1>')[1].split('</h1>')[0];
+    expect(h1.trim()).toBe('<span>Tu equipo se fue a casa.</span><span>Tu IA sigue atendiendo.</span>');
+  });
+
+  it('bajo los botones dice dónde se revisan las conversaciones, y el plan del recordatorio va en nota aparte', async () => {
+    // Textos pedidos en Notion (tarea "TXT Sitio Web", 22-dic).
+    const html = await page('/');
+    expect(html).toMatch(/hero_probar_whatsapp".*?<\/div><p class="dos">Revisa todas las conversaciones en un solo lugar/s);
+    expect(html).toContain('el día anterior.*<small class="ast">* En Recomendado y Experto.</small></p>');
   });
 
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {

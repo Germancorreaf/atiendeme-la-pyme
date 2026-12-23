@@ -135,7 +135,7 @@ describe('SEO y conversión de la landing', () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
     expect(html).toContain(`href="${wa}" data-cta="hero_probar_whatsapp"`);
-    expect(html).toMatch(/data-cta="hero_probar_whatsapp"[^>]*>Pruébala en WhatsApp/);
+    expect(html).toMatch(/data-cta="hero_probar_whatsapp"[^>]*>Probar en WhatsApp/);
     expect(html).toContain(`href="${wa}" data-cta="chat_canal_whatsapp"`);
     expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
   });

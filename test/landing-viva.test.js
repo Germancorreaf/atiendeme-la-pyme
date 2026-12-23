@@ -90,10 +90,10 @@ describe('portada viva', () => {
     expect(alto + 1).toBeLessThanOrEqual(5);
   });
 
-  it('el título principal dice qué se vende, para quien llega desde Google', async () => {
+  it('el título principal es solo el lema, sin línea encima', async () => {
+    // Germán (22-dic): no quiere "Chatbot de WhatsApp para pymes" arriba del lema.
     const h1 = (await page('/')).split('<h1>')[1].split('</h1>')[0];
-    expect(h1).toContain('Chatbot de WhatsApp para pymes');
-    expect(h1).toContain('Tu equipo se fue a casa.');
+    expect(h1.trim()).toBe('<span>Tu equipo se fue a casa.</span><span>Tu IA, no.</span>');
   });
 
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {

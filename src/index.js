@@ -19,6 +19,7 @@ import { refreshInstagramTokens } from './lib/metaConnections.js';
 import { refreshWhatsappTokens } from './lib/whatsappConnections.js';
 import { onRequestGetOnboardingPersonal, onRequestGetOnboardingStatus, onRequestPostOnboardingSend } from './api/onboarding.js';
 import { getVerticalPage, CONTENT_PAGE_SLUGS, renderDemoPage } from './lib/vertical-pages.js';
+import { GUIA_PRECIOS_SLUG, renderGuiaPrecios } from './lib/guia-precios.js';
 import { onRequestPostDemo } from './api/demo.js';
 import { onRequestPostEmbudo } from './api/embudo.js';
 import { PIXEL_IF_CONSENTED } from './lib/consent.js';
@@ -1010,6 +1011,7 @@ function sitemapPages() {
         { path: '/', html: LANDING_HTML, changefreq: 'weekly', priority: '1.0' },
         { path: '/demo', html: renderDemoPage(), changefreq: 'monthly', priority: '0.9' },
         ...CONTENT_PAGE_SLUGS.map((slug) => ({ path: `/${slug}`, html: getVerticalPage(slug), changefreq: 'monthly', priority: '0.8' })),
+        { path: `/${GUIA_PRECIOS_SLUG}`, html: renderGuiaPrecios(), changefreq: 'monthly', priority: '0.8' },
         { path: '/privacidad', html: PRIVACY_POLICY, changefreq: 'yearly', priority: '0.3' },
         { path: '/terminos', html: TERMS_OF_SERVICE, changefreq: 'yearly', priority: '0.3' }
     ];
@@ -1048,6 +1050,7 @@ const LLMS_TXT = `# Atiéndeme la Pyme
 ## Precios
 
 - [Planes y precios](https://atiendemelapyme.cl/#precios): desde un chatbot web básico hasta un chatbot IA experto con voicebot a pedido, con pago único más mensualidad.
+- [Cuánto cuesta un chatbot de WhatsApp en Chile](https://atiendemelapyme.cl/cuanto-cuesta-un-chatbot-de-whatsapp): pago único, mensualidad, cobro de Meta por mensaje y ejemplo del primer año con IVA.
 
 ## Contacto
 
@@ -1087,7 +1090,7 @@ export default {
                     url.pathname = '/';
                     return Response.redirect(url.toString(), 301);
                 }
-                if (pathname.endsWith('/') && (bare === 'privacidad' || bare === 'terminos' || bare === 'demo' || CONTENT_PAGE_SLUGS.includes(bare))) {
+                if (pathname.endsWith('/') && (bare === 'privacidad' || bare === 'terminos' || bare === 'demo' || bare === GUIA_PRECIOS_SLUG || CONTENT_PAGE_SLUGS.includes(bare))) {
                     url.pathname = '/' + bare;
                     return Response.redirect(url.toString(), 301);
                 }
@@ -1237,6 +1240,12 @@ export default {
             }
             if (pathname === '/terminos' || pathname === '/terminos/') {
                 return new Response(TERMS_OF_SERVICE, {
+                    status: 200,
+                    headers: htmlHeaders('public, max-age=86400')
+                });
+            }
+            if (pathname === `/${GUIA_PRECIOS_SLUG}`) {
+                return new Response(renderGuiaPrecios(), {
                     status: 200,
                     headers: htmlHeaders('public, max-age=86400')
                 });

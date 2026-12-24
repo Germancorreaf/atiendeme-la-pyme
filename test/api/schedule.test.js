@@ -88,10 +88,11 @@ describe('POST /api/schedule booking flow (integration)', () => {
     GOOGLE_CLIENT_SECRET: 'secret',
     GOOGLE_REFRESH_TOKEN: 'refresh',
     RESEND_API_KEY: 'resend',
+    DRAFT_NOTIFICATION_EMAIL: 'avisos@example.com',
   };
 
-  function fakeServices({ existing = [], availabilityStatus = 200, reserveStatus = 201, calendarOk = true, meetOk = true } = {}) {
-    const calls = { reserve: null, patch: null, deleted: false, calendar: [], email: null };
+  function fakeServices({ existing = [], availabilityStatus = 200, reserveStatus = 201, calendarOk = true, meetOk = true, chat = [] } = {}) {
+    const calls = { reserve: null, patch: null, deleted: false, calendar: [], email: null, emails: [], chatQuery: null };
     globalThis.fetch = async (url, opts = {}) => {
       const href = String(url);
       const method = opts.method || 'GET';
@@ -103,6 +104,10 @@ describe('POST /api/schedule booking flow (integration)', () => {
         }
         if (method === 'PATCH') { calls.patch = JSON.parse(opts.body); return new Response(null, { status: 204 }); }
         if (method === 'DELETE') { calls.deleted = true; return new Response(null, { status: 204 }); }
+      }
+      if (href.includes('chat_sessions')) {
+        calls.chatQuery = href;
+        return new Response(JSON.stringify(chat.length ? [{ messages: chat }] : []), { status: 200 });
       }
       if (href.includes('oauth2.googleapis.com')) {
         return new Response(JSON.stringify({ access_token: 'token' }), { status: 200 });
@@ -120,7 +125,9 @@ describe('POST /api/schedule booking flow (integration)', () => {
         }), { status: 200 });
       }
       if (href.includes('api.resend.com')) {
-        calls.email = JSON.parse(opts.body);
+        const sent = JSON.parse(opts.body);
+        calls.emails.push(sent);
+        if (sent.to === booking.email) calls.email = sent;
         return new Response(JSON.stringify({ id: 'email-1' }), { status: 200 });
       }
       throw new Error(`Unexpected fetch in test: ${href}`);
@@ -170,6 +177,7 @@ describe('POST /api/schedule booking flow (integration)', () => {
     expect(calls.calendar[0]).toContain('sendUpdates=all');
     expect(calls.patch).toMatchObject({ event_id: 'evt-1', calendar_link: 'https://meet.google.com/abc-defg-hij' });
     expect(calls.email.html).toContain('Unirse a Google Meet');
+    expect(calls.email.html).not.toMatch(/demo|que venda|Asistente Virtual/i);
   });
 
   it('le muestra la fecha en palabras, no en formato ISO', async () => {
@@ -189,5 +197,37 @@ describe('POST /api/schedule booking flow (integration)', () => {
     expect(calls.patch.calendar_link).toContain('google.com/calendar');
     expect(calls.email.html).toContain('Ver cita en Google Calendar');
     expect(calls.email.html).not.toContain('Unirse a Google Meet');
+  });
+
+  it('le avisa a Germán con los datos de la cita y la conversación que llevó a agendar', async () => {
+    const sessionId = 'a'.repeat(32);
+    const calls = fakeServices({
+      chat: [
+        { role: 'user', content: 'Tengo una peluquería en Ñuñoa y no alcanzo a contestar el Instagram' },
+        { role: 'assistant', content: 'Te entiendo. ¿Agendamos una llamada?' },
+        { role: 'assistant', content: '{"action":"schedule","date":"x"}' },
+      ],
+    });
+    const res = await onRequestPost({ request: postRequest({ ...booking, sessionId }), env });
+    expect(res.status).toBe(200);
+    expect(calls.chatQuery).toContain(`session_id=eq.${sessionId}`);
+    const aviso = calls.emails.find((e) => e.to === 'avisos@example.com');
+    expect(aviso).toBeTruthy();
+    expect(aviso.subject).toContain('Ana Pérez');
+    expect(aviso.reply_to).toBe('ana@example.com');
+    expect(aviso.html).toContain('peluquería en Ñuñoa');
+    expect(aviso.html).toContain('ana@example.com');
+    expect(aviso.html).toContain('meet.google.com/abc-defg-hij');
+    expect(aviso.html).not.toContain('"action"');
+    expect(calls.email.to).toBe('ana@example.com');
+  });
+
+  it('avisa igual a Germán si no hay conversación guardada o el sessionId no es válido', async () => {
+    const calls = fakeServices();
+    const res = await onRequestPost({ request: postRequest({ ...booking, sessionId: '../malo' }), env });
+    expect(res.status).toBe(200);
+    expect(calls.chatQuery).toBeNull();
+    const aviso = calls.emails.find((e) => e.to === 'avisos@example.com');
+    expect(aviso.html).toContain('No encontré la conversación');
   });
 });

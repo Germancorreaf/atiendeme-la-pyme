@@ -46,7 +46,7 @@ function joinButtonLabel(link) {
   return /^https:\/\/meet\.google\.com\//.test(link || '') ? 'Unirse a Google Meet →' : 'Ver cita en Google Calendar →';
 }
 
-function formatDateSpanish(dateStr) {
+export function formatDateSpanish(dateStr) {
   const [year, month, day] = dateStr.split('-').map(Number);
   const date = new Date(year, month - 1, day);
   const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -85,7 +85,7 @@ export async function sendConfirmationEmail(options, env) {
       </div>
       <div class="detail-row">
         <div class="detail-label">DURACIÓN</div>
-        <div class="detail-value">20 minutos · demo en vivo de tu caso</div>
+        <div class="detail-value">20 minutos por videollamada</div>
       </div>
     </div>
 
@@ -105,10 +105,10 @@ export async function sendConfirmationEmail(options, env) {
     <div class="section">
       <div class="title">// QUÉ HAREMOS EN LA REUNIÓN</div>
       <p>
-        En esta sesión revisaremos tu caso en vivo y veremos exactamente cómo implementar un asistente que venda, atienda y agende citas por ti <strong style="color:${COLORS.text};">24/7</strong>, logrando que tu negocio crezca sin que tengas que gastar en contratar más personal.
+        Vemos qué te preguntan más tus clientes, tus horarios y cómo agendas hoy, y te mostramos cómo respondería tu asistente con la información de tu negocio.
       </p>
       <p>
-        Veremos las posibilidades específicas para tu negocio y cómo empezar.
+        Al final te decimos qué plan te sirve y cómo empezar, sin compromiso.
       </p>
     </div>
 
@@ -124,7 +124,7 @@ export async function sendConfirmationEmail(options, env) {
     <p style="color: ${COLORS.textMuted}; margin-top: 36px; padding-top: 18px; border-top: 1px solid ${COLORS.border};">
       ¡Nos vemos pronto! Que tengas un excelente día. 😊<br><br>
       <strong style="color:${COLORS.text};">Dominga</strong><br>
-      <span class="signature">Asistente Virtual de Atiéndeme la Pyme</span>
+      <span class="signature">Asistente de IA de Atiéndeme la Pyme</span>
     </p>
 `;
 
@@ -137,6 +137,73 @@ export async function sendConfirmationEmail(options, env) {
   return sendViaResend(
     { to: clientEmail, subject: `Cita confirmada - ${dateFormatted}`, html: htmlContent },
     env
+  );
+}
+
+/**
+ * Aviso a Germán cuando alguien agenda la llamada de 20 minutos desde el chat
+ * de la web: Google Calendar solo deja el evento, sin el contexto. Va al
+ * mismo buzón de los escalamientos (DRAFT_NOTIFICATION_EMAIL) con los datos
+ * de la cita y la conversación que llevó a agendar. Responder el correo le
+ * escribe directo a la persona.
+ */
+export async function sendDemoBookedNotification(options, env) {
+  const { clientName, clientEmail, date, time, calendarLink, conversation = [], sessionId } = options;
+
+  const notifyTo = env.DRAFT_NOTIFICATION_EMAIL;
+  if (!env.RESEND_API_KEY || !notifyTo) {
+    console.error('[DEMO] Falta RESEND_API_KEY o DRAFT_NOTIFICATION_EMAIL, no se avisó la cita');
+    return { success: false, error: 'RESEND_API_KEY o DRAFT_NOTIFICATION_EMAIL no configurado' };
+  }
+
+  const dateFormatted = formatDateSpanish(date);
+  const safeLink = escapeHtml(calendarLink || '');
+  const lines = conversation
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .filter((m) => !/"action"\s*:\s*"schedule"/.test(m.content))
+    .slice(-30);
+
+  const conversationHtml = lines.length
+    ? lines.map((m) => `
+      <div class="${m.role === 'user' ? 'quote' : 'highlight'}" style="margin-bottom:10px;">
+        <strong>${m.role === 'user' ? escapeHtml(clientName) : 'Dominga'}:</strong> ${escapeHtml(m.content).replace(/\n/g, '<br>')}
+      </div>`).join('')
+    : `<p style="color:${COLORS.textMuted};">No encontré la conversación guardada de esta cita.</p>`;
+
+  const bodyHtml = `
+    <div class="greeting">
+      📅 <strong>${escapeHtml(clientName)} agendó la llamada de 20 minutos</strong>
+    </div>
+
+    <div class="details">
+      <div class="detail-row">
+        <div class="detail-label">CUÁNDO</div>
+        <div class="detail-value">${dateFormatted} a las ${escapeHtml(time)}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">CORREO</div>
+        <div class="detail-value"><a href="mailto:${escapeHtml(clientEmail)}">${escapeHtml(clientEmail)}</a></div>
+      </div>
+    </div>
+
+    ${calendarLink ? `<div class="button-center"><a href="${safeLink}" class="button">${joinButtonLabel(calendarLink)}</a></div>` : ''}
+
+    <div class="quote-title">Lo que conversó con Dominga</div>
+    ${conversationHtml}
+
+    <p style="color:${COLORS.textMuted};margin-top:24px;">Si respondes este correo, le llega a ${escapeHtml(clientName)}.</p>
+`;
+
+  const html = renderEmailShell({
+    tag: '[LLAMADA AGENDADA]',
+    bodyHtml,
+    footerNote: sessionId ? `session_id: ${escapeHtml(sessionId)}` : ''
+  });
+
+  return sendViaResend(
+    { to: notifyTo, subject: `Llamada agendada: ${clientName}, ${dateFormatted} ${time}`, html, replyTo: clientEmail },
+    env,
+    '[DEMO]'
   );
 }
 

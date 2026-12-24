@@ -103,7 +103,7 @@ ${siteHeader({ home: true })}
 <section class="sec" id="faq"><div class="in"><h2 class="cen">Preguntas frecuentes.</h2>${preguntas(FAQ)}</div></section>
 <section class="sec fin crece" id="contacto"><div class="in"><h2>Esta noche, nadie queda sin respuesta.</h2><p class="lead">En una llamada de 20 minutos vemos cómo respondería tu asistente.</p><div class="acc"><a class="btn bl" href="#contacto" id="cta-final-agendar">Agendar llamada gratis</a><a class="mas" href="/demo" data-cta="final_probar_demo">Probar demo gratis${I.chev}</a></div></div>${TRIO}</section>
 </main>
-${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
+${siteFooter({ extra: '<a href="/privacidad#cookies" class="cookie-settings">Cookies</a>' })}
 <div class="flotante">
   <button type="button" id="atp-chat-btn" aria-label="Hablar con Dominga: aquí, por WhatsApp, Facebook o Instagram" aria-expanded="false" aria-controls="atp-chat-panel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg></button>
 </div>
@@ -114,10 +114,10 @@ ${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
     <p class="hola">Hola, soy Dominga, la asistente de IA de Atiéndeme la Pyme. ¿Por dónde prefieres hablar?</p>
     <p class="rotulo">Elige un canal</p>
     <div class="canal-opciones">
-      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página</small></span></button>
-      <a class="canal c-wa" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="chat_canal_whatsapp" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span>WhatsApp<small>+56 9 2205 3594</small></span></a>
-      <a class="canal c-fb" href="https://m.me/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>@atiendemelapyme</small></span></a>
-      <a class="canal c-ig" href="https://ig.me/m/atiendemelapyme" data-cta="chat_canal_instagram" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg><span>Instagram<small>@atiendemelapyme</small></span></a>
+      <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí <small>En esta página</small></span></button>
+      <a class="canal c-wa" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="chat_canal_whatsapp" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span>WhatsApp <small>+56 9 2205 3594</small></span></a>
+      <a class="canal c-fb" href="https://m.me/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook <small>@atiendemelapyme</small></span></a>
+      <a class="canal c-ig" href="https://ig.me/m/atiendemelapyme" data-cta="chat_canal_instagram" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg><span>Instagram <small>@atiendemelapyme</small></span></a>
     </div>
     <small class="canal-nota">WhatsApp, Facebook e Instagram se abren en otra pestaña. En todos te responde Dominga y, si lo pides, una persona del equipo.</small>
   </div>
@@ -459,7 +459,7 @@ document.addEventListener('click', function(e){
             const scheduleResult = await scheduleRes.json();
 
             if (scheduleRes.ok && scheduleResult.success) {
-              addBubble(\`✅ \${scheduleResult.message}\\n\\nTe enviaremos un correo de confirmación a \${scheduleData.email}\`, 'bot');
+              addBubble(\`✅ \${scheduleResult.message}\\n\\n\${scheduleResult.emailSent ? 'Te envié la confirmación a ' + scheduleData.email + '.' : 'Te llega la invitación de Google Calendar a ' + scheduleData.email + '.'}\`, 'bot');
               history.push({ role: 'assistant', content: scheduleResult.message });
               if (typeof gaTrack === 'function') { gaTrack('appointment_scheduled', {via: 'chat_widget'}); }
             } else {

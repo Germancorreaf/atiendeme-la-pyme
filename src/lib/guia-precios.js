@@ -121,6 +121,7 @@ const CLAUSULAS = `
         <li>Las respuestas del asistente dentro de las 24 horas desde el último mensaje del cliente son <b>mensajes de servicio</b>. Los primeros ${miles(META_CHILE.gratisAlMes)} de cada mes son gratis, por número de WhatsApp.</li>
         <li>Desde el mensaje ${miles(META_CHILE.gratisAlMes + 1)}, cada mensaje de servicio cuesta lo mismo que uno de utilidad. En Chile, <a href="${META_CHILE.tarifas}" target="_blank" rel="noopener">la tarifa publicada por Meta</a> es de ${pesosConDecimales(META_CHILE.tarifa)} por mensaje.</li>
       </ul>
+      <p>Los recordatorios por WhatsApp del día antes son distintos: van como plantilla aprobada por Meta, que es un mensaje de utilidad, y se cobran desde el primero, a la misma tarifa. Si no los usas, ese cobro no existe.</p>
       <p><b>Ejemplo:</b> si en un mes el asistente envía 800 respuestas, Meta no cobra nada. Si envía 1.500, cobra las 500 que pasan de los gratis: unos ${clp(metaEjemplo(1500))}.</p>
       <p>Meta puede cambiar sus tarifas, así que te explicamos este cobro antes de contratar. Tarifa consultada el ${ACTUALIZADA}.</p>
     </div>

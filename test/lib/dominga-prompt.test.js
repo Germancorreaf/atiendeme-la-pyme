@@ -131,3 +131,15 @@ describe('Dominga y lo que todavía no está construido', () => {
     expect(p).toMatch(/llamadas con voicebot a pedido/);
   });
 });
+
+describe('nombre de la videollamada', () => {
+  // En el sitio "demo" es probar uno mismo un negocio de ejemplo (/demo) y la
+  // videollamada con el equipo es la "llamada de 20 minutos".
+  it('Dominga la llama "llamada de 20 minutos" en todos los canales', () => {
+    for (const canScheduleViaJSON of [true, false]) {
+      const prompt = buildSystemPrompt({ canScheduleViaJSON });
+      expect(prompt).toContain('## Agendar la llamada');
+      expect(prompt).not.toMatch(/La demo es una videollamada|## Agendar la demo/);
+    }
+  });
+});

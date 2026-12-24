@@ -42,6 +42,8 @@ describe('guía de precios: cuánto cuesta un chatbot de WhatsApp en Chile', () 
     // 1.500 mensajes: se cobran 500.
     expect(html).toContain(`unos ${clp(Math.round(500 * META_CHILE.tarifa))}`);
     expect(html).toContain('Tarifa consultada el 24 de diciembre de 2026');
+    // Recordatorio por WhatsApp (PR 24): plantilla de utilidad, se cobra desde el primero.
+    expect(html).toContain('se cobran desde el primero');
   });
 
   it('tiene índice, preguntas frecuentes y marcado Article, FAQPage y BreadcrumbList', async () => {

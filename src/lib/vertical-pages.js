@@ -15,7 +15,7 @@ import { ESCENAS } from './escenasRubros.js';
 import { PLANS as PRICES, clp, fillPrices } from './pricing.js';
 import { ATIENDEME_WHATSAPP, DEMO_BUSINESSES, DEMO_KEYS, demoWhatsappLink } from './demo-businesses.js';
 
-export const SHARED_FOOTER = siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' });
+export const SHARED_FOOTER = siteFooter({ extra: '\n      <a href="/privacidad#cookies" class="cookie-settings">Cookies</a>' });
 
 export const SHARED_SCRIPT = `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}

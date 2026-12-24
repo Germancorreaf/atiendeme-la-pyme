@@ -149,7 +149,7 @@ export function siteFooter({ extra = '' } = {}) {
       </div>
       <div class="col">
         <h2 class="col-t">Producto</h2>
-        ${lista([['/#solucion', 'Funciones'], ['/#precios', 'Precios'], ['/#faq', 'Preguntas'], ['/#contacto', 'Agendar llamada']])}
+        ${lista([['/#solucion', 'Funciones'], ['/#precios', 'Precios'], ['/cuanto-cuesta-un-chatbot-de-whatsapp', 'Guía de precios'], ['/#faq', 'Preguntas'], ['/#contacto', 'Agendar llamada']])}
       </div>
       <div class="col">
         <h2 class="col-t">Rubros</h2>

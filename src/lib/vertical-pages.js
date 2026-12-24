@@ -15,9 +15,9 @@ import { ESCENAS } from './escenasRubros.js';
 import { PLANS as PRICES, clp, fillPrices } from './pricing.js';
 import { ATIENDEME_WHATSAPP, DEMO_BUSINESSES, DEMO_KEYS, demoWhatsappLink } from './demo-businesses.js';
 
-const SHARED_FOOTER = siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' });
+export const SHARED_FOOTER = siteFooter({ extra: '\n      <a href="#" class="cookie-settings">Cookies</a>' });
 
-const SHARED_SCRIPT = `window.dataLayer = window.dataLayer || [];
+export const SHARED_SCRIPT = `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-V709QK49JE');
@@ -34,7 +34,7 @@ document.addEventListener('click', (e) => {
 });
 ${MENU_JS}`;
 
-function pageHead({ title, desc, url, ld, extraCss = '' }) {
+export function pageHead({ title, desc, url, ld, extraCss = '' }) {
   return `<!DOCTYPE html><html lang="es" class="quieto"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="index, follow"><meta name="theme-color" content="${THEME_COLOR}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Atiéndeme la Pyme"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:locale" content="es_LA"><meta property="og:image" content="${SITE}/og-image.png?v=2"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">${CLASE_JS}<script type="application/ld+json">${jsonLd(ld)}</script><style>${THEME_CSS}${extraCss ? `\n${extraCss}` : ''}</style></head><body>
 ${siteHeader()}`;
 }
@@ -778,7 +778,7 @@ function renderVerticalPage(v) {
 <section class="sec"><div class="in"><h2 class="cen">Qué hace por ${v.singular}.</h2><div class="mos${v.solves.length === 5 ? ' cinco' : ''}">${v.solves.map((x, k) => tarjeta(x.t + '.', x.d.charAt(0).toUpperCase() + x.d.slice(1), escena.vis[k], { pausa: k === 0 })).join('')}</div></div></section>
 <section class="sec gri"><div class="in dos"><div><h2>Lo que cargamos para ${v.singular}.</h2><p class="lead">${v.checklistLead || `El asistente responde solo con lo que le entregas. Esto es lo que suele hacer falta en ${v.rubro}.`}</p></div><ul class="renglones">${checklist.map((t) => `<li>${I.listo}<span>${t}</span></li>`).join('')}</ul></div></section>
 <section class="sec"><div class="in"><h2 class="cen">Tú nos cuentas. Nosotros lo armamos.</h2><div class="pas"><div class="linea" aria-hidden="true"></div><div class="tres"><div><h3>Conversamos</h3><p>Nos cuentas cómo funciona ${v.singular}: servicios, precios, horarios y el tono con que hablas a tus clientes.</p></div><div><h3>Lo configuramos</h3><p>Cargamos esa información y lo conectamos a tus canales: sitio web, ${whatsappLink}, Instagram y Facebook, según el plan.</p></div><div><h3>Empieza a atender</h3><p>Responde y agenda. Tú ves cada conversación en tu panel y te avisamos cuando alguien pide hablar con una persona.</p></div></div></div></div></section>
-<section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos: cancelas cuando quieras.</p>${fillPrices(planes('/#contacto'))}<p class="web letra">Si la persona deja su correo, le llega un recordatorio el día anterior.</p></div></section>
+<section class="sec pre" id="precios"><div class="in"><h2 class="cen">Elige tu plan.</h2><p class="lead cen">Un pago único al contratar, en 1 o 2 cuotas, y después solo la mensualidad. Sin contratos largos: cancelas cuando quieras.</p>${fillPrices(planes('/#contacto'))}<p class="web letra">Si la persona deja su correo, le llega un recordatorio el día anterior.</p><p class="web letra"><a href="/cuanto-cuesta-un-chatbot-de-whatsapp">Cuánto cuesta en total, con IVA y lo que cobra Meta por WhatsApp</a></p></div></section>
 <section class="sec" id="faq"><div class="in"><h2 class="cen">${v.faqTitle || `Preguntas frecuentes de ${v.rubro}`}.</h2>${preguntas(faqs.map((f) => [f.q, f.a]))}</div></section>
 <section class="sec gri"><div class="in"><h2>${v.relatedTitle || 'También para otros rubros'}.</h2><nav class="otros" aria-label="Otros rubros y temas">${otros.map(([slug, n]) => `<a href="/${slug}">${n}${I.chev}</a>`).join('')}</nav></div></section>
 ${cierre(`${v.ctaTitle || `Mira cómo funcionaría en ${v.singular}`}.`, 'En una llamada de 20 minutos por video vemos tu caso en vivo.', `<a class="btn bl" href="/#contacto">Agendar llamada gratis</a><a class="mas" href="mailto:hola@atiendemelapyme.cl">Escribir a hola@atiendemelapyme.cl${I.chev}</a>`)}

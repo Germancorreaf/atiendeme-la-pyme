@@ -20,6 +20,8 @@ export const VIDA_JS = '<script src="/landing/paginas.js" defer></script>';
 
 export const THEME_CSS = `${BASE_CSS}
 ${BLOQUES_CSS}${PIE_CSS}
+/* sin teléfono 3D (solo la portada carga viva.js): se muestra la imagen */
+.fin3{height:auto;margin-top:50px}.js .fin .fin3 img{display:block;width:100%;max-width:1105px;height:auto;margin-inline:auto}
 
 ${MOVIMIENTO_CSS}
 ${COOKIES_CSS}
@@ -40,19 +42,19 @@ ${COOKIES_CSS}
 .fono::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(800px,58vw);aspect-ratio:1;border-radius:50%;background:var(--ro);translate:-37% -44%}
 .fono>span{position:absolute;left:50%;top:92px;width:min(560px,46vw);translate:-50% var(--y,0px);transform:perspective(1400px) rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg));transition:transform .5s var(--ease)}
 .fono img{display:block;width:100%;height:auto}
-.js .fono::before{animation:disco 1.1s var(--ease) backwards}.js .fono img{animation:llega 1.25s var(--ease) .1s backwards}
+.js .fono::before{animation:disco 1.6s var(--ease) backwards}.js .fono img{animation:llega 1.8s var(--ease) .1s backwards}
 @keyframes disco{from{scale:.2;opacity:0}}@keyframes llega{from{transform:translateY(46%) rotate(9deg);opacity:0}}
-.js .por .tx>*{animation:asoma .9s var(--ease) backwards}.js .por .tx>:nth-child(2){animation-delay:.07s}.js .por .tx>:nth-child(3){animation-delay:.14s}.js .por .tx>:nth-child(n+4){animation-delay:.21s}@keyframes asoma{from{opacity:0;transform:translateY(34px)}}
+.js .por .tx>*{animation:asoma 1.4s var(--ease) backwards}.js .por .tx>:nth-child(2){animation-delay:.07s}.js .por .tx>:nth-child(3){animation-delay:.14s}.js .por .tx>:nth-child(n+4){animation-delay:.21s}@keyframes asoma{from{opacity:0;transform:translateY(34px)}}
 
 /* el problema, en grande: las palabras se encienden al bajar */
 .dicho{margin-top:clamp(36px,4.4vw,60px);display:grid;gap:clamp(36px,4.4vw,60px)}
 .dicho p:first-child{font-size:clamp(24px,2.9vw,38px);font-weight:500;letter-spacing:-.028em;line-height:1.26}
 .dicho p:last-child{justify-self:end;width:min(100%,31em);font-size:var(--tl);line-height:1.45;color:var(--gr)}
-.dicho i{font-style:normal;transition:opacity .35s}.js .dicho i:not(.v){opacity:.16}
+.dicho i{font-style:normal;transition:opacity .8s}.js .dicho i:not(.v){opacity:.5}
 
 /* conversación que se escribe sola */
 .cnv{position:relative;max-width:560px;min-height:0}.cnv p{max-width:80%}
-.js .cnv p{animation:none;opacity:0;transform:translateY(26px) scale(.94);transition:opacity .35s,transform .6s var(--ease)}.js .cnv p.v{opacity:1;transform:none}.cnv .a{transform-origin:100% 100%}.cnv .b{transform-origin:0 100%}
+.js .cnv p{animation:none;opacity:0;transform:translateY(26px) scale(.94);transition:opacity .8s,transform 1.1s var(--ease)}.js .cnv p.v{opacity:1;transform:none}.cnv .a{transform-origin:100% 100%}.cnv .b{transform-origin:0 100%}
 .cnv .t{position:absolute;left:0}
 .muestra{margin-top:26px;font-size:var(--t1);color:var(--cl);text-align:center}
 .prueba{margin-top:clamp(64px,8vw,112px);text-align:center}.prueba h3{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.03em}.prueba>p{margin:14px auto 0;max-width:32em;font-size:var(--tl);color:var(--cl)}
@@ -100,13 +102,16 @@ export const FUNDIR_JS = `function fundir(cambio){
 // las demás páginas apuntan a la portada (/#precios).
 export function siteHeader({ home = false } = {}) {
   const h = home ? '' : '/';
-  const enlaces = `<a href="${h}#solucion">Funciones</a><a href="${h}#probar">Rubros</a><a href="${h}#precios">Precios</a><a href="${h}#faq">Preguntas</a>`;
+  const enlaces = `<a href="${h}#solucion">Funciones</a><a href="${h}#probar">Rubros</a><a href="${h}#precios">Precios</a><a href="${h}#faq">Preguntas frecuentes</a>`;
   return `<a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="top"><div class="in"><a class="logo" href="${home ? '#inicio' : '/'}" translate="no">Atiéndeme la Pyme</a><nav aria-label="Secciones">${enlaces}</nav><a class="btn" href="/demo" data-cta="nav_probar_demo">Probar gratis</a><details class="menu"><summary aria-label="Menú">${I.menu}</summary><div>${enlaces}<a href="${h}#contacto">Agendar llamada</a></div></details></div></header>`;
+<header class="top"><div class="in"><a class="logo" href="${home ? '#inicio' : '/'}" translate="no">Atiéndeme la Pyme</a><nav aria-label="Secciones">${enlaces}</nav><a class="btn" href="/demo" data-cta="nav_probar_demo">Probar demo gratis</a><details class="menu"><summary aria-label="Menú">${I.menu}</summary><div>${enlaces}<a href="${h}#contacto">Agendar llamada</a></div></details></div></header>`;
 }
 
 export const RUBRO_LINKS = [
   ['/chatbot-whatsapp-para-pymes', 'WhatsApp para pymes'],
+  ['/agendar-horas-por-whatsapp', 'Agendar por WhatsApp'],
+  ['/chatbot-instagram-para-negocios', 'Instagram para negocios'],
+  ['/atencion-fuera-de-horario', 'Atención fuera de horario'],
   ['/chatbot-ia-para-clinicas-dentales', 'Clínicas dentales'],
   ['/chatbot-ia-para-centros-medicos', 'Centros médicos'],
   ['/chatbot-ia-para-centros-esteticos', 'Centros estéticos'],
@@ -115,6 +120,10 @@ export const RUBRO_LINKS = [
   ['/chatbot-ia-para-kinesiologos', 'Kinesiólogos'],
   ['/chatbot-ia-para-psicologos', 'Psicólogos'],
   ['/chatbot-ia-para-spa-y-masajes', 'Spa y masajes'],
+  ['/chatbot-ia-para-nutricionistas', 'Nutricionistas'],
+  ['/chatbot-ia-para-podologos', 'Podólogos'],
+  ['/chatbot-ia-para-fonoaudiologos-y-terapeutas', 'Fonoaudiólogos y terapeutas'],
+  ['/chatbot-ia-para-estudios-de-pilates-y-yoga', 'Pilates y yoga'],
 ];
 
 const ICON = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;

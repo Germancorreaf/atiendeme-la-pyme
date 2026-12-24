@@ -35,11 +35,12 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   `/widget/<token>.js` + `/api/widget/<token>/chat`, token con alcance `widget:`; apariencia por cliente en `clientes.widget_apariencia`, ver `lib/widgetLook.js`), `panel.js` (panel de solo lectura del cliente
   `/panel/<token>` y su CSV), `dashboard.js` (panel del dueño incrustado en SU sitio: `/dashboard/<token>.js` + API `/api/dueno/<token>/…`, login por enlace al correo de avisos en `lib/ownerAuth.js`, CORS solo al origen de `clientes.panel_url`), `stats.js` (CSV de estadísticas del admin), `onboarding.js`.
 - `public/` — archivos estáticos que sirve Cloudflare directo (`[assets]` en `wrangler.toml`; caché de la letra en `_headers`). `public/landing/escena.js` se
-  genera con `npm run escena` desde `landing3d/escena.js` (teléfono 3D con three.js) y `texturas.js` con
+  genera con `npm run escena` desde `landing3d/escena.js` (teléfono 3D con three.js) y `texturas.js` + `tex/*.webp` con
   `landing3d/texturas.mjs` (necesita Playwright; las pantallas del teléfono están en `landing3d/pantallas.mjs`). No se editan a mano.
 - `src/lib/sitemap.js` — `/sitemap.xml` con `lastmod` automático: hash del contenido visible de cada página guardado en KV (`sitemap-lastmod:<ruta>`); la fecha cambia solo si cambia el texto. Las páginas se listan en `sitemapPages()` (`index.js`).
-- `src/lib/vertical-pages.js` — páginas de contenido SEO: los 8 rubros en `VERTICALS` y las páginas por tema (hoy `/chatbot-whatsapp-para-pymes`) en `TOPIC_PAGES`, con la misma plantilla. `CONTENT_PAGE_SLUGS` reúne ambas para el sitemap y las redirecciones.
+- `src/lib/vertical-pages.js` — páginas de contenido SEO: los 12 rubros en `VERTICALS` y las páginas por tema (hoy `/chatbot-whatsapp-para-pymes`) en `TOPIC_PAGES`, con la misma plantilla. `CONTENT_PAGE_SLUGS` reúne ambas para el sitemap y las redirecciones.
   `src/lib/icons.js` — `/favicon.ico` y `/icon-192.png` (Google no rastrea favicons en data: URI).
+- `src/lib/embudo.js` — "Qué hacen las visitas" en el panel: totales diarios en KV (`embudo:<día>:<evento>`) de demos, chats web y decisiones de cookies, contados por el servidor (incluye a quien rechaza cookies; sin datos de la persona). El banner avisa la decisión por `POST /api/embudo` (`api/embudo.js`). GA4 (`G-V709QK49JE`), Clarity y Metricool solo cargan con consentimiento (`lib/consent.js`).
 - `src/lib/alerts.js` — `reportIncident`: anota fallos (KV) y avisa por correo, uno por tipo cada hora; se ve en Sistema → Estado.
   `weeklySummary.js` — resumen semanal por correo (lunes, en el cron diario). `drafts.js`/`draftSender.js`/`holidays.js` —
   aprobación manual y sus plazos.

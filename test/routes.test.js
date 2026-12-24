@@ -131,11 +131,11 @@ describe('SEO y conversión de la landing', () => {
     expect(html).toContain('<a class="btn bl" href="#contacto" id="cta-final-agendar">');
   });
 
-  it('el hero y el chat invitan a probar a Dominga por WhatsApp con un mensaje listo', async () => {
+  it('el chat invita a probar a Dominga por WhatsApp; la primera pantalla solo ofrece la demo', async () => {
     const html = await home();
     const wa = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
-    expect(html).toContain(`href="${wa}" data-cta="hero_probar_whatsapp"`);
-    expect(html).toMatch(/data-cta="hero_probar_whatsapp"[^>]*>Pruébala en WhatsApp/);
+    // Germán (23-dic): "Borra probar en WhatsApp".
+    expect(html).not.toContain('hero_probar_whatsapp');
     expect(html).toContain(`href="${wa}" data-cta="chat_canal_whatsapp"`);
     expect(html).toContain("gaTrack('whatsapp_click', {cta_id: el.getAttribute('data-cta') || 'otro'})");
   });
@@ -250,6 +250,18 @@ describe('SEO y conversión de la landing', () => {
   });
 });
 
+describe('vista previa al compartir el enlace', () => {
+  it('usa un og:locale que Facebook acepta y una URL de imagen versionada', async () => {
+    for (const path of ['/', '/chatbot-whatsapp-para-pymes']) {
+      const html = await (await SELF.fetch('https://example.com' + path)).text();
+      // Facebook rechaza es_CL ("no se puede analizar como tipo enum") y entonces no vuelve a extraer la página.
+      expect(html).toContain('<meta property="og:locale" content="es_LA">');
+      // El ?v= obliga a Facebook y WhatsApp a pedir de nuevo la imagen cuando cambia: guardan la anterior por URL.
+      expect(html).toMatch(/<meta property="og:image" content="https:\/\/atiendemelapyme\.cl\/og-image\.png\?v=\d+">/);
+    }
+  });
+});
+
 describe('limpieza', () => {
   it('el webhook legado /webhook/instagram ya no existe (los mensajes llegan por /webhook/meta)', async () => {
     expect((await SELF.fetch('https://example.com/webhook/instagram')).status).toBe(404);
@@ -262,6 +274,9 @@ describe('limpieza', () => {
       expect(res.status).toBe(200);
       const bytes = new Uint8Array(await res.arrayBuffer());
       expect([...bytes.slice(1, 4)].map((c) => String.fromCharCode(c)).join('')).toBe('PNG');
+      // Medidas que anuncian og:image:width y og:image:height en la portada (cabecera IHDR del PNG).
+      const ihdr = new DataView(bytes.buffer, 16, 8);
+      expect([ihdr.getUint32(0), ihdr.getUint32(4)]).toEqual([1200, 630]);
     }
   });
 });

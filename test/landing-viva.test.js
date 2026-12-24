@@ -34,10 +34,78 @@ describe('portada viva', () => {
     expect(viva).toContain("raiz.classList.replace('js','quieto')");
   });
 
+  it('las imágenes del teléfono 3D van como archivos sueltos y no en base64 dentro del JS', async () => {
+    // Revisión de rendimiento (22-dic-2026): texturas.js pesaba 470 KB de base64 que el celular tenía que interpretar.
+    const tex = (await import('../public/landing/texturas.js?raw')).default;
+    expect(tex.length).toBeLessThan(5000);
+    expect(tex).not.toContain('data:image');
+    const T = JSON.parse(tex.replace(/^window\.TEX=/, ''));
+    const rutas = [...Object.values(T.f), ...[...T.m, ...T.h, T.t, T.cita, T.nota].map((p) => p.s)];
+    const hay = Object.keys(import.meta.glob('../public/landing/tex/*.webp')).map((f) => f.replace('../public', ''));
+    expect(rutas).toHaveLength(19);
+    for (const r of rutas) expect(hay).toContain(r);
+    // Se piden todas juntas al empezar (una tras otra, el 3D tardaba ~7 s en aparecer).
+    const fuente = (await import('../landing3d/escena.js?raw')).default;
+    expect(fuente.indexOf('.forEach(carga)')).toBeGreaterThan(-1);
+    expect(fuente.indexOf('.forEach(carga)')).toBeLessThan(fuente.indexOf('new WebGLRenderer'));
+  });
+
+  it('los textos que se encienden con el scroll se leen también antes de encenderse', async () => {
+    // Lighthouse mide la página sin scroll: el estado "apagado" también debe tener contraste suficiente.
+    const lum = (h) => { const c = h.match(/\w\w/g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const html = await page('/');
+    const apagado = html.match(/\.js \.tres>div:not\(\.on\) h3,\.js \.tres>div:not\(\.on\) p\{color:#(\w{6})/)[1];
+    expect(1.05 / (lum(apagado) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('sin GPU (WebGL por software) no arranca la escena 3D: el celular sigue respondiendo', () => {
+    // Revisión de rendimiento (22-dic-2026): con SwiftShader la escena dejaba 18 s de bloqueo en PageSpeed móvil.
+    const gl = new Function('document', viva.match(/const gl=(\(\(\)=>\{[\s\S]*?\}\)\(\));/)[1].replace(/^/, 'return '));
+    const doc = (renderer, ok = true) => ({ createElement: () => ({ getContext: () => ok && {
+      getExtension: (n) => (n === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : { loseContext() {} }),
+      getParameter: () => renderer } }) });
+    expect(gl(doc('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'))).toBe(false);
+    expect(gl(doc('llvmpipe (LLVM 15.0.7, 256 bits)'))).toBe(false);
+    expect(gl(doc('', false))).toBe(false);
+    expect(gl(doc('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)'))).toBe(true);
+    expect(gl(doc('Apple GPU'))).toBe(true);
+    expect(gl(doc('Adreno (TM) 610'))).toBe(true);
+  });
+
   it('las animaciones que corren solas se pueden pausar (WCAG 2.2.2) y se detienen con el chat abierto', async () => {
     expect(await page('/')).toContain('aria-pressed="false" aria-label="Pausar animaciones"');
     expect(viva).toContain("raiz.classList.toggle('detenido',pausa)");
+    // Germán (23-dic): el botón casi no se nota; queda chico y tenue, pero se puede usar (24 px, WCAG 2.5.8).
+    const css = (await page('/')).match(/\.pausa\{[^}]*\}/)[0];
+    expect(css).toContain('width:24px;height:24px');
+    expect(css).toContain('background:none');
+    expect(css).toMatch(/opacity:\.[1-3]\d?;/);
     expect(viva).toContain("if(document.body.classList.contains('chat-abierto'))return;");
+  });
+
+  it('el recorrido del inicio tiene paradas: el scroll elige la escena y todo descansa hasta la siguiente', async () => {
+    // Germán (22-dic): "que en algún momento esté parado y no sea solo como con el scroll".
+    const lista = (n) => JSON.parse(viva.match(new RegExp(`${n}=(\\[[\\d.,]+\\])`))[1].replace(/([[,])\./g, '$10.'));
+    const paradas = lista('PARADAS'); const cambios = lista('CAMBIOS');
+    expect(cambios).toHaveLength(paradas.length - 1);
+    const alto = Number((await page('/')).match(/\.viaje\{position:relative;height:(\d+)vh/)[1]) / 100 - 1;
+    // Cada escena, incluida la última, se queda al menos 0,6 pantallas de scroll.
+    [...cambios, alto].slice(1).forEach((c, k) => expect(c - cambios[k]).toBeGreaterThanOrEqual(0.59));
+    // Germán (22-dic): la portada estaba muy larga; el recorrido no pasa de 5 pantallas.
+    expect(alto + 1).toBeLessThanOrEqual(5);
+  });
+
+  it('el título principal es solo el lema, sin línea encima', async () => {
+    // Germán (22-dic): no quiere "Chatbot de WhatsApp para pymes" arriba del lema.
+    const h1 = (await page('/')).split('<h1>')[1].split('</h1>')[0];
+    expect(h1.trim()).toBe('<span>Tu equipo se fue a casa.</span><span>Tu IA sigue atendiendo.</span>');
+  });
+
+  it('bajo los botones dice dónde se revisan las conversaciones, y el plan del recordatorio va en nota aparte', async () => {
+    // Textos pedidos en Notion (tarea "TXT Sitio Web", 22-dic).
+    const html = await page('/');
+    expect(html).toMatch(/hero_probar_demo".*?<\/div><p class="dos">Revisa todas las conversaciones en un solo lugar/s);
+    expect(html).toContain('el día anterior.*<small class="ast">* En Recomendado y Experto.</small></p>');
   });
 
   it('las horas son una cuenta (lunes a viernes de 9 a 18 = 45 de 168), no un dato de clientes', async () => {
@@ -49,7 +117,7 @@ describe('portada viva', () => {
   it('toda primera respuesta de ejemplo se presenta como IA y los ejemplos se rotulan como ficticios', async () => {
     expect(MSGS.find(([quien]) => quien === 'b')[1]).toMatch(/soy la asistente de IA/);
     const html = await page('/');
-    expect(html.match(/Hola, soy la asistente de IA de la (clínica|peluquería|veterinaria)\./g)).toHaveLength(3);
+    expect(html).not.toContain('Siempre dice que es una IA'); // Germán (22-dic) sacó esa tarjeta
     expect(html).toContain('Los ejemplos de esta página son de negocios ficticios.');
   });
 

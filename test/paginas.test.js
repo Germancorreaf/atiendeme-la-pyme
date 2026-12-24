@@ -11,6 +11,9 @@ describe('páginas interiores', () => {
   it.each(CONTENT_PAGE_SLUGS)('%s: teléfono propio, un dibujo por función y las piezas de la portada', async (slug) => {
     const html = await page(`/${slug}`);
     expect(html).toContain(`src="/landing/rubros/${slug}.webp"`);
+    // En celular basta la versión de 700 px (revisión de rendimiento, 22-dic-2026): existe y se ofrece con srcset.
+    expect(html).toContain(`srcset="/landing/rubros/${slug}-700.webp 700w, /landing/rubros/${slug}.webp 1000w"`);
+    expect(Object.keys(import.meta.glob('../public/landing/rubros/*.webp'))).toContain(`../public/landing/rubros/${slug}-700.webp`);
     const tarjetas = html.split('<div class="mos')[1].split('</section>')[0].match(/<article class="caja/g);
     expect(tarjetas).toHaveLength(ESCENAS[slug].vis.length);
     expect(html.match(/<article class="plan /g)).toHaveLength(3);

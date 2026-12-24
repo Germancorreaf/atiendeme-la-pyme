@@ -26,10 +26,10 @@ describe('auditoría de diseño y UX', () => {
     const home = await page('/');
     expect(home).toContain('<nav aria-label="Secciones">');
     expect(home).toContain('<a href="#precios">Precios</a>');
-    expect(home).toContain('<a class="btn" href="/demo" data-cta="nav_probar_demo">Probar gratis</a>');
+    expect(home).toContain('<a class="btn" href="/demo" data-cta="nav_probar_demo">Probar demo gratis</a>');
     const html = await page('/demo');
     expect(html).toContain('<nav aria-label="Secciones">');
-    expect(html).toContain('data-cta="nav_probar_demo">Probar gratis</a>');
+    expect(html).toContain('data-cta="nav_probar_demo">Probar demo gratis</a>');
   });
 
   it('"demo" es probar uno mismo; la conversación con el equipo se llama llamada', async () => {
@@ -107,7 +107,8 @@ describe('diseño almacén en todo el sitio (15-dic-2026)', () => {
     expect(html).toMatch(/<div id="atp-chat-panel" class="elige"/);
     expect(html).toContain('id="atp-chat-aqui"');
     expect(html).toContain('href="https://wa.me/56922053594?text=');
-    expect(html).toContain('href="https://www.facebook.com/atiendemelapyme"');
+    // El canal de Facebook del chat abre Messenger, no el perfil de la página (Germán, 22-dic-2026).
+    expect(html).toContain('href="https://m.me/atiendemelapyme" data-cta="chat_canal_facebook"');
     expect(html).toContain('href="https://ig.me/m/atiendemelapyme"');
     // Los planes y "Agendar llamada" saltan directo al chat de la página.
     expect(html).toContain("document.querySelectorAll('.plan-btn[data-plan], #cta-final-agendar')");

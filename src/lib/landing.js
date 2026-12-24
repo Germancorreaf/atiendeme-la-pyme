@@ -12,8 +12,7 @@ import { FUENTE, siteHeader, siteFooter } from './almacenTheme.js';
 import { I, TRIO, planes, preguntas } from './bloques.js';
 import { CONSENT_SNIPPET } from './consent.js';
 import { LANDING_CSS } from './landingCss.js';
-
-const WA_DOMINGA = 'https://wa.me/56922053594?text=' + encodeURIComponent('Hola Dominga, quiero probar cómo atiendes');
+import { MARCAS_META } from './marcasMeta.js';
 
 // Negocios ficticios (los mismos de /demo): rubro de /demo, nombre, pregunta y respuesta.
 const RUBROS = [
@@ -23,8 +22,12 @@ const RUBROS = [
   ['estetica', 'Estética', '¿Qué hago antes de la depilación láser?', 'No tomes sol los 15 días previos y ven con la zona rasurada.'],
   ['veterinaria', 'Veterinaria', '¿Cuánto cuesta la vacuna antirrábica?', 'Cuesta $12.000. Atendemos de lunes a sábado, de 10:00 a 20:00.'],
   ['kine', 'Kinesiología', '¿Necesito orden médica?', 'Para usar bono Fonasa o pedir reembolso, sí. Si pagas particular, no es obligatoria.'],
+  ['nutricion', 'Nutrición', '¿Atienden online?', 'Sí, por videollamada, con el mismo valor que la presencial. La primera consulta cuesta $35.000.'],
+  ['podologia', 'Podología', '¿Van a domicilio?', 'Sí, en Providencia, Ñuñoa y Las Condes. La atención a domicilio cuesta $25.000.'],
+  ['fono', 'Fonoaudiología', '¿Atienden niños?', 'Sí, desde los 2 años. La evaluación dura 60 minutos y cuesta $30.000.'],
   ['psicologo', 'Psicología', '¿Tienen sesiones online?', 'Sí, por videollamada. La sesión dura 50 minutos y cuesta $35.000.'],
   ['spa', 'Spa', '¿Tienen gift cards?', 'Sí, de cualquier servicio. Se envían el mismo día y duran 6 meses.'],
+  ['pilates', 'Pilates y yoga', '¿Tienen clase de prueba?', 'Sí, de reformer: dura 50 minutos y cuesta $8.000.'],
 ];
 const PREG = [['wa', '¿Cuánto sale una limpieza?'], ['ig', 'Hola! hacen mechas?'], ['web', '¿Atienden por Fonasa?'], ['fb', '¿Abren el sábado?'], ['wa', '¿Tienen hora para mañana?'], ['ig', '¿Tienen gift cards?'], ['fb', '¿Dónde están ubicados?'], ['web', '¿Tienen sesiones online?'], ['ig', '¿Cuánto sale corte y barba?'], ['wa', '¿Puedo cambiar mi hora?'], ['wa', '¿Necesito orden médica?'], ['fb', '¿Cuánto cuesta la vacuna antirrábica?'], ['web', '¿Tienen estacionamiento?'], ['ig', '¿Me pueden ver hoy?'], ['fb', '¿Hasta qué hora atienden?'], ['wa', '¿Aceptan tarjeta?']];
 const FAQ = [
@@ -32,7 +35,7 @@ const FAQ = [
   ['¿Cuánto tarda la implementación?', 'Entre 1 y 3 semanas según el plan, desde que contratas hasta que está 100% operativo.'],
   ['¿Hay costos adicionales?', 'Los precios que ves aquí (+ IVA) son los que pagas a Atiéndeme la Pyme. Si usas WhatsApp, Meta cobra aparte los mensajes que envía el asistente cuando superas los 1.000 mensajes de servicio gratuitos al mes por número. Ese cobro lo hace Meta directamente a tu cuenta de WhatsApp Business.'],
   ['¿Puedo responder yo cuando quiera?', 'Sí. Desde tu panel ves cada conversación y puedes escribir tú. Mientras atiendes, la asistente queda en pausa en ese chat.'],
-  ['¿Tengo que entregar mis claves?', 'No. Conectas tus cuentas con la autorización de Meta, desde un enlace. Nuestra app pasó la revisión de Meta para atender mensajes de WhatsApp, Instagram y Facebook.'],
+  ['¿Tengo que entregar mis claves?', 'No. Conectas tus cuentas con la autorización de Meta, desde un enlace. Somos Tech Provider de Meta: nuestra app pasó su revisión para atender mensajes de WhatsApp, Instagram y Facebook, y nuestra empresa está verificada por Meta.'],
   ['¿Qué pasa con los datos de mis clientes?', `Los tratamos según nuestra <a href="/privacidad">Política de Privacidad</a>, que explica qué guardamos, para qué y cómo pedir su eliminación.`],
 ];
 // Las mismas preguntas visibles, para Google.
@@ -44,22 +47,22 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme</title>
-<meta name="description" content="Chatbot con IA para tu pyme: responde WhatsApp, Instagram y tu web, y agenda horas también de noche y fines de semana. Desde {{basico.unico}} + IVA.">
+<meta name="description" content="Chatbot con IA que responde el WhatsApp, Instagram y la web de tu pyme y agenda horas, también de noche. Desde {{basico.unico}} + IVA. Prueba la demo gratis.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#121214">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Atiéndeme la Pyme">
 <meta property="og:title" content="Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme">
 <meta property="og:description" content="Un asistente de IA atiende, resuelve y agenda cada consulta de tus clientes al instante. Revisas cada conversación desde tu panel.">
-<meta property="og:locale" content="es_CL">
-<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png">
+<meta property="og:locale" content="es_LA">
+<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Atiéndeme la Pyme — chatbots con IA para pymes en Chile">
+<meta property="og:image:alt" content="Tu equipo se fue a casa. Tu IA sigue atendiendo. Atiéndeme la Pyme">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme">
 <meta name="twitter:description" content="Un asistente de IA atiende, resuelve y agenda cada consulta de tus clientes al instante.">
-<meta name="twitter:image" content="https://atiendemelapyme.cl/og-image.png">
+<meta name="twitter:image" content="https://atiendemelapyme.cl/og-image.png?v=2">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="canonical" href="https://atiendemelapyme.cl/">
 <meta property="og:url" content="https://atiendemelapyme.cl/">
@@ -83,16 +86,16 @@ gtag('config', 'G-V709QK49JE');
 <body>
 ${siteHeader({ home: true })}
 <main id="contenido">
-<section class="viaje" id="inicio"><i id="solucion" style="top:120vh"></i><div class="esc"><div class="disco"></div><div class="disco d1"></div><div class="disco d2"></div><div class="tit"><div class="in"><h1><span>Tu equipo se fue a casa.</span><span>Tu IA, no.</span></h1><p class="sub">Un asistente que responde y agenda a tus clientes por WhatsApp, Instagram, Facebook y tu sitio web.</p><div class="acc"><a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis</a><a class="mas" href="${WA_DOMINGA}" data-cta="hero_probar_whatsapp" target="_blank" rel="noopener">Pruébala en WhatsApp${I.chev}</a></div></div></div><img class="foto" src="/landing/final.webp" width="800" height="1100" loading="lazy" alt="">
+<section class="viaje" id="inicio"><i id="solucion" style="top:50vh"></i><div class="esc"><div class="disco"></div><div class="disco d1"></div><div class="disco d2"></div><div class="tit"><div class="in"><h1><span>Tu equipo se fue a casa.</span><span>Tu IA sigue atendiendo.</span></h1><p class="sub">Un asistente que responde y agenda a tus clientes por WhatsApp, Instagram, Facebook y tu sitio web.</p><div class="acc"><a class="btn" href="/demo" data-cta="hero_probar_demo">Probar demo gratis${I.chev}</a></div><p class="dos">Revisa todas las conversaciones en un solo lugar y, si alguien necesita hablar con tu equipo, te avisamos.</p></div></div><img class="foto" src="/landing/final.webp" width="800" height="1100" loading="lazy" alt="">
 <div class="tx3 cap i"><small class="h">23:47</small><h2>Una clienta pregunta.</h2></div><div class="tx3 cap d"><small class="h">23:48</small><h2>Tu asistente responde.</h2><p>Precios, horarios y servicios, con la información que tú le das.</p></div><div class="tx3 cap i"><small class="h">23:49</small><h2>La hora queda tomada.</h2></div>
 <div class="num ya"><div class="in" style="width:100%"><output>168</output><div class="tx"><p>horas a la semana contesta un negocio que abre de lunes a viernes, de 9 a 18.</p><p>horas a la semana contesta tu asistente. Todas las que hay.</p></div><div class="hrs" aria-hidden="true">${Array.from({ length: 168 }, (_, h) => `<i${h < 120 && h % 24 >= 9 && h % 24 < 18 ? ' class="on"' : ''}></i>`).join('')}</div></div></div>
 <div class="tx3 gr os i"><h2>Agenda.</h2><p>Ofrece solo las horas libres de tu Google Calendar y deja la cita anotada. Nunca la misma hora dos veces.</p><small class="n">En los planes Recomendado y Experto.</small><img class="foto" src="/landing/agenda.webp" width="701" height="1435" loading="lazy" alt=""></div><div class="tx3 gr az d"><h2>Y te avisa.</h2><p>Cuando alguien necesita hablar contigo, te llega un correo con su mensaje y el enlace a la conversación.</p><img class="foto" src="/landing/aviso.webp" width="701" height="1435" loading="lazy" alt=""></div></div></section><p class="nota">Los ejemplos de esta página son de negocios ficticios.</p>
-<section class="sec"><div class="in"><h2 class="cen">Hecho para que confíes.</h2><div class="mos">
+<section class="sec"><div class="in"><h2 class="cen">Hecho para que confíes.</h2><div class="mos tri">
 <article class="caja an" id="canales"><h3>Contesta donde ya te escriben.</h3><p>El mismo asistente, con la misma información, en todos tus canales.</p><button class="pausa" type="button" aria-pressed="false" aria-label="Pausar animaciones"><svg class="p" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg><svg class="r" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg></button><div class="filas" aria-hidden="true">${[0, 1].map((f) => { const q = PREG.filter((_, k) => k % 2 === f).map(([c, t]) => `<span>${I[c]}${t}</span>`).join(''); return `<div class="fila">${q}${q}</div>`; }).join('')}</div><ul class="can"><li>${I.wa}WhatsApp</li><li>${I.ig}Instagram</li><li>${I.fb}Facebook</li><li>${I.web}Tu sitio web</li></ul></article>
-<article class="caja ne"><h3>Siempre dice que es una IA.</h3><p>Nunca se hace pasar por alguien de tu equipo.</p><div class="gira3" data-loop="9600">${[["Hola, soy la asistente de IA de la clínica.",300,3200],["Hola, soy la asistente de IA de la peluquería.",3400,6300],["Hola, soy la asistente de IA de la veterinaria.",6500,9400]].map(([t,a,z])=>`<p data-t="${a}" data-h="${z}">${t}</p>`).join("")}</div></article>
-<article class="caja dur"><h3>Si no lo sabe, no lo inventa.</h3><p>Lo dice y te avisa para que respondas tú.</p><div class="gl" data-loop="8000"><p class="a" data-t="300">¿Atienden con mi seguro?</p><div class="pila"><p class="b t" data-t="1100" data-h="2300" aria-hidden="true"><i></i><i></i><i></i></p><p class="b" data-t="2450">Ese dato no lo tengo. Le aviso al equipo para que te responda.</p></div></div></article>
-<article class="caja mar"><h3>Entra cuando quieras.</h3><p>Lees cada conversación en tu panel y respondes desde ahí.</p><div class="gl" data-loop="9000"><p class="b" data-t="300">Claro, le aviso al equipo ahora.</p><small data-t="1500">Respondes tú. La asistente está en pausa.</small><p class="c" data-t="2700">Hola Camila, soy Andrea, de la clínica. Te ayudo yo.</p></div></article>
-<article class="caja"><h3>Recuerda la cita el día antes.</h3><p>Si la persona deja su correo, le llega un recordatorio el día anterior. En Recomendado y Experto.</p><div data-loop="7000" style="margin-top:auto"><div class="dia"><span><b>12</b><b data-t="700">13</b></span>de enero, el día antes</div><div class="carta" data-t="1500"><small>Clínica Dental Diente de León</small><b>Mañana tienes hora a las 11:00</b><p>Limpieza dental, jueves 14 de enero.</p></div></div></article></div></div></section>
+<article class="caja dur"><h3>Si no lo sabe, no lo inventa.</h3><p>Lo dice y te avisa para que respondas tú.</p><div class="movil"><div class="isla" aria-hidden="true"></div><div class="cab" aria-hidden="true"><i>CD</i><b>Clínica Dental Sonrisa</b></div><div class="gl" data-loop="8000"><p class="a" data-t="300">¿Atienden con mi seguro?</p><div class="pila"><p class="b t" data-t="1100" data-h="2300" aria-hidden="true"><i></i><i></i><i></i></p><p class="b" data-t="2450">Ese dato no lo tengo. Le aviso al equipo para que te responda.</p></div></div></div></article>
+<article class="caja mar"><h3>Entra cuando quieras.</h3><p>Lees cada conversación en tu panel y respondes desde ahí.</p><div class="movil"><div class="isla" aria-hidden="true"></div><div class="cab" aria-hidden="true"><i>CD</i><b>Clínica Dental Sonrisa</b></div><div class="gl" data-loop="9000"><p class="b" data-t="300">Claro, le aviso al equipo ahora.</p><small data-t="1500">Respondes tú. La asistente está en pausa.</small><p class="c" data-t="2700">Hola Camila, soy Andrea, de la clínica. Te ayudo yo.</p></div></div></article>
+<article class="caja"><h3>Recuerda la cita el día antes.</h3><p>Si la persona deja su correo, le llega un recordatorio el día anterior.*<small class="ast">* En Recomendado y Experto.</small></p><div class="movil"><div class="isla" aria-hidden="true"></div><div class="cab" aria-hidden="true"><i>@</i><b>Correo</b></div><div data-loop="7000"><div class="dia"><span><b>12</b><b data-t="700">13</b></span>de enero, el día antes</div><div class="carta" data-t="1500"><small>Clínica Dental Sonrisa</small><b>Mañana tienes hora a las 11:00</b><p>Limpieza dental, jueves 14 de enero.</p></div></div></div></article></div></div></section>
+<section class="sec meta" id="meta" aria-labelledby="meta-t"><div class="in"><h2 id="meta-t">Empresa verificada por Meta.</h2><p class="sub">Somos Tech Provider de Meta.</p><ul class="apps">${MARCAS_META.map((m) => `<li><span class="logo">${m.svg}</span>${m.nombre}</li>`).join('')}</ul><small class="marcas">WhatsApp, Messenger e Instagram son marcas de Meta Platforms, Inc. Atiéndeme la Pyme no es parte de Meta.</small></div></section>
 <section class="sec rub crece" id="probar"><div class="in cen"><h2>Pregúntale como si fueras tu cliente.</h2><div class="tabs" role="tablist" aria-label="Rubros"><u></u>${RUBROS.map(([k, n, q, a], x) => `<button type="button" role="tab" id="t-${k}" aria-controls="conv" aria-selected="${x === 1}" tabindex="${x === 1 ? 0 : -1}" data-q="${q}" data-a="${a}">${n}</button>`).join('')}</div>
 <div class="conv" id="conv" role="tabpanel" aria-labelledby="t-dental"><p class="a">${RUBROS[1][2]}</p><p class="b">${RUBROS[1][3]}</p></div><p class="pie-r"><a class="mas" id="ir" href="/demo?rubro=dental" data-cta="home_demo_rubro"><span>Seguir la conversación</span>${I.chev}</a></p></div></section>
 <section class="sec"><div class="in"><h2 class="cen">Tú nos cuentas. Nosotros lo armamos.</h2><div class="pas"><div class="linea" aria-hidden="true"></div><div class="tres"><div><h3>Conversamos</h3><p>En 20 minutos vemos qué te preguntan más, tus horarios y cómo agendas hoy.</p></div><div><h3>Lo configuramos</h3><p>Cargamos tus servicios y precios, y revisamos contigo cómo responde.</p></div><div><h3>Empieza a atender</h3><p>Entre 1 y 3 semanas después, según el plan. Autorizas tus canales desde un enlace.</p></div></div></div></div></section>
@@ -113,7 +116,7 @@ ${siteFooter({ extra: '<a href="#" class="cookie-settings">Cookies</a>' })}
     <div class="canal-opciones">
       <button type="button" class="canal web" id="atp-chat-aqui"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg><span>Chatear aquí<small>En esta página</small></span></button>
       <a class="canal c-wa" href="https://wa.me/56922053594?text=Hola%20Dominga%2C%20quiero%20probar%20c%C3%B3mo%20atiendes" data-cta="chat_canal_whatsapp" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span>WhatsApp<small>+56 9 2205 3594</small></span></a>
-      <a class="canal c-fb" href="https://www.facebook.com/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>@atiendemelapyme</small></span></a>
+      <a class="canal c-fb" href="https://m.me/atiendemelapyme" data-cta="chat_canal_facebook" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg><span>Facebook<small>@atiendemelapyme</small></span></a>
       <a class="canal c-ig" href="https://ig.me/m/atiendemelapyme" data-cta="chat_canal_instagram" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg><span>Instagram<small>@atiendemelapyme</small></span></a>
     </div>
     <small class="canal-nota">WhatsApp, Facebook e Instagram se abren en otra pestaña. En todos te responde Dominga y, si lo pides, una persona del equipo.</small>
@@ -457,7 +460,7 @@ document.addEventListener('click', function(e){
 
             if (scheduleRes.ok && scheduleResult.success) {
               addBubble(\`✅ \${scheduleResult.message}\\n\\nTe enviaremos un correo de confirmación a \${scheduleData.email}\`, 'bot');
-              history.push({ role: 'assistant', content: \`Cita agendada exitosamente para \${scheduleData.date} a las \${scheduleData.time}\` });
+              history.push({ role: 'assistant', content: scheduleResult.message });
               if (typeof gaTrack === 'function') { gaTrack('appointment_scheduled', {via: 'chat_widget'}); }
             } else {
               addBubble(\`❌ No pude agendar la cita: \${scheduleResult.error || 'Error desconocido'}\`, 'bot');

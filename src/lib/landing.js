@@ -459,7 +459,7 @@ document.addEventListener('click', function(e){
             const scheduleResult = await scheduleRes.json();
 
             if (scheduleRes.ok && scheduleResult.success) {
-              addBubble(\`✅ \${scheduleResult.message}\\n\\nTe enviaremos un correo de confirmación a \${scheduleData.email}\`, 'bot');
+              addBubble(\`✅ \${scheduleResult.message}\\n\\n\${scheduleResult.emailSent ? 'Te envié la confirmación a ' + scheduleData.email + '.' : 'Te llega la invitación de Google Calendar a ' + scheduleData.email + '.'}\`, 'bot');
               history.push({ role: 'assistant', content: scheduleResult.message });
               if (typeof gaTrack === 'function') { gaTrack('appointment_scheduled', {via: 'chat_widget'}); }
             } else {

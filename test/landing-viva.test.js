@@ -145,7 +145,7 @@ describe('portada viva', () => {
   it('el pie es el de columnas, igual al de las demás páginas, y los colores salen de una sola paleta', async () => {
     const html = await page('/');
     const pie = html.split('<footer class="pie">')[1].split('</footer>')[0];
-    for (const t of ['Producto', 'Rubros', 'Legal', 'Contacto']) expect(pie).toContain(`<h2 class="col-t">${t}</h2>`);
+    for (const t of ['Producto', 'Canales y rubros', 'Legal', 'Contacto']) expect(pie).toContain(`<h2 class="col-t">${t}</h2>`);
     for (const red of ['WhatsApp', 'Instagram', 'Facebook']) expect(pie).toContain(`aria-label="${red}"`);
     expect(pie).toContain('<li><a href="#" class="cookie-settings">Cookies</a></li>');
     // Negro y naranja se escriben solo en :root: cambiar de paleta es cambiar esa línea.

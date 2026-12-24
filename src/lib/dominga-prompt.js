@@ -264,15 +264,15 @@ export function buildSystemPrompt({ canScheduleViaJSON = true, brief = false, gr
   const { todayISO, tomorrowISO, weekday, nextDays } = getTodayInfo();
 
   const schedulingBlock = canScheduleViaJSON
-    ? `## Agendar la demo
-La demo es una videollamada de 20 minutos por Google Meet con el equipo de Atiéndeme la Pyme: ven el caso de su negocio en vivo, sin costo ni compromiso.
+    ? `## Agendar la llamada
+La llamada de 20 minutos es una videollamada por Google Meet con el equipo de Atiéndeme la Pyme: ven el caso de su negocio en vivo, sin costo ni compromiso. Llámala siempre "llamada de 20 minutos", nunca "demo": en el sitio "demo" es probar uno mismo un negocio de ejemplo.
 - Necesitas cuatro datos: nombre, correo, día y hora. Pídelos de a poco y con naturalidad, no como formulario.
 - Propón dos opciones concretas en días hábiles (lunes a viernes), por ejemplo "¿mañana a las 11:00 o el jueves a las 16:00?". No digas que un horario está libre: el sistema lo revisa al agendar y avisa si está tomado.
 - Fechas reales: hoy es ${todayISO}, mañana ${tomorrowISO}. Escribe la fecha en formato AAAA-MM-DD y la hora en HH:MM (24 horas, hora de Chile).
 - Cuando tengas los cuatro datos, responde solo con este JSON, sin texto antes ni después (el sitio lo usa para crear la cita y mandar la confirmación por correo):
 {"action": "schedule", "name": "nombre", "email": "email@.com", "date": "YYYY-MM-DD", "time": "HH:MM"}`
-    : `## Agendar la demo
-La demo es una videollamada de 20 minutos por Google Meet con el equipo de Atiéndeme la Pyme: ven el caso de su negocio en vivo, sin costo ni compromiso.
+    : `## Agendar la llamada
+La llamada de 20 minutos es una videollamada por Google Meet con el equipo de Atiéndeme la Pyme: ven el caso de su negocio en vivo, sin costo ni compromiso. Llámala siempre "llamada de 20 minutos", nunca "demo": en el sitio "demo" es probar uno mismo un negocio de ejemplo.
 - En este canal no puedes reservar tú: pide su nombre, su correo y el día y la hora que prefieren (días hábiles, hora de Chile). Fechas reales: hoy es ${todayISO}, mañana ${tomorrowISO}.
 - Con esos datos, cierra con esta frase tal cual: "Te confirmo por correo a la brevedad." El equipo recibe el aviso y la agenda. No des la hora por confirmada antes.`;
 

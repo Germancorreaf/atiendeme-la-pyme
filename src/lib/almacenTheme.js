@@ -152,7 +152,7 @@ export function siteFooter({ extra = '' } = {}) {
         ${lista([['/#solucion', 'Funciones'], ['/#precios', 'Precios'], ['/#faq', 'Preguntas'], ['/#contacto', 'Agendar llamada']])}
       </div>
       <div class="col">
-        <h2 class="col-t">Rubros</h2>
+        <h2 class="col-t">Canales y rubros</h2>
         <nav class="pie-rubros" aria-label="Chatbot por canal y rubro">${lista(RUBRO_LINKS)}</nav>
       </div>
       <div class="col">

@@ -147,10 +147,18 @@ describe('portada viva', () => {
     const pie = html.split('<footer class="pie">')[1].split('</footer>')[0];
     for (const t of ['Producto', 'Canales y rubros', 'Legal', 'Contacto']) expect(pie).toContain(`<h2 class="col-t">${t}</h2>`);
     for (const red of ['WhatsApp', 'Instagram', 'Facebook']) expect(pie).toContain(`aria-label="${red}"`);
-    expect(pie).toContain('<li><a href="#" class="cookie-settings">Cookies</a></li>');
+    expect(pie).toContain('<li><a href="/privacidad#cookies" class="cookie-settings">Cookies</a></li>');
     // Negro y naranja se escriben solo en :root: cambiar de paleta es cambiar esa línea.
     const css = html.split('<style').slice(1).map((x) => x.split('</style>')[0]).join('');
     for (const c of ['#121214', '#CC4306']) expect(css.split(c).length - 1, c).toBe(1);
+  });
+
+  it('el link Cookies lleva a la sección de cookies de la política, y los canales del chat se leen separados', async () => {
+    const privacidad = await page('/privacidad');
+    expect(privacidad).toContain('<p id="cookies">');
+    const html = await page('/');
+    expect(html).toContain('<span>Chatear aquí <small>En esta página</small></span>');
+    for (const [, canal] of html.matchAll(/class="canal[^"]*"[^>]*>[\s\S]*?<span>([^<]*)<small>/g)) expect(canal, canal).toMatch(/ $/);
   });
 
   it('las demás páginas públicas usan la misma paleta, el mismo pie y el mismo estilo', async () => {

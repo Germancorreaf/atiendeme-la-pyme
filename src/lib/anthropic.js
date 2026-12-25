@@ -12,6 +12,12 @@ const DEFAULT_MODEL = 'claude-haiku-5-5';
 const DEFAULT_EFFORT = 'low';
 const DEFAULT_TIMEOUT = 30000;
 
+// Un reintento cuando la API responde que está sobrecargada (529) o con un
+// error suyo pasajero (5xx). Un timeout no se reintenta: la persona ya esperó.
+const RETRY_STATUSES = new Set([500, 502, 503, 504, 529]);
+export const retryPolicy = { attempts: 2, delayMs: 600 };
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 function systemBlocks(systemPrompt) {
   if (typeof systemPrompt !== 'string') return systemPrompt;
   return [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }];
@@ -49,19 +55,26 @@ async function requestClaude(messages, systemPrompt, context, options = {}, tool
   };
 
   try {
-    const response = await fetchWithTimeout(
-      `${ANTHROPIC_API_BASE}/messages`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01'
+    let response;
+    for (let attempt = 1; ; attempt++) {
+      response = await fetchWithTimeout(
+        `${ANTHROPIC_API_BASE}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01'
+          },
+          body: JSON.stringify(payload)
         },
-        body: JSON.stringify(payload)
-      },
-      timeout
-    );
+        timeout
+      );
+      if (response.ok || !RETRY_STATUSES.has(response.status) || attempt >= retryPolicy.attempts) break;
+      console.warn(`Anthropic respondió ${response.status}; reintento ${attempt + 1}/${retryPolicy.attempts}`);
+      await response.body?.cancel?.();
+      await pause(retryPolicy.delayMs);
+    }
 
     const data = await response.json();
 

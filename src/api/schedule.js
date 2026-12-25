@@ -3,6 +3,7 @@ import { getTodayInfo } from '../lib/dominga-prompt.js';
 import { sendConfirmationEmail, sendDemoBookedNotification } from '../lib/email.js';
 import { ApiError, sendError, sendSuccess, parseJSON } from '../lib/errors.js';
 import { checkRateLimit } from '../lib/rateLimit.js';
+import { reportInBackground } from '../lib/alerts.js';
 import { validateDate, validateTime, validateEmail, validateName, validateSessionId, ValidationError } from '../lib/validator.js';
 
 function supabaseHeaders(env, extra = {}) {
@@ -253,6 +254,17 @@ export async function onRequestPost(context) {
       console.error('Email function returned null - RESEND_API_KEY likely not configured');
     }
 
+    // La llamada quedó en el calendario, pero si un correo no salió hay que
+    // enterarse: sin el aviso, Germán no sabe que alguien agendó; sin la
+    // confirmación, la persona no tiene el link de la llamada.
+    const missing = [
+      !ownerResult?.success && 'el aviso a Germán',
+      !emailResult?.success && 'la confirmación a la persona'
+    ].filter(Boolean);
+    if (missing.length) {
+      await reportInBackground(context.ctx, context.env, 'agenda', `Llamada agendada el ${date} a las ${time}, pero no salió ${missing.join(' ni ')}. Revisa el calendario.`, { context: 'Llamada desde el sitio' });
+    }
+
     return sendSuccess({
       success: true,
       eventId: eventResult.eventId,
@@ -270,6 +282,10 @@ export async function onRequestPost(context) {
   } catch (err) {
     const apiErr = err instanceof ApiError ? err : new ApiError(err.message, 500);
     console.error('Schedule error:', apiErr);
+    // 4xx: datos inválidos u hora tomada. 5xx: no se pudo agendar por una falla nuestra.
+    if ((apiErr.status || 500) >= 500) {
+      await reportInBackground(context.ctx, context.env, 'agenda', `No se pudo agendar una llamada: ${apiErr.message}`, { context: 'Llamada desde el sitio' });
+    }
     return sendError(apiErr, context.request.url);
   }
 }

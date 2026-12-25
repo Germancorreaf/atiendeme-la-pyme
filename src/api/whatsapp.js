@@ -455,7 +455,7 @@ async function sendRich(to, { bubbles, options, longOptions, elapsedMs = 0 }, ph
   // Sin messageId no hay "escribiendo…" que mostrar: se envía sin pausas.
   const pace = messageId ? { elapsedMs } : { elapsedMs: Infinity, wait: async () => {} };
   bubbles = chunkBubbles(bubbles);
-  await sendPaced(bubbles, async (bubble, i) => {
+  return sendPaced(bubbles, async (bubble, i) => {
     const last = i === bubbles.length - 1;
     const payload = last && options.length
       ? buildInteractivePayload(to, bubble, options)
@@ -465,7 +465,7 @@ async function sendRich(to, { bubbles, options, longOptions, elapsedMs = 0 }, ph
 }
 
 async function sendMessage(to, messageText, phoneNumberId, accessToken, kv) {
-  await postToWhatsapp(
+  return postToWhatsapp(
     { messaging_product: 'whatsapp', to, type: 'text', text: { body: messageText } },
     phoneNumberId, accessToken, kv
   );

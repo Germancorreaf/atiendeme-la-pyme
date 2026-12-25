@@ -171,7 +171,7 @@ export function joinReply({ bubbles, options }) {
  * @param {string} [opts.notifyContact] - contacto que va en el aviso al dueño.
  * @param {string|null} [opts.senderName]
  * @param {() => Promise<{name, avatarUrl}|null>} [opts.loadProfile] - solo en el primer mensaje.
- * @param {(parts: {bubbles: string[], options: string[]}) => Promise<void>} opts.send - ver splitReply.
+ * @param {(parts: {bubbles: string[], options: string[]}) => Promise<boolean|void>} opts.send - ver splitReply. Devuelve false si el canal rechazó el envío.
  * @param {object} opts.context - { env, ... } del Worker.
  */
 export async function replyToMessage({ sessionId, userMessage, connection, channel, leadContact, notifyContact = null, senderName = null, loadProfile, send, draftTarget = null, context }) {
@@ -227,7 +227,12 @@ ${notes.join('\n\n')}` : bot.systemPrompt;
   } else {
     await saveExchange(sessionId, exchange, env);
     // elapsedMs: lo que tardó en pensar; los canales lo descuentan de la pausa de escritura.
-    await send({ ...splitReply(reply), elapsedMs: Date.now() - startedAt });
+    const delivered = await send({ ...splitReply(reply), elapsedMs: Date.now() - startedAt });
+    // send devuelve false si Meta rechazó el envío (token vencido, número
+    // desconectado, ventana de 24 h…): la persona quedó sin respuesta.
+    if (delivered === false) {
+      await reportIncident(env, 'envio', `Meta rechazó el envío de la respuesta${bot.businessName ? ` de ${bot.businessName}` : ''}. Revisa el token o la conexión; el detalle está en los registros de Cloudflare.`, { context: channel });
+    }
   }
 
   if (escalation.escalate) {

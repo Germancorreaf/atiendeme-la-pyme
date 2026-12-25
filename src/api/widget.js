@@ -18,6 +18,7 @@ import { isOwnerActive } from '../lib/ownerActive.js';
 import { limitRequest } from '../lib/rateLimit.js';
 import { validateSessionId, ValidationError } from '../lib/validator.js';
 import { extractLeadContact } from './chat.js';
+import { reportInBackground } from '../lib/alerts.js';
 
 const MAX_MESSAGE_CHARS = 2000;
 
@@ -113,6 +114,7 @@ export async function onRequestPostWidgetChat({ request, env, ctx, token }) {
     });
   } catch (err) {
     console.error('[WIDGET] Error respondiendo:', err.message);
+    await reportInBackground(ctx, env, 'chat_web', err.message, { context: `Chat web · ${cliente.nombre || cliente.id}` });
     return json({ error: 'No pude responder ahora. Intenta de nuevo en un momento.' }, 500);
   }
   if (!parts) return json({ error: 'No pude responder ahora. Intenta de nuevo en un momento.' }, 500);

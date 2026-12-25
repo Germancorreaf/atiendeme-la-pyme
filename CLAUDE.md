@@ -42,6 +42,8 @@ Datos en Supabase; modelo: API de Anthropic. Idioma del proyecto: español de Ch
   `src/lib/icons.js` — `/favicon.ico` y `/icon-192.png` (Google no rastrea favicons en data: URI).
 - `src/lib/embudo.js` — "Qué hacen las visitas" en el panel: totales diarios en KV (`embudo:<día>:<evento>`) de demos, chats web y decisiones de cookies, contados por el servidor (incluye a quien rechaza cookies; sin datos de la persona). El banner avisa la decisión por `POST /api/embudo` (`api/embudo.js`). GA4 (`G-V709QK49JE`), Clarity y Metricool solo cargan con consentimiento (`lib/consent.js`).
 - `src/lib/alerts.js` — `reportIncident`: anota fallos (KV) y avisa por correo, uno por tipo cada hora; se ve en Sistema → Estado.
+  Cubre la IA de cada canal, el chat del sitio, la demo y el widget (`chat_web`), agendar llamadas (`agenda`), respuestas que Meta
+  rechazó (`envio`) y avisos de escalamiento que no salieron. Un 4xx del visitante no alerta.
   `weeklySummary.js` — resumen semanal por correo (lunes, en el cron diario). `drafts.js`/`draftSender.js`/`holidays.js` —
   aprobación manual y sus plazos.
 - `src/lib/` — `dominga-prompt.js` (prompt, saludos y divulgación de IA), `chatSessions.js` (flujo común de respuesta

@@ -1097,7 +1097,7 @@ export default {
             }
             // Demo pública con negocios de ejemplo (página /demo).
             if (pathname === '/api/demo' && request.method === 'POST') {
-                return await onRequestPostDemo({ request, env });
+                return await onRequestPostDemo({ request, env, ctx });
             }
             // Decisión de cookies para el embudo propio (api/embudo.js).
             if (pathname === '/api/embudo' && request.method === 'POST') {
@@ -1123,7 +1123,7 @@ export default {
                 return await chatGet({ request, env });
             }
             if (pathname === '/api/schedule' && request.method === 'POST') {
-                return await schedulePost({ request, env });
+                return await schedulePost({ request, env, ctx });
             }
             if (pathname === '/api/schedule' && request.method === 'GET') {
                 return await scheduleGet({ request, env });

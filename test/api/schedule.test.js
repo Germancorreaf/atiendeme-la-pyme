@@ -91,7 +91,7 @@ describe('POST /api/schedule booking flow (integration)', () => {
     DRAFT_NOTIFICATION_EMAIL: 'avisos@example.com',
   };
 
-  function fakeServices({ existing = [], availabilityStatus = 200, reserveStatus = 201, calendarOk = true, meetOk = true, chat = [] } = {}) {
+  function fakeServices({ existing = [], availabilityStatus = 200, reserveStatus = 201, calendarOk = true, meetOk = true, chat = [], ownerMailFails = false } = {}) {
     const calls = { reserve: null, patch: null, deleted: false, calendar: [], email: null, emails: [], chatQuery: null };
     globalThis.fetch = async (url, opts = {}) => {
       const href = String(url);
@@ -128,6 +128,9 @@ describe('POST /api/schedule booking flow (integration)', () => {
         const sent = JSON.parse(opts.body);
         calls.emails.push(sent);
         if (sent.to === booking.email) calls.email = sent;
+        if (ownerMailFails && String(sent.subject).startsWith('Llamada agendada')) {
+          return new Response(JSON.stringify({ message: 'Resend caído' }), { status: 500 });
+        }
         return new Response(JSON.stringify({ id: 'email-1' }), { status: 200 });
       }
       throw new Error(`Unexpected fetch in test: ${href}`);
@@ -220,6 +223,24 @@ describe('POST /api/schedule booking flow (integration)', () => {
     expect(aviso.html).toContain('meet.google.com/abc-defg-hij');
     expect(aviso.html).not.toContain('"action"');
     expect(calls.email.to).toBe('ana@example.com');
+  });
+
+  it('si el aviso de la llamada no le llega a Germán, le manda una alerta aparte', async () => {
+    const calls = fakeServices({ ownerMailFails: true });
+    const res = await onRequestPost({ request: postRequest(booking), env });
+    expect(res.status).toBe(200);
+    const alerta = calls.emails.find((e) => String(e.subject).includes('Problema al agendar una llamada'));
+    expect(alerta).toBeTruthy();
+    expect(alerta.html).toContain('el aviso a Germán');
+    expect(alerta.html).toContain(future);
+    // Sin datos de la persona en la alerta: solo fecha y hora.
+    expect(alerta.html).not.toContain('ana@example.com');
+  });
+
+  it('si todo sale bien, no manda alertas', async () => {
+    const calls = fakeServices();
+    await onRequestPost({ request: postRequest(booking), env });
+    expect(calls.emails.some((e) => String(e.subject).includes('Problema al agendar'))).toBe(false);
   });
 
   it('avisa igual a Germán si no hay conversación guardada o el sessionId no es válido', async () => {

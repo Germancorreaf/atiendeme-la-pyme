@@ -147,7 +147,7 @@ const VERTICALS = {
     rubro: 'centros estéticos',
     singular: 'tu centro estético',
     metaTitle: 'Chatbot para Centros Estéticos con IA | WhatsApp e Instagram',
-    metaDesc: 'Asistente de IA que responde precios de tratamientos y agenda horas por Instagram, WhatsApp y tu web, también de noche. Prueba la demo gratis, sin registro.',
+    metaDesc: 'Asistente de IA que responde precios de tratamientos y agenda horas por Instagram, WhatsApp y tu web, también de noche. Prueba la demo gratis.',
     h1: 'Chatbot con IA para centros estéticos',
     sub: 'Responde consultas y agenda tratamientos de noche y el fin de semana, en WhatsApp, Instagram y tu sitio web.',
     intro: [
@@ -267,7 +267,7 @@ const VERTICALS = {
     rubro: 'peluquerías y barberías',
     singular: 'tu peluquería o barbería',
     metaTitle: 'Chatbot para Peluquerías y Barberías con IA | Chile',
-    metaDesc: 'Asistente de IA que responde precios y agenda horas por Instagram y WhatsApp mientras cortas o de noche. Para peluquerías y barberías. Prueba la demo gratis.',
+    metaDesc: 'Asistente de IA para peluquerías y barberías: responde precios y agenda horas por Instagram y WhatsApp mientras cortas o de noche. Prueba la demo gratis.',
     h1: 'Chatbot con IA para peluquerías y barberías',
     sub: 'Tus clientes reservan hora por WhatsApp o Instagram aunque estés atendiendo o sea de noche.',
     intro: [
@@ -387,7 +387,7 @@ const VERTICALS = {
     rubro: 'nutricionistas',
     singular: 'tu consulta de nutrición',
     metaTitle: 'Chatbot para Nutricionistas con IA | Agenda por WhatsApp',
-    metaDesc: 'Asistente de IA que agenda consultas y controles, y responde sobre valores, planes y atención online por WhatsApp, Instagram y tu web. Prueba la demo gratis.',
+    metaDesc: 'Asistente de IA que agenda consultas y controles, y responde sobre valores, planes y atención online por WhatsApp y tu web. Prueba la demo gratis.',
     h1: 'Chatbot con IA para nutricionistas',
     sub: 'Agenda consultas y controles, y responde sobre valores y modalidades mientras atiendes.',
     intro: [
@@ -417,7 +417,7 @@ const VERTICALS = {
     rubro: 'podólogos',
     singular: 'tu centro de podología',
     metaTitle: 'Chatbot para Podólogos con IA | Agenda por WhatsApp',
-    metaDesc: 'Asistente de IA que agenda atenciones, también a domicilio, y responde valores y dudas por WhatsApp, Instagram y tu web mientras atiendes. Prueba la demo gratis.',
+    metaDesc: 'Asistente de IA que agenda atenciones, también a domicilio, y responde valores y dudas por WhatsApp e Instagram mientras atiendes. Prueba la demo gratis.',
     h1: 'Chatbot con IA para podólogos',
     sub: 'Agenda atenciones en la consulta y a domicilio, y responde valores mientras tienes las manos ocupadas.',
     intro: [
@@ -448,7 +448,7 @@ const VERTICALS = {
     singular: 'tu centro terapéutico',
     crumb: 'Fonoaudiólogos y terapeutas',
     metaTitle: 'Chatbot para Fonoaudiólogos y Terapeutas con IA | Chile',
-    metaDesc: 'Asistente de IA que agenda evaluaciones y sesiones, y responde a mamás y papás sobre valores, edades e informes por WhatsApp y tu web. Prueba la demo gratis.',
+    metaDesc: 'Asistente de IA que agenda evaluaciones y sesiones, y responde a familias sobre valores, edades e informes por WhatsApp y tu web. Prueba la demo gratis.',
     h1: 'Chatbot con IA para fonoaudiólogos y terapeutas',
     sub: 'Agenda evaluaciones y sesiones, y responde a las familias mientras estás en terapia.',
     intro: [
@@ -479,7 +479,7 @@ const VERTICALS = {
     singular: 'tu estudio',
     crumb: 'Pilates y yoga',
     metaTitle: 'Chatbot para Estudios de Pilates y Yoga con IA | Chile',
-    metaDesc: 'Asistente de IA que responde horarios, planes y clases de prueba por Instagram y WhatsApp, y agenda clases de prueba y sesiones privadas. Prueba la demo gratis.',
+    metaDesc: 'Asistente de IA que responde horarios, planes y clases de prueba por Instagram y WhatsApp, y agenda clases y sesiones privadas. Prueba la demo gratis.',
     h1: 'Chatbot con IA para estudios de pilates y yoga',
     sub: 'Responde horarios, planes y clases de prueba por Instagram y WhatsApp mientras haces clases.',
     intro: [
@@ -948,7 +948,7 @@ if (keys.indexOf(wanted) >= 0 && !location.hash && (!nav || nav.type === 'naviga
 
 export function renderDemoPage() {
   const url = `${SITE}/demo`;
-  const title = 'Prueba gratis un chatbot con IA para tu negocio | Atiéndeme la Pyme';
+  const title = 'Prueba gratis un chatbot con IA | Atiéndeme la Pyme';
   const desc = 'Chatea ahora con el asistente de IA de un negocio de ejemplo de tu rubro: peluquería, dental, centro médico, estética, veterinaria y más. Sin registro.';
   const data = Object.fromEntries(DEMO_KEYS.map((key) => {
     const d = DEMO_BUSINESSES[key];

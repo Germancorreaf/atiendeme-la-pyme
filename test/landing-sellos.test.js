@@ -19,7 +19,7 @@ describe('franja de sellos en la portada', () => {
   it('muestra solo lo comprobado, justo después de la portada', async () => {
     const html = visible(await page('/'));
     const s = franja(html);
-    expect(s).toContain('<b>Verificados por Meta para conectar WhatsApp, Instagram y Messenger a tu negocio.</b>Atiéndeme la Pyme es Tech Provider de Meta.');
+    expect(s).toContain('<b>Verificados por Meta para conectar WhatsApp, Instagram y Facebook a tu negocio.</b>Atiéndeme la Pyme es Tech Provider de Meta.');
     expect(s).toContain('<b>Funciona con Google Calendar.</b>');
     expect(html.indexOf('<section class="sellos"')).toBeGreaterThan(html.indexOf('<p class="nota">'));
     expect(html.indexOf('<section class="sellos"')).toBeLessThan(html.indexOf('Hecho para que confíes.'));
@@ -47,7 +47,7 @@ describe('franja de sellos en la portada', () => {
 
   it('lleva la línea de marcas de Google y aclara que no somos parte de Meta ni de Google', async () => {
     const s = franja(visible(await page('/')));
-    expect(s).toContain('WhatsApp, Instagram y Messenger son marcas de Meta Platforms, Inc.');
+    expect(s).toContain('WhatsApp, Messenger e Instagram son marcas de Meta Platforms, Inc.');
     expect(s).toContain('Google Calendar es una marca de Google LLC.');
     expect(s).toContain('Atiéndeme la Pyme no es parte de Meta ni de Google.');
   });

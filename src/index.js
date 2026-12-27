@@ -85,6 +85,9 @@ const TERMS_OF_SERVICE = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta property="og:title" content="Términos y Condiciones — Atiéndeme la Pyme">
 <meta property="og:description" content="Términos y condiciones del servicio de agentes de IA de Atiéndeme la Pyme para pymes en Chile.">
 <meta property="og:url" content="https://atiendemelapyme.cl/terminos">
+<meta property="og:locale" content="es_LA">
+<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 ${CLASE_JS}
 <style>
@@ -211,6 +214,9 @@ const PRIVACY_POLICY = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta property="og:title" content="Política de Privacidad — Atiéndeme la Pyme">
 <meta property="og:description" content="Política de privacidad de Atiéndeme la Pyme: qué datos recopilamos, cómo los usamos y tus derechos.">
 <meta property="og:url" content="https://atiendemelapyme.cl/privacidad">
+<meta property="og:locale" content="es_LA">
+<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 ${CLASE_JS}
 <style>

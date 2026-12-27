@@ -16,6 +16,8 @@ export const I = {
   mic: icono('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>', 1.9),
   sube: icono('<path d="M12 19V5M6 11l6-6 6 6"/>', 2.4),
   listo: icono('<path d="m5 12.500 4.500 4.500L19 7.500"/>', 2.4),
+  escudo: icono('<path d="M12 2.500 4.500 5.500v6c0 4.600 3.200 8.300 7.500 10 4.300-1.700 7.500-5.400 7.500-10v-6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>', 1.9),
+  candado: icono('<rect width="16" height="11" x="4" y="10.500" rx="2.500"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500"/>', 1.9),
 };
 
 // Qué trae cada plan. Los precios quedan como marcadores {{plan.campo}}: ver fillPrices (pricing.js).

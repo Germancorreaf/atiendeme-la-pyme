@@ -3,8 +3,9 @@
 // acción 9). Página de texto con el mismo diseño de términos y privacidad.
 //
 // Los precios propios salen de lib/pricing.js: si cambian allá, la guía cambia sola.
-// Lo de Meta y lo de otras plataformas son datos de terceros con fecha de consulta:
-// hay que revisarlos cuando Meta cambie sus tarifas (META_CHILE) o al actualizar la guía.
+// Lo de Meta son datos de terceros con fecha de consulta:
+// hay que revisarlos cuando Meta cambie sus tarifas (META_CHILE). Sin nombres ni precios
+// de otras plataformas (Germán, 27-dic-2026): cambian y la guía quedaría desactualizada.
 // Sin fundadores ni prueba gratis de 14 días (Germán, 14 y 15-dic-2026).
 
 import { PAGE_CSS, VIDA_JS, conIndice } from './almacenTheme.js';
@@ -34,11 +35,6 @@ export const META_CHILE = {
   tarifas: 'https://whatsappbusiness.com/products/platform-pricing/'
 };
 
-// Otras plataformas, solo con lo que publican en su página de precios (consultadas el 24-dic-2026).
-const OTRAS = {
-  wati: { nombre: 'Wati', url: 'https://www.wati.io/pricing/' },
-  leadsales: { nombre: 'Leadsales', url: 'https://leadsales.io/precios/' }
-};
 
 /** Pago único más 12 mensualidades. */
 export const primerAnio = (plan) => plan.once + 12 * plan.monthly;
@@ -134,11 +130,7 @@ const CLAUSULAS = `
 
     <div class="clause">
       <h2>Comparado con plataformas donde armas el bot tú</h2>
-      <p>También hay plataformas de autoservicio, donde pagas una suscripción mensual en dólares y armas y mantienes el bot tú mismo. Por ejemplo, el ${ACTUALIZADA}:</p>
-      <ul>
-        <li><a href="${OTRAS.wati.url}" target="_blank" rel="noopener">${OTRAS.wati.nombre}</a> publicaba planes de US$64, US$135 y US$315 al mes, con facturación trimestral, y cobra aparte los mensajes de plantilla.</li>
-        <li><a href="${OTRAS.leadsales.url}" target="_blank" rel="noopener">${OTRAS.leadsales.nombre}</a> publicaba planes de US$97, US$133 y US$247 al mes con pago mensual. Su agente de IA se paga aparte después del primer mes, desde US$87 al mes.</li>
-      </ul>
+      <p>También hay plataformas de autoservicio, donde pagas una suscripción mensual, normalmente en dólares, y armas y mantienes el bot tú mismo. En esas plataformas, los mensajes de WhatsApp también se pagan a Meta aparte, y el agente de IA a veces se cobra como un adicional.</p>
       <p>La diferencia con Atiéndeme la Pyme es quién hace el trabajo. Allá configuras tú el bot, sus respuestas y sus conexiones. Acá lo configuramos nosotros con la información de tu negocio, lo dejamos conectado a tus canales y lo mantenemos.</p>
     </div>
 

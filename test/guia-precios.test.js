@@ -62,6 +62,12 @@ describe('guía de precios: cuánto cuesta un chatbot de WhatsApp en Chile', () 
     expect(article.author['@id']).toBe('https://atiendemelapyme.cl/#organizacion');
   });
 
+  it('no nombra otras plataformas ni sus precios (Germán, 27-dic-2026)', async () => {
+    const html = await page(PATH);
+    expect(html).not.toMatch(/Wati|Leadsales|US\$/);
+    expect(html).toContain('<h2>Comparado con plataformas donde armas el bot tú</h2>');
+  });
+
   it('no ofrece precio fundador ni prueba gratis de 14 días (Germán, 14 y 15-dic-2026)', async () => {
     expect(await page(PATH)).not.toMatch(/fundador|primeros 5 clientes|14 d[ií]as gratis|probarlo antes de pagar/i);
   });

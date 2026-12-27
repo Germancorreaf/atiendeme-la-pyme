@@ -51,6 +51,6 @@ describe('franja de sellos en la portada', () => {
     const s = franja(visible(await page('/')));
     expect(s).toContain('WhatsApp, Instagram y Facebook son marcas de Meta Platforms, Inc.');
     expect(s).toContain('Google Calendar es una marca de Google LLC.');
-    expect(s).toContain('Atiéndeme la Pyme no es parte de Meta ni de Google.');
+    expect(s).toContain('Atiéndeme la Pyme no es parte de Meta ni de Google. Es proveedor tecnológico autorizado por Meta y se conecta a Google Calendar con tu permiso.');
   });
 });

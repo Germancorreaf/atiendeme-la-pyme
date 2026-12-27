@@ -17,6 +17,9 @@ import { alreadyProcessed } from '../lib/dedup.js';
 import { appendChatMessages, replyToMessage, splitReply } from '../lib/chatSessions.js';
 import { chunkBubbles, sendPaced } from '../lib/chatPacing.js';
 import { isOwnerActive, markOwnerActive, rememberBotMessage, wasSentByBot } from '../lib/ownerActive.js';
+import { getCliente } from '../lib/clients.js';
+import { checkRateLimit } from '../lib/rateLimit.js';
+import { commentKeywords, commentMatches, commentReplyText } from '../lib/instagramComments.js';
 
 import { GRAPH_API_VERSION } from '../lib/graphApi.js';
 
@@ -89,6 +92,65 @@ async function processEvents(rawBody, context) {
         console.error('Meta webhook event error:', err.message);
       }
     }
+    // Comentarios en publicaciones de Instagram (campo "comments").
+    for (const change of (isInstagram ? entry.changes || [] : [])) {
+      if (change?.field !== 'comments') continue;
+      try {
+        await handleComment(change.value || {}, entry.id, context);
+      } catch (err) {
+        console.error('Meta webhook comment error:', err.message);
+      }
+    }
+  }
+}
+
+/**
+ * Comentario en una publicación: si trae una palabra que el negocio eligió,
+ * se le responde por mensaje privado (uno por comentario, uno por persona al
+ * día) y queda en el historial, así el asistente sigue la conversación.
+ */
+async function handleComment(value, entryId, { env }) {
+  const commentId = value.id;
+  const fromId = value.from?.id;
+  if (!isSafeMetaId(commentId) || !isSafeMetaId(fromId) || fromId === entryId) return;
+  if (!value.text) return;
+
+  const connection = await getConnectionByIgId(entryId, env);
+  if (!connection?.cliente_id) return;
+  if (fromId === connection.page_id || fromId === connection.ig_business_account_id) return;
+  const cliente = await getCliente(env, connection.cliente_id);
+  if (!commentMatches(value.text, commentKeywords(cliente))) return;
+  if (await alreadyProcessed(`comment_${commentId}`, env.RATE_LIMIT_KV)) return;
+  const quota = await checkRateLimit(`igcomment:${entryId}:${fromId}`, env.RATE_LIMIT_KV, 1, 24 * 60 * 60);
+  if (!quota.allowed) return;
+
+  const text = commentReplyText(cliente);
+  const ok = await sendPrivateReply(instagramHostFor(true, connection), connection, commentId, text, env.RATE_LIMIT_KV);
+  if (!ok) return;
+  await appendChatMessages(env, sessionIdFor(true, entryId, fromId), [
+    { role: 'user', content: `(Comentó en una publicación) ${String(value.text).slice(0, 500)}`, timestamp: new Date().toISOString() },
+    { role: 'assistant', content: text, timestamp: new Date().toISOString() }
+  ], { lead_contact: fromId, ...(value.from?.username ? { sender_name: `@${value.from.username}` } : {}) })
+    .catch((err) => console.error('Comentario de Instagram, no se anotó en la conversación:', err.message));
+}
+
+async function sendPrivateReply(isInstagram, connection, commentId, messageText, kv) {
+  try {
+    const response = await fetch(messagesUrl(isInstagram, connection.page_id, connection.page_access_token), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipient: { comment_id: commentId }, message: { text: messageText } })
+    });
+    if (!response.ok) {
+      console.error('Meta private reply error:', (await response.text()).slice(0, 300));
+      return false;
+    }
+    const data = await response.json().catch(() => null);
+    await rememberBotMessage(kv, data?.message_id);
+    return true;
+  } catch (err) {
+    console.error('Meta private reply error:', err.message);
+    return false;
   }
 }
 

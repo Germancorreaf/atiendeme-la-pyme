@@ -37,6 +37,11 @@ describe('franja de sellos en la portada', () => {
     expect([...s.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1])).toEqual(['/landing/google-calendar.png']);
   });
 
+  it('no reutiliza clases de la portada (".esc" es el contenedor de 100vh del teléfono)', async () => {
+    const s = franja(visible(await page('/')));
+    expect(s).not.toMatch(/class="[^"]*\besc\b/);
+  });
+
   it('el ícono de Google Calendar va junto a su nombre', async () => {
     const s = franja(visible(await page('/')));
     expect(s).toMatch(/google-calendar\.png"[^>]*><\/span><span class="tx"><b>Funciona con Google Calendar<\/b>/);

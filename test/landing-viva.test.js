@@ -15,7 +15,7 @@ describe('portada viva', () => {
     // SELF llama directo al Worker, sin los archivos estáticos: se revisa que cada archivo citado exista.
     const hay = Object.keys(import.meta.glob('../public/landing/*')).map((f) => f.replace('../public', ''));
     const citados = [...(html + viva).matchAll(/\/landing\/[\w-]+\.(?:js|webp)/g)].map((m) => m[0]);
-    expect(new Set(citados).size).toBe(7);
+    expect(new Set(citados).size).toBe(10); // + versiones chicas de final, agenda y aviso (srcset)
     for (const ruta of citados) expect(hay).toContain(ruta);
   });
 
@@ -127,11 +127,13 @@ describe('portada viva', () => {
     expect(texto).not.toMatch(/\d+ ?% de (los )?(mensajes|clientes|consultas)|\+\d[\d.]* (empresas|clientes|citas)/i);
   });
 
-  it('las 6 preguntas visibles son las mismas del JSON-LD', async () => {
+  it('las 7 preguntas visibles son las mismas del JSON-LD', async () => {
     const html = await page('/');
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage".*?)<\/script>/)[1]);
     const visibles = [...html.split('<div class="faq">')[1].split('</div>')[0].matchAll(/<summary>([^<]+)</g)].map((m) => m[1]);
-    expect(visibles).toHaveLength(6);
+    expect(visibles).toHaveLength(7);
+    // Auditoría SEO 26-dic: "agente de IA" sube en Google Trends Chile mientras "chatbot" baja.
+    expect(visibles).toContain('¿Es un chatbot o un agente de IA?');
     expect(ld.mainEntity.map((q) => q.name)).toEqual(visibles);
     for (const q of ld.mainEntity) expect(q.acceptedAnswer.text).not.toMatch(/<|undefined/);
   });

@@ -20,8 +20,22 @@ export const INCIDENT_LABELS = {
   token_instagram: 'No se renovó un token de Instagram',
   token_whatsapp: 'No se renovó un token de WhatsApp',
   resumen: 'No se pudo enviar un resumen semanal',
-  aviso_dueno: 'No se pudo avisar al dueño de un negocio'
+  aviso_dueno: 'No se pudo avisar al dueño de un negocio',
+  chat_web: 'El chat del sitio no respondió',
+  agenda: 'Problema al agendar una llamada',
+  envio: 'Una respuesta no llegó a la persona',
+  escalamiento: 'No llegó el aviso de que alguien pidió hablar con una persona'
 };
+
+/**
+ * Como reportIncident, pero sin hacer esperar la respuesta al visitante: con
+ * ctx (el Worker) corre en segundo plano; sin ctx (tests) se espera aquí.
+ */
+export async function reportInBackground(ctx, env, kind, detail, opts) {
+  const job = reportIncident(env, kind, detail, opts);
+  if (ctx?.waitUntil) ctx.waitUntil(job);
+  else await job;
+}
 
 export function scrub(text) {
   return String(text ?? '')

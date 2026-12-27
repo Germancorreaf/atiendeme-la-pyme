@@ -11,11 +11,12 @@ import { isCrossSiteRequest } from '../lib/adminSession.js';
 import { getDemoBusiness } from '../lib/demo-businesses.js';
 import { allowDemoToday, cleanDemoTurns, demoReply, DEMO_LIMIT_REPLY } from '../lib/demoChat.js';
 import { contar, esInicio } from '../lib/embudo.js';
+import { reportInBackground } from '../lib/alerts.js';
 
 /** Respuestas de demo por IP y día. */
 export const DEMO_DAILY_PER_IP = 60;
 
-export async function onRequestPostDemo({ request, env }) {
+export async function onRequestPostDemo({ request, env, ctx }) {
   try {
     if (isCrossSiteRequest(request)) throw new ApiError('Forbidden', 403);
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown-ip';
@@ -39,8 +40,10 @@ export async function onRequestPostDemo({ request, env }) {
     await contar(env, 'demo_web_mensaje');
     return sendSuccess({ bubbles, options });
   } catch (err) {
-    if (err instanceof ApiError) return sendError(err, '/api/demo');
+    // 4xx: límite, demo inexistente o mensaje vacío. Lo demás es una falla nuestra (o de la IA).
+    if (err instanceof ApiError && err.status < 500) return sendError(err, '/api/demo');
     console.error('Demo web:', err.message);
-    return sendError(new ApiError('No se pudo responder', 502), '/api/demo');
+    await reportInBackground(ctx, env, 'chat_web', err.message, { context: 'Demo' });
+    return sendError(err instanceof ApiError ? err : new ApiError('No se pudo responder', 502), '/api/demo');
   }
 }

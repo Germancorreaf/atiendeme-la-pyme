@@ -18,6 +18,7 @@ import { detectEscalation } from '../lib/escalation.js';
 import { sendEscalationNotification } from '../lib/email.js';
 import { appendChatMessages } from '../lib/chatSessions.js';
 import { contar, esInicio } from '../lib/embudo.js';
+import { reportInBackground } from '../lib/alerts.js';
 
 export function extractLeadContact(messages) {
   // Solo lo que escribió el visitante: las respuestas de Dominga citan
@@ -190,6 +191,7 @@ export async function onRequestPost(context) {
       );
       if (!notifyResult.success) {
         console.error('Escalation notification failed:', notifyResult.error);
+        await reportInBackground(null, context.env, 'escalamiento', JSON.stringify(notifyResult.error || 'sin respuesta'), { context: 'Chat del sitio' });
       }
     })().catch((err) => console.error('Chat post-reply error:', err.message));
 
@@ -207,6 +209,10 @@ export async function onRequestPost(context) {
         ? err
         : new ApiError(err.message, 500);
 
+    // 4xx son del visitante (mensaje inválido, límite): solo se avisa una falla nuestra.
+    if ((apiErr.status || 500) >= 500) {
+      await reportInBackground(context.ctx, context.env, 'chat_web', apiErr.message, { context: 'Chat del sitio' });
+    }
     return sendError(apiErr, context.request.url);
   }
 }

@@ -21,6 +21,12 @@ describe('guía de precios: cuánto cuesta un chatbot de WhatsApp en Chile', () 
     expect(html).not.toContain('{{');
   });
 
+  it('título y descripción caben en el resultado de Google, como pidió la auditoría del 26-dic', async () => {
+    const html = await page(PATH);
+    expect(html.match(/<title>([^<]*)<\/title>/)[1].length).toBeLessThanOrEqual(60);
+    expect(html.match(/<meta name="description" content="([^"]*)"/)[1].length).toBeLessThanOrEqual(155);
+  });
+
   it('usa los precios de pricing.js, netos, y el primer año con IVA', async () => {
     const html = await page(PATH);
     for (const plan of Object.values(PLANS)) {

@@ -52,7 +52,7 @@ const pesosConDecimales = (n) => '$' + n.toFixed(2).replace('.', ',');
 const P = PLANS;
 const metaEjemplo = (mensajes) => Math.round(Math.max(0, mensajes - META_CHILE.gratisAlMes) * META_CHILE.tarifa);
 
-const DESC = `Cuánto cuesta un chatbot de WhatsApp con IA en Chile: pago único, mensualidad y lo que cobra Meta por mensaje, con un ejemplo del primer año con IVA. Desde ${clp(P.basico.once)} + IVA.`;
+const DESC = `Cuánto cuesta un chatbot de WhatsApp con IA en Chile: pago único, mensualidad, cobro de Meta por mensaje y el primer año con IVA. Desde ${clp(P.basico.once)} + IVA.`;
 
 const FAQS = [
   ['¿Los precios incluyen IVA?', `No. Todos los precios de Atiéndeme la Pyme son netos y se les suma el IVA. Con IVA, el Plan Recomendado queda en ${clp(withIva(P.recomendado.once))} de pago único y ${clp(withIva(P.recomendado.monthly))} al mes.`],
@@ -187,7 +187,7 @@ function structuredData() {
 let cache;
 
 export function renderGuiaPrecios() {
-  return (cache ??= `${pageHead({ title: '¿Cuánto Cuesta un Chatbot de WhatsApp en Chile? | Guía de precios', desc: DESC, url: URL, ld: structuredData(), extraCss: `${PAGE_CSS}\n${EXTRA_CSS}` })}
+  return (cache ??= `${pageHead({ title: 'Cuánto cuesta un chatbot de WhatsApp en Chile | Precios', desc: DESC, url: URL, ld: structuredData(), extraCss: `${PAGE_CSS}\n${EXTRA_CSS}` })}
 <main id="contenido">
 <section class="por corta"><div class="in"><div class="tx"><nav class="migas" aria-label="Migas de pan"><a href="/">Inicio</a> / Guía de precios · Actualizada el ${ACTUALIZADA}</nav><h1>¿Cuánto cuesta un chatbot de WhatsApp en Chile?</h1><p class="sub">Lo que pagas al instalarlo, cada mes y a Meta por los mensajes, con un ejemplo del primer año con IVA.</p></div></div></section>
 ${conIndice(CLAUSULAS)}

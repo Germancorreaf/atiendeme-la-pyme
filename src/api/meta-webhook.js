@@ -208,14 +208,18 @@ export async function respondToMeta(env, { isInstagram, entryId, senderId }, tex
     send: async ({ bubbles: replyBubbles, options, elapsedMs }) => {
       const bubbles = chunkBubbles(replyBubbles);
       // Cada globo sale tras su pausa de "escribiendo…" (lib/chatPacing.js).
+      // Si un globo falla se siguen enviando los demás; se informa false para la alerta.
+      let delivered = true;
       await sendPaced(
         bubbles,
         async (bubble, i) => {
-          await sendMessage(instagramHost, connection.page_id, connection.page_access_token, senderId, bubble, i === bubbles.length - 1 ? options : [], env.RATE_LIMIT_KV);
+          const ok = await sendMessage(instagramHost, connection.page_id, connection.page_access_token, senderId, bubble, i === bubbles.length - 1 ? options : [], env.RATE_LIMIT_KV);
+          if (ok === false) delivered = false;
         },
         () => sendSenderAction(instagramHost, connection, senderId, 'typing_on'),
         { elapsedMs }
       );
+      return delivered;
     },
     draftTarget: { kind: isInstagram ? 'instagram' : 'messenger', accountId: entryId, recipient: senderId },
     context: { env }

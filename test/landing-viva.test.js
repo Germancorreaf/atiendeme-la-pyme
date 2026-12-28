@@ -127,11 +127,12 @@ describe('portada viva', () => {
     expect(texto).not.toMatch(/\d+ ?% de (los )?(mensajes|clientes|consultas)|\+\d[\d.]* (empresas|clientes|citas)/i);
   });
 
-  it('las 7 preguntas visibles son las mismas del JSON-LD', async () => {
+  it('las 8 preguntas visibles son las mismas del JSON-LD', async () => {
     const html = await page('/');
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage".*?)<\/script>/)[1]);
     const visibles = [...html.split('<div class="faq">')[1].split('</div>')[0].matchAll(/<summary>([^<]+)</g)].map((m) => m[1]);
-    expect(visibles).toHaveLength(7);
+    expect(visibles).toHaveLength(8);
+    expect(visibles).toContain('¿Puede vender mis productos?');
     // Auditoría SEO 26-dic: "agente de IA" sube en Google Trends Chile mientras "chatbot" baja.
     expect(visibles).toContain('¿Es un chatbot o un agente de IA?');
     expect(ld.mainEntity.map((q) => q.name)).toEqual(visibles);

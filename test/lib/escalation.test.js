@@ -30,6 +30,17 @@ describe('detectEscalation', () => {
     expect(result.escalate).toBe(true);
   });
 
+  it('flags a purchase the business has to close (fixed sales line), on every channel', () => {
+    const reply = 'Serían 2 velas de soya, $17.980 en total.\n\nLe aviso al equipo para que te contacte y cierre tu pedido.';
+    expect(detectEscalation('quiero 2 velas', reply)).toEqual({ escalate: true, reason: 'wants_to_buy' });
+    expect(detectEscalation('quiero 2 velas', reply, { messaging: true })).toEqual({ escalate: true, reason: 'wants_to_buy' });
+  });
+
+  it('does not flag a product answer that only sends the store link', () => {
+    const result = detectEscalation('¿tienen velas de soya?', 'Sí, a $8.990. Puedes comprarla aquí: https://tienda.cl/velas');
+    expect(result).toEqual({ escalate: false, reason: null });
+  });
+
   it('does not flag a normal, resolved exchange', () => {
     const result = detectEscalation(
       '¿cuánto cuesta el plan básico?',

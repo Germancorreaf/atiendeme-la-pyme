@@ -22,8 +22,8 @@ export const I = {
 
 // Qué trae cada plan. Los precios quedan como marcadores {{plan.campo}}: ver fillPrices (pricing.js).
 const inc = {
-  basico: ['Responde en tu sitio web', 'Paso a una persona cuando hace falta', 'Panel con conversaciones y contactos', 'Capacitación de tu equipo', 'Primeros 30 días de soporte'],
-  recomendado: ['Sitio web, WhatsApp, Instagram y Facebook', 'Agenda automática en Google Calendar', 'Recordatorio por correo el día antes', 'Panel con conversaciones, contactos y citas', 'Capacitación de tu equipo', 'Atención directa con nuestro equipo'],
+  basico: ['Responde en tu sitio web', 'Ofrece tus productos con precio y link de compra', 'Paso a una persona cuando hace falta', 'Panel con conversaciones y contactos', 'Capacitación de tu equipo', 'Primeros 30 días de soporte'],
+  recomendado: ['Sitio web, WhatsApp, Instagram y Facebook', 'Agenda automática en Google Calendar', 'Ofrece tus productos con precio y link de compra', 'Recordatorio por correo el día antes', 'Panel con conversaciones, contactos y citas', 'Capacitación de tu equipo', 'Atención directa con nuestro equipo'],
   experto: ['Todo lo del plan Recomendado', 'Voicebot para llamadas a pedido: se arma y activa al contratar']
 };
 const plan = (contacto, k, nombre, interes, para, dias) => `<article class="plan ${k}"><h3 class="plan-tag"><b class="plan-name">${nombre}</b></h3><p class="para">${para}</p><p class="mes">{{${k}.mes}}</p><p class="uni">al mes<br>Pago único: {{${k}.unico}}</p><a class="btn ${k === 'recomendado' ? 'bl' : 'gris'} plan-btn" href="${contacto}" data-plan="${interes}">Contratar ${nombre}</a><ul><li>Listo en ${dias}</li>${inc[k].map((t) => `<li>${t}</li>`).join('')}</ul></article>`;

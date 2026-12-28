@@ -210,7 +210,8 @@ export async function sendDemoBookedNotification(options, env) {
 const ESCALATION_REASON_LABELS = {
   user_requested_human: 'El visitante pidió hablar con una persona',
   bot_could_not_resolve: 'Dominga no pudo resolver la consulta',
-  wants_to_schedule: 'Quiere agendar: Dominga le prometió confirmar por correo'
+  wants_to_schedule: 'Quiere agendar: Dominga le prometió confirmar por correo',
+  wants_to_buy: 'Quiere comprar: hay que contactarlo para cerrar el pedido'
 };
 
 /**
@@ -260,7 +261,8 @@ export async function sendEscalationNotification(options, env) {
 const OWNER_REASON_LABELS = {
   user_requested_human: 'Pidió hablar con una persona',
   bot_could_not_resolve: 'El asistente no pudo resolver su consulta',
-  wants_to_schedule: 'Quiere agendar y espera que alguien le confirme'
+  wants_to_schedule: 'Quiere agendar y espera que alguien le confirme',
+  wants_to_buy: 'Quiere comprar y espera que lo contacten para cerrar el pedido'
 };
 
 /**

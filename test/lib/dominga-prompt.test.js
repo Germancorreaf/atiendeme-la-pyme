@@ -142,4 +142,22 @@ describe('nombre de la videollamada', () => {
       expect(prompt).not.toMatch(/La demo es una videollamada|## Agendar la demo/);
     }
   });
+
+  it('client bot sells only listed products, sends the store link and uses the fixed order line (wants_to_buy)', async () => {
+    const { buildClientPrompt } = await import('../../src/lib/dominga-prompt.js');
+    const { detectEscalation } = await import('../../src/lib/escalation.js');
+    const p = buildClientPrompt({ businessName: 'Velas Luna', info: 'Vela de soya: $8.990.' });
+    expect(p).toContain('ofrece solo los que están en la información');
+    expect(p).toContain('link de compra');
+    const line = p.match(/"(Le aviso al equipo[^"]+)"/)[1];
+    expect(detectEscalation('quiero una', line).reason).toBe('wants_to_buy');
+    expect(p).toContain('Nunca digas que el pedido, el pago o el despacho quedaron hechos');
+  });
+
+  it('demo bot never promises a real order', async () => {
+    const { buildClientPrompt } = await import('../../src/lib/dominga-prompt.js');
+    const p = buildClientPrompt({ businessName: 'Velas Luna', info: 'x', demo: { channel: 'web' } });
+    expect(p).not.toContain('Le aviso al equipo para que te contacte');
+    expect(p).toContain('es una demostración');
+  });
 });

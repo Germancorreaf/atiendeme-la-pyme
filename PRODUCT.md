@@ -28,6 +28,8 @@ El chatbot opera en varios canales: sitio web, WhatsApp Cloud API directo (`src/
 
 **Vendido pero no construido:** voicebot/llamadas telefónicas (parte del Plan Experto, sin ninguna integración de voz/telefonía en el código todavía — ver TODOS.md); integración con Agenda Pro (mencionada en el copy de precios, sin código todavía — se construye si un cliente la pide).
 
+**Venta desde la lista de productos (28-dic-2026, pedido de Germán):** el asistente de cada cliente ofrece solo los productos de su información, con precio, y manda el link de compra o pago del propio negocio si lo tiene; si no, pide producto, cantidad y nombre, y con la frase fija "Le aviso al equipo para que te contacte y cierre tu pedido" dispara el aviso al dueño (`escalation.js`, motivo `wants_to_buy`). Va en todos los planes. No manda fotos ni usa el catálogo nativo de WhatsApp todavía.
+
 **No construido:** procesamiento de pagos o pedidos (ninguna pasarela integrada; cualquier cobro hoy es manual).
 
 **Terminología:** "Dominga" es el nombre del asistente de IA del producto — el producto en sí se llama "Atiéndeme la Pyme".

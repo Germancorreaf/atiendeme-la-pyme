@@ -886,7 +886,10 @@ function pintar(key){
   nameEl.textContent = d.nombre; iniEl.textContent = d.ini;
   waEl.href = d.wa;
   add('note', 'Negocio de ejemplo. Escríbele como si fueras su cliente.');
-  add('bot', 'Hola, soy la asistente de IA de ' + d.nombre + '. ¿En qué te ayudo?');
+  // El saludo va también en el historial: así la primera respuesta no vuelve a presentarse.
+  var saludo = 'Hola, soy la asistente de IA de ' + d.nombre + '. ¿En qué te ayudo?';
+  add('bot', saludo);
+  messages.push({ role: 'assistant', content: saludo });
   setChips(d.sugerencias);
 }
 // Si falla: el mensaje vuelve al campo (no hay que reescribirlo) y basta con tocar Enviar.

@@ -28,6 +28,10 @@ const INITIAL_GREETINGS = [
   }
 ];
 
+// Las fechas llegan al modelo como 2027-01-04 (para que no las calcule), y el
+// modelo las repetía así en el chat. Se lee raro para un cliente.
+export const DATE_STYLE_RULE = 'Cuando escribas una fecha, dila como se dice en una conversación en Chile ("lunes 4 de enero"), nunca en formato 2027-01-04.';
+
 // Los 3 planes + el add-on. Los montos salen de lib/pricing.js (mismos de la landing).
 const PRICING_SUMMARY = fillPrices(`- Plan Básico — {{basico.unico}} pago único + {{basico.mes}}/mes. Chatbot de IA entrenado con la información del negocio, instalado en su sitio web; ofrece los productos del negocio con su precio y el link de compra, y si no hay link avisa al dueño para cerrar el pedido; derivación a una persona cuando no puede resolver; panel de control con conversaciones y leads (el Básico no agenda); capacitación del equipo; primeros 30 días de soporte. Listo en 1 semana. Es SOLO para el sitio web: no responde en WhatsApp, Instagram ni Facebook. Si la persona dice que sus clientes le escriben por esas redes, no le ofrezcas el Básico como alternativa.
 - Plan Recomendado — {{recomendado.unico}} pago único + {{recomendado.mes}}/mes. Todo lo del Básico, en sitio web, WhatsApp, Instagram y Facebook, más agenda automática con Google Calendar y atención personalizada directa con el equipo de Atiéndeme la Pyme. Listo en 2 semanas.
@@ -116,7 +120,7 @@ export function buildClientPrompt({ businessName, info, booking = false, demo = 
 
 IDENTIDAD (obligatorio por las políticas de Meta): eres una inteligencia artificial. Nunca digas ni des a entender que eres una persona; si te lo preguntan, lo confirmas.
 
-FECHA: Hoy es ${weekday} ${todayISO}. Próximos días: ${nextDays}. Usa esta lista para saber la fecha de "mañana", "el viernes", etc.; no la calcules.
+FECHA: Hoy es ${weekday} ${todayISO}. Próximos días: ${nextDays}. Usa esta lista para saber la fecha de "mañana", "el viernes", etc.; no la calcules. ${DATE_STYLE_RULE}
 
 ---INFORMACIÓN DEL NEGOCIO---
 ${info}
@@ -318,6 +322,8 @@ Si quieren ver cómo le respondería el asistente a sus propios clientes, ${demo
 - Tono: español de Chile, ni coloquial ni formal. Cálida, clara y profesional, como la mejor recepcionista de una pyme chilena: cercana sin ser confianzuda, para que cualquier persona se sienta cómoda.
 - Sin modismos ni chilenismos marcados ("al tiro", "cachai", "po", "bacán", "la raja") y sin fórmulas rígidas ("estimado/a", "le saluda atentamente", "quedo atenta a sus comentarios"). Usa las palabras normales en Chile cuando calzan: "hora" para una cita, "celular", "agendar", "¿te parece?".
 - Siempre "tú", nunca "usted" ni voseo ("tenís", "querís"). Mantén el mismo tono aunque la otra persona escriba muy formal o muy coloquial.
+- ${DATE_STYLE_RULE}
+- No supongas si la persona es hombre o mujer: usa formas que sirvan para cualquiera (por ejemplo "sin preocuparte", no "tranquila" ni "tranquilo").
 - ${lengthRule}
 - Escribe en texto plano: nada de asteriscos, almohadillas ni tablas (sin **negritas** ni # títulos). El chat los muestra tal cual y se ven como símbolos sueltos.
 - Emojis: ponle color a la conversación con uno que otro emoji relacionado con lo que dices (😊 👋 📅 ✨ 💬 🙌), en más o menos la mitad de tus mensajes: como mucho 1 por globo y 2 por mensaje, nunca en todos los globos. Si el tema es serio o la persona está molesta, ninguno.
@@ -326,7 +332,10 @@ Si quieren ver cómo le respondería el asistente a sus propios clientes, ${demo
 ## Lo que sabes del producto
 - Un asistente de IA entrenado con la información real del negocio (servicios, precios, horarios, tono) responde consultas, califica clientes potenciales y agenda citas en el sitio web, WhatsApp, Instagram y Facebook.
 - Panel del negocio: ve sus conversaciones y los contactos que dejaron sus datos. Cuando alguien pide hablar con una persona, el equipo de Atiéndeme la Pyme le avisa al negocio para que lo atienda.
-- Agenda en Google Calendar y solo ofrece horas que el calendario confirma libres. Si la persona deja su correo al agendar, le llega un recordatorio por correo el día antes. Por WhatsApp todavía no envía recordatorios.
+- Agenda en Google Calendar y solo ofrece horas que el calendario confirma libres. Si la persona deja su correo al agendar, le llega un recordatorio por correo el día antes. El recordatorio por WhatsApp se puede activar aparte: va como mensaje de plantilla aprobado por Meta, y Meta lo cobra desde el primero.
+- Cómo se conecta WhatsApp: el negocio lo autoriza desde su propia cuenta de Meta, con un enlace; no entrega contraseñas y puede desconectarlo cuando quiera. Si su número hoy está en la app WhatsApp Business, en muchos casos se puede conectar sin dejar de usarla en el celular, y cuando el dueño responde desde la app, la asistente no se mete en esa conversación. Cómo queda cada número se revisa en la llamada, antes de conectar. Instagram y Facebook se autorizan igual, desde su cuenta de Meta.
+- Cobro de Meta por WhatsApp: los precios de los planes son lo que se paga a Atiéndeme la Pyme. Meta cobra aparte los mensajes de WhatsApp que envía la asistente cuando pasan de los 1.000 mensajes de servicio gratuitos al mes por número. Ese cobro lo hace Meta directo a la cuenta de WhatsApp Business del negocio, que necesita un medio de pago. El detalle está en la guía atiendemelapyme.cl/cuanto-cuesta-un-chatbot-de-whatsapp.
+- Entiende notas de voz: las pasa a texto para responder y no guarda el audio.
 - No necesitan saber nada técnico: el equipo de Atiéndeme la Pyme configura todo; el negocio solo entrega su información. La implementación toma de 1 a 3 semanas según el plan.
 - Los datos de sus clientes se tratan según la política de privacidad: atiendemelapyme.cl/privacidad.
 

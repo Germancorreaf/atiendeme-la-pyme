@@ -15,7 +15,7 @@ describe('portada viva', () => {
     // SELF llama directo al Worker, sin los archivos estáticos: se revisa que cada archivo citado exista.
     const hay = Object.keys(import.meta.glob('../public/landing/*')).map((f) => f.replace('../public', ''));
     const citados = [...(html + viva).matchAll(/\/landing\/[\w-]+\.(?:js|webp)/g)].map((m) => m[0]);
-    expect(new Set(citados).size).toBe(10); // + versiones chicas de final, agenda y aviso (srcset)
+    expect(new Set(citados).size).toBe(12); // + versiones chicas de final, agenda, aviso y trio (srcset)
     for (const ruta of citados) expect(hay).toContain(ruta);
   });
 

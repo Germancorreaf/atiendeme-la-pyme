@@ -171,7 +171,7 @@ export function siteFooter({ extra = '' } = {}) {
       </div>
     </div>
     <div class="pie-fin">
-      <p>© 2026 Atiéndeme la Pyme</p>
+      <p>© 2027 Atiéndeme la Pyme</p>
       <p>Todos los derechos reservados</p>
     </div>
   </div>

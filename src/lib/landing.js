@@ -198,7 +198,9 @@ document.addEventListener('click', function(e){
 
   /* El saludo se escribe recién cuando la persona entra a "Chatear aquí", para que lo vea llegar. */
   let greeted = false;
-  function greet() {
+  /* motivo: 'plan' (ya viene escrito el plan en el campo) o 'agendar' (viene de "Agendar llamada").
+     Sin esto el chat se abría vacío desde esos botones. */
+  function greet(motivo) {
     if (greeted) return;
     greeted = true;
       const greetings = [
@@ -224,11 +226,13 @@ document.addEventListener('click', function(e){
         }
       ];
       const rg = greetings[Math.floor(Math.random() * greetings.length)];
+      if (motivo === 'agendar') rg.second = 'Te dejé escrito el mensaje para agendar la llamada de 20 minutos por video. Envíalo y te propongo horas de lunes a viernes.';
       (async () => {
         showTyping();
         await wait(900);
         hideTyping();
         await typeBubble(rg.first);
+        if (motivo === 'plan') return;
         await wait(350);
         showTyping();
         await wait(1100);
@@ -236,7 +240,12 @@ document.addEventListener('click', function(e){
         await typeBubble(rg.second);
       })();
   }
-  document.getElementById('atp-chat-aqui').addEventListener('click', greet);
+  document.getElementById('atp-chat-aqui').addEventListener('click', () => greet());
+  const ctaAgendar = document.getElementById('cta-final-agendar');
+  if (ctaAgendar) ctaAgendar.addEventListener('click', () => {
+    if (!atpInput.value && !history.length) atpInput.value = 'Hola, quiero agendar la llamada de 20 minutos.';
+    greet('agendar');
+  });
 
   function closeAtpChat(){ atpPanel.classList.remove('open'); atpBtn.focus(); }
   atpClose.addEventListener('click', closeAtpChat);
@@ -508,6 +517,7 @@ document.addEventListener('click', function(e){
       e.preventDefault();
       if (!atpPanel.classList.contains('open')) atpBtn.click();
       atpInput.value = 'Hola, me interesa el plan ' + btn.dataset.plan + '. ¿Cómo partimos?';
+      greet('plan');
     });
   });
 

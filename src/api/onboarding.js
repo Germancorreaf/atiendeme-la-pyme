@@ -28,7 +28,7 @@ export async function onRequestGetOnboardingPersonal({ request, env }, onboardin
   const token = tokenFrom(request);
   const invite = await verifyInvite(env, token);
   if (!invite) {
-    return new Response('<!DOCTYPE html><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#121214;color:#EDEDE8;padding:32px;"><h1>Link no válido</h1><p>Este link no existe o ya no está activo. Escríbenos a hola@atiendemelapyme.cl y te mandamos uno nuevo.</p></body>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE } });
+    return new Response('<!DOCTYPE html><meta charset="utf-8"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png?v=3"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#121214;color:#EDEDE8;padding:32px;"><h1>Link no válido</h1><p>Este link no existe o ya no está activo. Escríbenos a hola@atiendemelapyme.cl y te mandamos uno nuevo.</p></body>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE } });
   }
   let google = null;
   try { google = await googleAccountEmail(env); } catch (err) { console.error('onboarding: cuenta de Google:', err.message); }

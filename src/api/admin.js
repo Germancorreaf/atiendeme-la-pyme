@@ -369,7 +369,7 @@ function loginPageHtml(options) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acceso \u2014 Ati\u00e9ndeme la Pyme</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png">
+<title>Acceso \u2014 Ati\u00e9ndeme la Pyme</title><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 <meta name="robots" content="noindex, nofollow">
 <style>${LOGIN_STYLES}</style>
 </head>
@@ -1337,7 +1337,7 @@ async function onRequestGetAdmin(context) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard — Atiéndeme la Pyme</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#121214"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#121214"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap">

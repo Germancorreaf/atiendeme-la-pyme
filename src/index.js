@@ -90,7 +90,7 @@ const TERMS_OF_SERVICE = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta property="og:locale" content="es_LA">
 <meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 ${CLASE_JS}
 <style>
 ${THEME_CSS}
@@ -219,7 +219,7 @@ const PRIVACY_POLICY = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta property="og:locale" content="es_LA">
 <meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 ${CLASE_JS}
 <style>
 ${THEME_CSS}
@@ -343,7 +343,7 @@ const ONBOARDING_HTML = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta name="description" content="Manual de onboarding para clientes nuevos de Atiéndeme la Pyme.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="${THEME_COLOR}">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 ${CLASE_JS}
 <style>
 ${THEME_CSS}

@@ -34,7 +34,7 @@ export const planes = (contacto) => `<p class="neto">Todos los precios son + IVA
 export const preguntas = (lista) => `<div class="faq">${lista.map(([q, a]) => `<details><summary>${q}${I.down}</summary><p>${a}</p></details>`).join('')}</div>`;
 
 /** Tres teléfonos del cierre naranja (la portada los reemplaza por la escena 3D). */
-export const TRIO = '<div class="fin3" aria-hidden="true"><img src="/landing/trio.webp" alt="" loading="lazy" width="2210" height="1300"></div>';
+export const TRIO = '<div class="fin3" aria-hidden="true"><img src="/landing/trio.webp" srcset="/landing/trio-560.webp 560w, /landing/trio-1105.webp 1105w, /landing/trio.webp 2210w" sizes="(max-width: 1105px) 100vw, 1105px" alt="" loading="lazy" width="2210" height="1300"></div>';
 
 const PUNTOS = '<i></i><i></i><i></i>';
 const DIBUJOS = {

@@ -8,7 +8,7 @@ const page = async (path) => (await SELF.fetch('https://example.com' + path)).te
 describe('auditoría Ahrefs 27-dic', () => {
   it.each(['/terminos', '/privacidad'])('%s: Open Graph completo y tarjeta de X', async (path) => {
     const html = await page(path);
-    expect(html).toContain('<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=2">');
+    expect(html).toContain('<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=3">');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
     expect(html).toContain('<meta property="og:locale" content="es_LA">');
   });

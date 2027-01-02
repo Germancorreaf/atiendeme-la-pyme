@@ -25,7 +25,7 @@ const fmtDate = (ts) => {
 };
 
 function notFound() {
-  return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#0A0A0A;color:#EDEDE8;padding:32px;"><h1>Link no válido</h1><p>Pídele a Atiéndeme la Pyme que te envíe de nuevo tu link.</p></body>', {
+  return new Response('<!DOCTYPE html><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#121214;color:#EDEDE8;padding:32px;"><h1>Link no válido</h1><p>Pídele a Atiéndeme la Pyme que te envíe de nuevo tu link.</p></body>', {
     status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE }
   });
 }
@@ -90,17 +90,17 @@ export function renderPanel({ cliente, sessions, drafts, panelToken = '', now = 
     ? `<ul class="drafts">${drafts.map((d) => `<li><b>${esc(d.channel)}</b> · se envía solo hacia las ${esc(fmtDate(d.send_after))}<p>${esc(clip(d.reply || '', 300))}</p></li>`).join('')}</ul>`
     : '<p class="empty">No hay respuestas esperando aprobación.</p>';
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<html lang="es"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>${esc(cliente.nombre)} · Atiéndeme la Pyme</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#0A0A0A;color:#EDEDE8;margin:0;padding:24px;line-height:1.5}
+body{font-family:system-ui,sans-serif;background:#121214;color:#EDEDE8;margin:0;padding:24px;line-height:1.5}
 main{max-width:860px;margin:0 auto}h1{margin:0 0 4px}h2{margin:32px 0 10px;font-size:18px}
 .sub,.empty,.when,.msg span{color:#9a9a94;font-size:13px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .card{border:1px solid #2a2a2a;padding:12px}.card b{display:block;font-size:26px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid #222}th:first-child,td:first-child{text-align:left}
 .conv{border:1px solid #2a2a2a;margin-bottom:8px;padding:10px}summary{cursor:pointer}summary em{display:block;color:#9a9a94;font-style:normal;font-size:13px;margin-top:2px}
-.ch{font-size:12px;border:1px solid #444;padding:1px 6px;margin-right:4px}.tag{font-size:12px;color:#ffb454;border:1px solid #ffb454;padding:1px 6px;margin-left:6px}.when{float:right}
-.msg{margin:10px 0;padding:8px 10px;border-left:3px solid #444}.msg.a{border-color:#6ec1a0}.msg p{margin:4px 0 0;white-space:pre-wrap}.why{color:#ffb454;font-size:14px}
+.ch{font-size:12px;border:1px solid #444;padding:1px 6px;margin-right:4px}.tag{font-size:12px;color:#F08A52;border:1px solid #F08A52;padding:1px 6px;margin-left:6px}.when{float:right}
+.msg{margin:10px 0;padding:8px 10px;border-left:3px solid #444}.msg.a{border-color:#6ec1a0}.msg p{margin:4px 0 0;white-space:pre-wrap}.why{color:#F08A52;font-size:14px}
 .drafts li{margin-bottom:10px}.drafts p{margin:4px 0;color:#cfcfc8}
 </style></head><body><main>
 <h1>${esc(cliente.nombre)}</h1>

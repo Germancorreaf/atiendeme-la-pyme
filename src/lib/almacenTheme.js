@@ -104,7 +104,7 @@ export function siteHeader({ home = false } = {}) {
   const h = home ? '' : '/';
   const enlaces = `<a href="${h}#solucion">Funciones</a><a href="${h}#probar">Rubros</a><a href="${h}#precios">Precios</a><a href="${h}#faq">Preguntas frecuentes</a>`;
   return `<a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="top"><div class="in"><a class="logo" href="${home ? '#inicio' : '/'}" translate="no">Atiéndeme la Pyme</a><nav aria-label="Secciones">${enlaces}</nav><a class="btn" href="/demo" data-cta="nav_probar_demo">Probar demo gratis</a><details class="menu"><summary aria-label="Menú">${I.menu}</summary><div>${enlaces}<a href="${h}#contacto">Agendar llamada</a></div></details></div></header>`;
+<header class="top"><div class="in"><a class="logo" href="${home ? '#inicio' : '/'}" translate="no"><img src="/logo.svg" alt="Atiéndeme la Pyme" width="200" height="30"></a><nav aria-label="Secciones">${enlaces}</nav><a class="btn" href="/demo" data-cta="nav_probar_demo">Probar demo gratis</a><details class="menu"><summary aria-label="Menú">${I.menu}</summary><div>${enlaces}<a href="${h}#contacto">Agendar llamada</a></div></details></div></header>`;
 }
 
 export const RUBRO_LINKS = [
@@ -139,7 +139,7 @@ export function siteFooter({ extra = '' } = {}) {
   <div class="in">
     <div class="cols">
       <div class="marca">
-        <a class="logo" href="/" translate="no">Atiéndeme la Pyme</a>
+        <a class="logo" href="/" translate="no"><img src="/logo.svg" alt="Atiéndeme la Pyme" width="226" height="34"></a>
         <p>Tu asistente de IA responde y agenda las consultas de noche y el fin de semana.</p>
         <div class="redes">
           <a href="https://wa.me/56922053594" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON_WA}</a>

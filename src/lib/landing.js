@@ -57,14 +57,14 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <meta property="og:title" content="Chatbot con IA para WhatsApp de Pymes en Chile | Atiéndeme la Pyme">
 <meta property="og:description" content="Un asistente de IA atiende, resuelve y agenda cada consulta de tus clientes al instante. Revisas cada conversación desde tu panel.">
 <meta property="og:locale" content="es_LA">
-<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=3">
+<meta property="og:image" content="https://atiendemelapyme.cl/og-atiendeme-2027.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tu equipo se fue a casa. Tu IA sigue atendiendo. Atiéndeme la Pyme">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme">
 <meta name="twitter:description" content="Un asistente de IA atiende, resuelve y agenda cada consulta de tus clientes al instante.">
-<meta name="twitter:image" content="https://atiendemelapyme.cl/og-image.png?v=3">
+<meta name="twitter:image" content="https://atiendemelapyme.cl/og-atiendeme-2027.png">
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 <link rel="canonical" href="https://atiendemelapyme.cl/">
 <meta property="og:url" content="https://atiendemelapyme.cl/">

@@ -257,7 +257,7 @@ describe('vista previa al compartir el enlace', () => {
       // Facebook rechaza es_CL ("no se puede analizar como tipo enum") y entonces no vuelve a extraer la página.
       expect(html).toContain('<meta property="og:locale" content="es_LA">');
       // El ?v= obliga a Facebook y WhatsApp a pedir de nuevo la imagen cuando cambia: guardan la anterior por URL.
-      expect(html).toMatch(/<meta property="og:image" content="https:\/\/atiendemelapyme\.cl\/og-image\.png\?v=\d+">/);
+      expect(html).toMatch(/<meta property="og:image" content="https:\/\/atiendemelapyme\.cl\/og-atiendeme-2027\.png">/);
     }
   });
 });

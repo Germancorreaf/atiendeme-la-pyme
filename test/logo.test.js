@@ -11,6 +11,19 @@ describe('logo de la marca', () => {
     expect(await res.text()).toMatch(/^<svg /);
   });
 
+  it('sirve la imagen para compartir con su nombre nuevo', async () => {
+    const res = await SELF.fetch('https://example.com/og-atiendeme-2027.png');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('image/png');
+  });
+
+  it('la portada anuncia la imagen para compartir nueva con su tamaño', async () => {
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    expect(html).toContain('content="https://atiendemelapyme.cl/og-atiendeme-2027.png"');
+    expect(html).toContain('<meta property="og:image:width" content="1200">');
+    expect(html).not.toContain('og-image.png');
+  });
+
   it('sirve el logo en PNG para los correos', async () => {
     const res = await SELF.fetch('https://example.com/logo-email.png');
     expect(res.status).toBe(200);

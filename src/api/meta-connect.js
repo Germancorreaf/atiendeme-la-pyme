@@ -87,11 +87,11 @@ function parseCookieValue(cookieHeader, name) {
 
 function htmlResponse(body, status = 200, extraHeaders = {}) {
   return new Response(
-    `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conectar Meta — Atiéndeme la Pyme</title>
-<style>body{font-family:system-ui,sans-serif;background:#0A0A0A;color:#EDEDED;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;}
+    `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conectar Meta — Atiéndeme la Pyme</title>
+<style>body{font-family:system-ui,sans-serif;background:#121214;color:#EDEDED;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;}
 .card{max-width:480px;background:#161616;border:1px solid #2A2A2A;border-radius:12px;padding:32px;line-height:1.5;}
 a{color:#43D17C;}h1{margin-top:0;font-size:20px;}
-.btn{display:block;text-align:center;background:#E8A33D;color:#0A0A0A;font-weight:700;text-decoration:none;border-radius:8px;padding:12px;}</style></head>
+.btn{display:block;text-align:center;background:#CC4306;color:#FFFFFF;font-weight:700;text-decoration:none;border-radius:8px;padding:12px;}</style></head>
 <body><div class="card">${body}</div></body></html>`,
     {
       status,
@@ -531,9 +531,9 @@ export async function onRequestGetCallbackFacebook(context) {
       <form method="POST" action="/admin/meta/connect-facebook/confirm">
         <input type="hidden" name="selection_token" value="${escapeHtml(selectionToken)}">
         ${checklistHtml}
-        <button type="submit" style="margin-top:20px;width:100%;background:#E8A33D;color:#0A0A0A;font-weight:700;border:none;border-radius:8px;padding:12px;font-size:14px;cursor:pointer;">Conectar seleccionadas</button>
+        <button type="submit" style="margin-top:20px;width:100%;background:#CC4306;color:#FFFFFF;font-weight:700;border:none;border-radius:8px;padding:12px;font-size:14px;cursor:pointer;">Conectar seleccionadas</button>
       </form>
-      ${skipped.length ? `<p style="color:#E8A33D;margin-top:16px;">Sin permisos suficientes, no aparecen en la lista: ${escapeHtml(skipped.join(', '))}</p>` : ''}
+      ${skipped.length ? `<p style="color:#F08A52;margin-top:16px;">Sin permisos suficientes, no aparecen en la lista: ${escapeHtml(skipped.join(', '))}</p>` : ''}
       <p style="margin-top:16px;"><a href="/admin">Cancelar y volver al dashboard</a></p>`,
       200,
       { 'Set-Cookie': clearStateCookie }

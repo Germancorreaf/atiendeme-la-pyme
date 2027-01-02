@@ -234,7 +234,7 @@ async function onRequestPostClienteSave(context) {
     const form = await request.formData();
     const text = (k, max) => String(form.get(k) || '').trim().slice(0, max);
     const back = '<p><a href="/admin#sistema">Volver</a></p>';
-    const page = (body, status) => new Response(`<!DOCTYPE html><meta charset="utf-8"><body style="font-family:system-ui;background:#0A0A0A;color:#EDEDE8;padding:32px;">${body}</body>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...ADMIN_SECURITY_HEADERS } });
+    const page = (body, status) => new Response(`<!DOCTYPE html><meta charset="utf-8"><body style="font-family:system-ui;background:#121214;color:#F5F5F6;padding:32px;">${body}</body>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...ADMIN_SECURITY_HEADERS } });
     try {
         const nombre = text('nombre', 80);
         if (!nombre) throw new Error('Falta el nombre del negocio.');
@@ -331,9 +331,9 @@ async function checkAdminBruteForce(request, env) {
 }
 
 const LOGIN_STYLES = `
-:root{--bg:#0A0A0A;--panel:#141414;--line:#262626;--text:#EDEDE8;--muted:#8A8A82;--accent:#E8A33D;--accent-ink:#0A0A0A;--err:#E85D3D;}
+:root{--bg:#121214;--panel:#1B1B1F;--line:#2A2A2F;--text:#F5F5F6;--muted:#96969E;--accent:#CC4306;--accent-ink:#FFFFFF;--err:#E85D3D;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;line-height:1.55;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;min-height:100vh;display:flex;align-items:center;justify-content:center;}
 .card{width:100%;max-width:340px;padding:32px;background:var(--panel);border:1px solid var(--line);border-radius:12px;}
 .brand{font-weight:700;font-size:14px;margin-bottom:24px;letter-spacing:.02em;}
 .brand span{color:var(--accent);}
@@ -369,13 +369,13 @@ function loginPageHtml(options) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acceso \u2014 Ati\u00e9ndeme la Pyme</title>
+<title>Acceso \u2014 Ati\u00e9ndeme la Pyme</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="robots" content="noindex, nofollow">
 <style>${LOGIN_STYLES}</style>
 </head>
 <body>
   <div class="card">
-    <div class="brand">Ati\u00e9ndeme<span>_</span>la Pyme</div>
+    <div class="brand"><img src="/logo.svg" alt="Ati\u00e9ndeme la Pyme" width="160" height="24" style="display:block;height:24px;width:auto"></div>
     <form method="POST" action="/admin/login">
       <input type="hidden" name="next" value="${next.replace(/"/g, '&quot;')}">
       <label for="password">Contrase\u00f1a</label>
@@ -509,13 +509,13 @@ function icon(name, size = 18) {
 
 const ADMIN_STYLES = `
 :root{
-  --bg:#0A0A0A;--surface:#111111;--surface-2:#171717;--hover:#1C1C1C;
-  --line:#242424;--line-strong:#363636;
-  --text:#EDEDE8;--muted:#A3A39B;--faint:#7E7E77;
-  --accent:#E8A33D;--ink:#0A0A0A;--ok:#43D17C;--alert:#FF5F57;
+  --bg:#121214;--surface:#18181C;--surface-2:#1E1E23;--hover:#232328;
+  --line:#2A2A2F;--line-strong:#3A3A40;
+  --text:#F5F5F6;--muted:#A9A9B0;--faint:#808088;
+  --accent:#CC4306;--ink:#FFFFFF;--ok:#43D17C;--alert:#FF5F57;
   --ch-whatsapp:#25D366;--ch-instagram:#E1306C;--ch-messenger:#0084FF;--ch-web:var(--muted);
   --ch-instagram-grad:linear-gradient(45deg,#F09433,#E6683C,#DC2743,#CC2366,#BC1888);
-  --display:'Space Grotesk','Arial Black',sans-serif;
+  --display:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -557,7 +557,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.1;letter-spacing:-.02
 .btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none;}
 .btn:disabled{opacity:.5;cursor:default;border-color:var(--line-strong);color:var(--muted);}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700;}
-.btn-primary:hover{color:var(--ink);background:#F0B052;border-color:#F0B052;}
+.btn-primary:hover{color:var(--ink);background:#A63504;border-color:#A63504;}
 .btn-sm{padding:6px 10px;font-size:12px;}
 
 .section{margin-top:44px;}
@@ -653,7 +653,7 @@ h2{font-family:var(--display);font-size:19px;letter-spacing:-.01em;font-weight:7
 .stack{display:flex;flex-direction:column;gap:14px;min-width:0;}
 .empty{color:var(--muted);padding:6px 0;}
 .connect-btn{display:block;background:var(--accent);color:var(--ink);font-weight:700;text-align:center;padding:10px 14px;border:1px solid var(--accent);}
-.connect-btn:hover{background:#F0B052;text-decoration:none;}
+.connect-btn:hover{background:#A63504;text-decoration:none;}
 .conn-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;}
 .conn-row:last-of-type{border-bottom:none;}
 .conn-row a{font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
@@ -1328,7 +1328,7 @@ async function onRequestGetAdmin(context) {
     const dashTokens = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await dashboardToken(env, c.id)])));
     const widgetLinks = Object.fromEntries(await Promise.all(clientes.map(async c => [c.id, await widgetToken(env, c.id)])));
 
-    const brand = `<div class="brand"><span class="brand-mark">a<i></i></span>Atiéndeme la Pyme</div>`;
+    const brand = `<div class="brand"><img src="/logo.svg" alt="Atiéndeme la Pyme" width="170" height="26" style="display:block;height:26px;width:auto"></div>`;
 
     const html = `<!DOCTYPE html>
 <html lang="es">
@@ -1337,10 +1337,10 @@ async function onRequestGetAdmin(context) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard — Atiéndeme la Pyme</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#121214"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap">
 <style>${ADMIN_STYLES}</style>
 </head>
 <body>

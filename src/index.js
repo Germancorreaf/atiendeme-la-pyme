@@ -88,7 +88,10 @@ const TERMS_OF_SERVICE = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta property="og:description" content="Términos y condiciones del servicio de agentes de IA de Atiéndeme la Pyme para pymes en Chile.">
 <meta property="og:url" content="https://atiendemelapyme.cl/terminos">
 <meta property="og:locale" content="es_LA">
-<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=3">
+<meta property="og:image" content="https://atiendemelapyme.cl/og-atiendeme-2027.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://atiendemelapyme.cl/og-atiendeme-2027.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 ${CLASE_JS}
@@ -217,7 +220,10 @@ const PRIVACY_POLICY = `<!DOCTYPE html><html lang="es" class="quieto"><head>
 <meta property="og:description" content="Política de privacidad de Atiéndeme la Pyme: qué datos recopilamos, cómo los usamos y tus derechos.">
 <meta property="og:url" content="https://atiendemelapyme.cl/privacidad">
 <meta property="og:locale" content="es_LA">
-<meta property="og:image" content="https://atiendemelapyme.cl/og-image.png?v=3">
+<meta property="og:image" content="https://atiendemelapyme.cl/og-atiendeme-2027.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://atiendemelapyme.cl/og-atiendeme-2027.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 ${CLASE_JS}
@@ -1311,7 +1317,7 @@ export default {
                     headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' }
                 });
             }
-            if (pathname === '/og-image.png') {
+            if (pathname === '/og-image.png' || pathname === '/og-atiendeme-2027.png') {
                 // Se decodifica una vez por instancia del Worker, no en cada request.
                 ogImageBytes ??= Uint8Array.from(atob(OG_IMAGE_PNG_BASE64), (c) => c.charCodeAt(0));
                 return new Response(ogImageBytes, {

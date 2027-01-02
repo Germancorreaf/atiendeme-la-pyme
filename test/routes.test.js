@@ -91,8 +91,8 @@ describe('static/public routes', () => {
     expect([...new Uint8Array(await png.arrayBuffer()).slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
     for (const path of ['/', '/privacidad', '/terminos', '/chatbot-ia-para-veterinarias']) {
       const html = await (await SELF.fetch('https://example.com' + path)).text();
-      expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="48x48">');
-      expect(html).toContain('href="/icon-192.png"');
+      expect(html).toContain('<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">');
+      expect(html).toContain('href="/icon-192.png?v=3"');
       expect(html).not.toMatch(/rel="icon"[^>]*data:image/);
     }
   });

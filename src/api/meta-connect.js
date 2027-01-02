@@ -87,7 +87,7 @@ function parseCookieValue(cookieHeader, name) {
 
 function htmlResponse(body, status = 200, extraHeaders = {}) {
   return new Response(
-    `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conectar Meta — Atiéndeme la Pyme</title>
+    `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png?v=3"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conectar Meta — Atiéndeme la Pyme</title>
 <style>body{font-family:system-ui,sans-serif;background:#121214;color:#EDEDED;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;}
 .card{max-width:480px;background:#161616;border:1px solid #2A2A2A;border-radius:12px;padding:32px;line-height:1.5;}
 a{color:#43D17C;}h1{margin-top:0;font-size:20px;}

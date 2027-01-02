@@ -25,7 +25,7 @@ const fmtDate = (ts) => {
 };
 
 function notFound() {
-  return new Response('<!DOCTYPE html><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#121214;color:#EDEDE8;padding:32px;"><h1>Link no válido</h1><p>Pídele a Atiéndeme la Pyme que te envíe de nuevo tu link.</p></body>', {
+  return new Response('<!DOCTYPE html><meta charset="utf-8"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png?v=3"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#121214;color:#EDEDE8;padding:32px;"><h1>Link no válido</h1><p>Pídele a Atiéndeme la Pyme que te envíe de nuevo tu link.</p></body>', {
     status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE }
   });
 }
@@ -90,7 +90,7 @@ export function renderPanel({ cliente, sessions, drafts, panelToken = '', now = 
     ? `<ul class="drafts">${drafts.map((d) => `<li><b>${esc(d.channel)}</b> · se envía solo hacia las ${esc(fmtDate(d.send_after))}<p>${esc(clip(d.reply || '', 300))}</p></li>`).join('')}</ul>`
     : '<p class="empty">No hay respuestas esperando aprobación.</p>';
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<html lang="es"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="apple-touch-icon" href="/icon-192.png?v=3"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>${esc(cliente.nombre)} · Atiéndeme la Pyme</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#121214;color:#EDEDE8;margin:0;padding:24px;line-height:1.5}

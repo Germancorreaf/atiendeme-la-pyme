@@ -65,7 +65,7 @@ export const LANDING_TEMPLATE = `<!DOCTYPE html>
 <meta name="twitter:title" content="Chatbot con IA para Pymes en Chile | Atiéndeme la Pyme">
 <meta name="twitter:description" content="Un asistente de IA atiende, resuelve y agenda cada consulta de tus clientes al instante.">
 <meta name="twitter:image" content="https://atiendemelapyme.cl/og-image.png?v=3">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-192.png?v=3">
 <link rel="canonical" href="https://atiendemelapyme.cl/">
 <meta property="og:url" content="https://atiendemelapyme.cl/">
 ${FUENTE}

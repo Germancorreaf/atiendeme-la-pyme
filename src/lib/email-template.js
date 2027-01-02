@@ -31,15 +31,11 @@ export const COLORS = {
   confirm: '#4F9D8C'
 };
 
-// Mismo brandmark que el nav del sitio (src/index.js), con los colores del
-// design system fijos en vez de var(--...) porque los clientes de correo no
-// resuelven custom properties de forma confiable.
-export function logoSvg(size = 36) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Atiéndeme la Pyme" style="display:block;">
-<rect width="64" height="64" fill="${COLORS.bg}"/>
-<text x="10" y="48" font-family="'Space Grotesk','Arial Black',sans-serif" font-weight="700" font-size="42" fill="${COLORS.text}">a</text>
-<rect x="40" y="16" width="13" height="34" fill="${COLORS.accent}"/>
-</svg>`;
+// Logo de la marca en PNG (los clientes de correo no muestran SVG de forma confiable).
+// Es la versión para fondo oscuro, la misma del menú del sitio; se sirve desde /logo-email.png.
+export function logoSvg(height = 32) {
+  const width = Math.round(height * 6.6560);
+  return `<img src="https://atiendemelapyme.cl/logo-email.png" width="${width}" height="${height}" alt="Atiéndeme la Pyme" style="display:block;border:0;">`;
 }
 
 /**
@@ -104,9 +100,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Ne
 
   <div class="header">
     <div class="header-row">
-      ${logoSvg(32)}
       <div>
-        <h1>ATIÉNDEME_LA_PYME<span style="color:${COLORS.accent};">_</span></h1>
+        ${logoSvg(32)}
         ${tag ? `<div class="tag">${tag}</div>` : ''}
       </div>
     </div>
